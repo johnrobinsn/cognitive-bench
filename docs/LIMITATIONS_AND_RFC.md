@@ -1,0 +1,56 @@
+# Limitations, Roadmap & `v0.1-rfc` Open Questions
+
+> **Why this document exists:** Every benchmark has blind spots. Publishing ours explicitly during the `v0.1-rfc` window lets the community stress-test tasks, propose verifier fixes, and shape `v1.0` before the leaderboard freezes.
+
+---
+
+## 1. Intentional Scope Boundaries
+
+CognitiveBench is **not** a universal measure of everything an LLM can do. Specifically, it intentionally excludes:
+- **Encyclopedic / domain knowledge** (medicine, law, history, API memorization) — evaluate with GPQA / MMLU-Pro / domain-specific evals.
+- **Subjective writing, instruction tone, and conversational aesthetics** — evaluate with IFEval, Arena-Hard, or human preference testing.
+- **Multimodal vision/audio perception** — Core `CognitiveBench` is text + tool-use only so every LLM can run it cleanly without requiring a vision encoder.
+
+---
+
+## 2. Known Gaps Deferred Beyond `v0.1-rfc`
+
+We consciously kept `v0.1-rfc` lean at **6 pillars (`150` cases)** so any local GPU or API can run the full suite in a few minutes. Four important knowledge-free capabilities are **not yet covered** and are prime candidates for `v0.2` / `v1.0`:
+
+### A. Proposed `CognitiveBench-Horizon` Track (`8K → 1M` Effective Context Length)
+Naive "needle-in-a-haystack" (NIAH) tests are largely solved by retrieval heads, while raw `32K` windows are too short for modern long-horizon goals (`128K–1M+`). Yet forcing `1M` raw tokens into Core `CognitiveBench` would OOM most local GPUs, cost tens of dollars per API run, and only evaluate raw KV-cache attention.
+
+For `v0.2`, we propose an opt-in **`CognitiveBench-Horizon`** track scaling procedurally across **`8K → 32K → 128K → 512K → 1M` tokens** of mutating state, multi-hop chains, superseding rules, and cross-stream aggregation — explicitly supporting **two evaluation modes** on the exact same `1M`-token stream:
+1. **`raw-window` mode:** Entire stream passed in the native context window (tests KV-cache / linear / hybrid attention decay).
+2. **`memory-managed` mode (e.g. `L*` / hierarchical / episodic memory):** Stream delivered incrementally in chunks/episodes to a model paired with an external or learned memory controller — allowing a **Featherweight (`≤ 4.5B`) cognitive core + `L*` memory system** to compete head-to-head with a `1M`-context frontier model on **True Effective Horizon**!
+
+### B. Inductive Rule Discovery (ARC-Style Text/Symbolic Generalization)
+P1 currently tests *deductive* constraint satisfaction (CSP) and *executing* explicitly stated counterfactual rules, while P4 WCST tests selecting among 3 known rules. It does not yet test **few-shot inductive rule synthesis** (inferring an unseen symbolic transformation from 2–3 input/output pairs and generalizing to a novel test input).
+
+### C. Active Scientific / Causal Fault Diagnosis
+Given a hidden fault inside a synthetic microservice/circuit dependency graph, choosing optimal diagnostic probes (active binary search / causal intervention) to isolate the root cause in minimal cost.
+
+### D. Theory of Mind / Asymmetric Multi-Agent Belief Tracking
+Tracking *who knows what* when agents observe overlapping subsets of state mutations (100% deterministic, zero trivia).
+
+### E. Future Multimodal Extension (`CognitiveBench-Omni`: Vision, Audio & Beyond)
+Core `CognitiveBench` remains text + tool-use only so every language model can run it cleanly without requiring multimodal encoders. However, true local cognitive cores increasingly operate natively across **vision, audio, and GUI streams**. As a future companion track (`CognitiveBench-Omni`), we plan to explore deterministic, knowledge-free executive tasks across modalities — e.g., visual/spatial Raven-style grids, live UI/screenshot state verification, and interrupted spoken/audio working-memory streams.
+
+---
+
+## 3. Train / Eval Firewall & Anti-Contamination Policy
+
+1. **Strict Separation:** Never fine-tune, SFT, or run RLVR on the public `seed=202601` instances or copy CognitiveBench task templates into training mixtures.
+2. **Canary String:** All pillar files and docs embed `COGBENCH-CANARY-7f4e9a2b-1c8d-4e5a-9b3f-8a1c6d2e4f09` for automated pre-training corpus filtering.
+3. **Held-Out Seeds at `v1.0`:** Because all 150 tasks are procedurally generated from a single integer `--seed`, `v1.0` leaderboard audits can verify top entries on a rotating private seed to catch template memorization vs. genuine cognitive generalization.
+
+---
+
+## 4. Open RFC Questions for Community Feedback
+
+Before freezing `v1.0`, we specifically invite GitHub Issues & PRs on:
+
+1. **Difficulty & Headroom:** Are any of the 6 pillars still too close to ceiling on `27B–32B` or frontier reasoning models, or are any subtasks unfairly brittle for `4B` models?
+2. **Weight-Class Cutoffs:** Do `Featherweight (≤ 4.5B)`, `Lightweight (≤ 15B)`, `Middleweight (≤ 40B)`, and `Heavyweight (> 40B / Proprietary)` — paired with `dense` / `moe` / `looped` / `moe-looped` tracks — capture the right boundaries, especially for PLE models like `Gemma-4-E4B` (`4.5B` eff / `8B` tot) and looped MoEs like `Inkling-2-Mini` (`5.4B` eff / `26.4B` tot)?
+3. **Independent Verification Tolerance:** Is `±2.5` overall points across `≥ 2` independent submitters the right consensus threshold for automatic `✓ verified (N×)` status across different inference engines/quantizations?
+4. **Priority for `v0.2`:** Should **`CognitiveBench-Horizon` (`8K → 1M` Raw vs. `L*` Memory-Managed)** or **Inductive Rule Discovery** land first?

@@ -1,0 +1,134 @@
+"""Deterministic PR scorecard validator for CognitiveBench submissions.
+
+Checks every JSON scorecard in results/ for:
+- Valid benchmark header & non-oracle execution
+- Exact expected case IDs (all 150 cases present, no duplicates)
+- Exact mathematical consistency between per-case scores, pillar averages, and headline overall score
+- Valid model_metadata (arch, reasoning_mode, weight_class)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from cognitive_bench.runner import (
+    DEFAULT_PUBLIC_SEED,
+    VALID_ARCHS,
+    VALID_REASONING_MODES,
+    build_benchmark_tasks,
+    classify_weight_class,
+)
+
+
+def validate_scorecard(path: Path) -> list[str]:
+    errors: list[str] = []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"{path}: invalid JSON ({exc})"]
+
+    if data.get("benchmark") != "CognitiveBench":
+        errors.append(f"{path}: benchmark != 'CognitiveBench'")
+    if data.get("oracle_mode") is not False:
+        errors.append(f"{path}: oracle_mode must be false for submissions")
+
+    seed = data.get("seed")
+    if seed != DEFAULT_PUBLIC_SEED:
+        errors.append(f"{path}: seed={seed} does not match public seed {DEFAULT_PUBLIC_SEED}")
+
+    meta = data.get("model_metadata")
+    if not isinstance(meta, dict):
+        errors.append(f"{path}: missing model_metadata object")
+    else:
+        arch = meta.get("arch")
+        if arch not in VALID_ARCHS:
+            errors.append(f"{path}: invalid arch '{arch}'")
+        rm = meta.get("reasoning_mode")
+        if rm not in VALID_REASONING_MODES:
+            errors.append(f"{path}: invalid reasoning_mode '{rm}'")
+        exp_wc, _ = classify_weight_class(
+            arch=str(arch or "unknown"),
+            active_params_b=meta.get("active_params_b"),
+            loop_factor=float(meta.get("loop_factor") or 1.0),
+            effective_active_params_b=meta.get("effective_active_params_b"),
+        )
+        if meta.get("weight_class") != exp_wc:
+            errors.append(f"{path}: weight_class '{meta.get('weight_class')}' != expected '{exp_wc}'")
+
+    cases = data.get("cases")
+    if not isinstance(cases, list):
+        return errors + [f"{path}: missing cases list"]
+
+    _, expected_tasks = build_benchmark_tasks(seed=DEFAULT_PUBLIC_SEED)
+    expected_ids = {t.case_id for t in expected_tasks}
+    got_ids = [c.get("case_id") for c in cases]
+    if len(got_ids) != len(set(got_ids)):
+        errors.append(f"{path}: duplicate case_ids found")
+    missing = expected_ids - set(got_ids)
+    extra = set(got_ids) - expected_ids
+    if missing:
+        errors.append(f"{path}: missing {len(missing)} case_ids (e.g. {sorted(missing)[:3]})")
+    if extra:
+        errors.append(f"{path}: unexpected {len(extra)} case_ids (e.g. {sorted(extra)[:3]})")
+
+    # Recompute pillar & overall scores from per-case records
+    by_pillar: dict[str, list[float]] = defaultdict(list)
+    for c in cases:
+        sc = c.get("score")
+        if not isinstance(sc, (int, float)) or not (0.0 <= float(sc) <= 1.0):
+            errors.append(f"{path}: invalid case score {sc} on {c.get('case_id')}")
+            continue
+        by_pillar[str(c.get("pillar"))].append(float(sc))
+
+    recomputed_pillar_scores: dict[str, float] = {}
+    for p in data.get("pillars") or []:
+        pid = p.get("pillar")
+        vals = by_pillar.get(pid, [])
+        exp_p = round(sum(vals) / max(1, len(vals)) * 100.0, 2)
+        recomputed_pillar_scores[pid] = exp_p
+        if abs(float(p.get("score", -1)) - exp_p) > 0.05:
+            errors.append(f"{path}: pillar {pid} score {p.get('score')} != recomputed {exp_p}")
+
+    if recomputed_pillar_scores:
+        exp_overall = round(sum(recomputed_pillar_scores.values()) / len(recomputed_pillar_scores), 2)
+        got_overall = float((data.get("summary") or {}).get("overall_score", -1))
+        if abs(got_overall - exp_overall) > 0.05:
+            errors.append(f"{path}: overall_score {got_overall} != recomputed {exp_overall}")
+
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="cognitive-bench-validate", description="Validate submitted JSON scorecards.")
+    ap.add_argument("results_dir", type=Path, nargs="?", default=Path("results"), help="Directory containing JSON scorecards")
+    args = ap.parse_args(argv)
+
+    files = sorted(args.results_dir.rglob("*.json"))
+    if not files:
+        print(f"No JSON scorecards found under {args.results_dir}")
+        return 0
+
+    all_errors: list[str] = []
+    for f in files:
+        errs = validate_scorecard(f)
+        if errs:
+            all_errors.extend(errs)
+        else:
+            print(f"OK: {f}")
+
+    if all_errors:
+        print("\nValidation FAILED:", file=sys.stderr)
+        for e in all_errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+
+    print(f"\nAll {len(files)} scorecard(s) passed deterministic validation.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

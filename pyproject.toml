@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cognitive-bench"
+version = "0.1.0"
+description = "CognitiveBench (v0.1-rfc): Knowledge-free, programmatically verified benchmark for executive cognition, working memory, planning, epistemic calibration, and tool-use efficiency."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0",
+    "pydantic>=2.7.0",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.5.0",
+]
+
+[project.scripts]
+cognitive-bench = "cognitive_bench.cli:main"
+cognitive-bench-board = "cognitive_bench.leaderboard:main"
+cognitive-bench-validate = "cognitive_bench.validate:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

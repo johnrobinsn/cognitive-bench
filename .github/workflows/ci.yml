@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dependencies
+        run: uv sync --all-extras
+      - name: Verify Oracle 100% & Dummy 0% floor
+        run: uv run pytest -v
+      - name: Validate submitted scorecards
+        run: uv run cognitive-bench-validate results/
+      - name: Render stratified leaderboard preview
+        run: uv run cognitive-bench-board results/
