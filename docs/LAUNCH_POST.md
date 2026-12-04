@@ -4,7 +4,9 @@
 
 ---
 
-Andrej Karpathy framed one of the cleanest architectural questions in modern AI: today's LLMs spend most of their parameters acting as a **blurry compressed database of static internet trivia**, conflating encyclopedic memorization with algorithmic reasoning. If we strip away static trivia — letting a model *know what it doesn't know* and query external tools or memory — **how much middleweight/frontier executive cognition can we actually pack into a Featherweight (`≤ 4.5B`) model?**
+In his October 2025 interview with Dwarkesh Patel, Andrej Karpathy framed one of the cleanest architectural questions in modern AI: today's LLMs spend huge parameter capacity acting as a **blurry compressed database of static internet trivia**, conflating encyclopedic memorization with algorithmic reasoning — predicting that once trivia is offloaded, strong **"cognitive cores"** could eventually be as small as **~1B parameters**.
+
+Inspired by that vision, CognitiveBench introduces a practical **Weight-Class × Architecture stratification** (spotlighting today's **Featherweight `≤ 4.5B`** class against **Middleweight `15B–40B`** references) to measure how much executive cognition and tool-use efficiency we can pack into small local models.
 
 Trying to answer that question exposes an immediate evaluation gap:
 - **MMLU / GPQA** punish models for *not* memorizing trivia.

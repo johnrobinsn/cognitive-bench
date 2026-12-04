@@ -7,10 +7,12 @@
 
 ## 1. Motivation & Origins: The Cognitive Core Challenge
 
-CognitiveBench was created to provide a clean, neutral yardstick for the **"Cognitive Core" thesis** articulated by Andrej Karpathy (notably on the *Dwarkesh Podcast* and in subsequent developer discussions):
+CognitiveBench was inspired by the **"Cognitive Core" thesis** articulated by Andrej Karpathy (notably in his October 2025 interview with Dwarkesh Patel):
 
 - Current LLM pre-training forces one monolithic network to act simultaneously as a **blurry compressed database of static internet trivia** and an **algorithmic reasoning engine**.
-- If you strip away encyclopedic memorization — allowing a model to *know what it doesn't know* and query external tools, files, or memory layers on demand — **how much middleweight/frontier reasoning, planning, executive control, working memory, and tool orchestration can be packed into a Featherweight (`≤ 4.5B` active) model?**
+- Karpathy predicted that once static memorization is stripped away — allowing a model to *know what it doesn't know* and query external tools or memory — strong **"cognitive cores"** could eventually reach down to **~1B parameters**.
+
+To turn that north star into a practical, measurable yardstick for today's models, CognitiveBench introduces its own **Weight-Class × Architecture stratification** (spotlighting the **Featherweight `≤ 4.5B`** class relative to **Middleweight `15B–40B`** and **Heavyweight** references) to track how much executive cognition can be packed into smaller, faster models.
 
 Mainstream benchmarks make that question nearly impossible to measure cleanly:
 - **Trivia-heavy benchmarks** (MMLU, GPQA, SimpleQA) directly penalize models for *not* memorizing static facts.

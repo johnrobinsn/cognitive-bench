@@ -11,9 +11,11 @@
 
 ## Backdrop: The Cognitive Core Challenge
 
-Andrej Karpathy articulated a central architectural tension in modern LLMs: pre-training forces one monolithic network to simultaneously act as a **blurry compressed database of static internet trivia** and an **algorithmic reasoning engine**. Stripping away memorized trivia raises the **Cognitive Core challenge**:
+In his October 2025 conversation with Dwarkesh Patel, Andrej Karpathy highlighted a core tension in modern LLMs: pre-training forces one network to act as both a **blurry database of static internet trivia** and an **algorithmic reasoning engine** — predicting that once static memorization is stripped away, strong **"cognitive cores"** could eventually be as small as **~1B parameters**.
 
-> *If a small model "knows what it doesn't know" and delegates factual lookup to external tools and memory, how much middleweight/frontier reasoning, planning, executive control, working memory, and tool-use orchestration can we pack into a **Featherweight (`≤ 4.5B` effective active)** model?*
+Inspired by that thesis, CognitiveBench introduces a **Weight-Class × Architecture stratification** (spotlighting today's **Featherweight `≤ 4.5B`** class alongside `Lightweight`, `Middleweight`, and `Heavyweight` classes) to measure a concrete engineering question:
+
+> *If a model knows what it doesn't know and delegates factual lookup to external tools and memory, how much Middleweight/Frontier reasoning, planning, executive control, working memory, and tool orchestration can we pack into Featherweight-sized models?*
 
 Most public benchmarks cannot answer that question:
 - **MMLU / GPQA** directly penalize models for *not* memorizing encyclopedic facts.
