@@ -38,7 +38,7 @@ Core `CognitiveBench` remains text + tool-use only so every language model can r
 
 ---
 
-## 3. Empirical Reproducibility & Variance (`v0.1.0-rfc`)
+## 3. Empirical Reproducibility & Variance (`v0.1.1-rfc`)
 
 To ground our `±2.5`-point independent verification tolerance and check procedural seed balance, we ran **3× repeated same-seed runs (`seed=202601`, `temperature=0.0`)** and **3× distinct procedural seeds (`202601`, `202602`, `202603`)** on two reference models:
 

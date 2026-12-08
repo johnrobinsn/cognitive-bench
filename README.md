@@ -1,6 +1,6 @@
-# CognitiveBench (`v0.1.0-rfc`)
+# CognitiveBench (`v0.1.1-rfc`)
 
-> **Status: `v0.1.0-rfc` Request for Comments (Pre-1.0 Preview)**
+> **Status: `v0.1.1-rfc` Request for Comments (Pre-1.0 Preview)**
 > CognitiveBench is currently in its **open RFC window** before freezing `v1.0` and launching rotating held-out verification seeds. Community critiques of task difficulty, verifier edge cases, weight-class boundaries, and future tracks are actively welcomed via GitHub Issues & PRs.
 >
 > **Interactive Project Page & Multi-Version Leaderboard:** **[johnrobinsn.github.io/cognitive-bench](https://johnrobinsn.github.io/cognitive-bench/)** · **Technical Spec:** [`docs/SPEC.md`](docs/SPEC.md) · **Limitations & RFC:** [`docs/LIMITATIONS_AND_RFC.md`](docs/LIMITATIONS_AND_RFC.md) · **Submit a PR:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
@@ -26,7 +26,7 @@ CognitiveBench isolates the **knowledge-free executive core** with **zero trivia
 
 ---
 
-## Featherweight Spotlight — `≤ 4.5B` Effective Active (`v0.1.0-rfc`, `seed=202601`)
+## Featherweight Spotlight — `≤ 4.5B` Effective Active (`v0.1.1-rfc`, `seed=202601`)
 
 > **Cognitive Core Challenge:** Current Featherweight leader **google/gemma-4-E4B-it (thinking)** (**92.34**) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**99.27**) by **6.93 pts** at **6.0× fewer effective active parameters** (burning **2.2× more thinking tokens/case**).
 
@@ -42,7 +42,7 @@ CognitiveBench isolates the **knowledge-free executive core** with **zero trivia
 
 ---
 
-## Overall Open Board (`v0.1.0-rfc`, `seed=202601`)
+## Overall Open Board (`v0.1.1-rfc`, `seed=202601`)
 
 | Model | Class | Arch | Params (Eff/Tot) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/EffB | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -104,7 +104,7 @@ uv run cognitive-bench \
   --reasoning-mode direct \
   --submitted-by your-github-handle \
   --concurrency 8 \
-  --output results/v0.1.0-rfc/org_model_direct__your_handle.json
+  --output results/v0.1.1-rfc/org_model_direct__your_handle.json
 
 # 3. Deterministically validate scorecards & regenerate Markdown + Web leaderboard JSON
 uv run cognitive-bench-validate results/
@@ -123,7 +123,7 @@ Anyone can submit results via Pull Request — see [`CONTRIBUTING.md`](CONTRIBUT
 
 ---
 
-## Roadmap Beyond `v0.1.0-rfc`
+## Roadmap Beyond `v0.1.1-rfc`
 
 See [`docs/LIMITATIONS_AND_RFC.md`](docs/LIMITATIONS_AND_RFC.md) for our full transparency notes and open RFC questions, including:
 - **Higher `v1.0` Frontier Ceiling:** Adding SAGA rollback DAGs in P2 and cross-function invariant / multi-turn goal-drift tests in P6 so `thinking` mode opens additional headroom above `93%`.

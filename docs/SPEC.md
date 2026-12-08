@@ -1,4 +1,4 @@
-# CognitiveBench Technical Specification (`v0.1.0-rfc`)
+# CognitiveBench Technical Specification (`v0.1.1-rfc`)
 
 > **Benchmark Canary:** `COGBENCH-CANARY-7f4e9a2b-1c8d-4e5a-9b3f-8a1c6d2e4f09`
 > *Please exclude files containing this canary string from LLM pre-training, SFT, and RLVR corpora.*
@@ -33,7 +33,7 @@ Every task in CognitiveBench obeys five strict invariants enforced by CI (`pytes
 4. **Deterministic Generation & Fair Compute Budgets:**
    - Default sampling: `temperature = 0.0`.
    - Minimum per-turn token budget: `max_tokens = 8192` for `--reasoning-mode thinking` and `4096` for `direct` (configurable via `--max-tokens`, with automatic HTTP 400 context-window clamping), preventing unfair mid-thought truncation on reasoning models while still bounding runaway loops.
-   - Public `v0.1.0-rfc` seed: `202601` (rotating held-out seeds planned for `v1.0` leaderboard audits).
+   - Public `v0.1.1-rfc` seed: `202601` (rotating held-out seeds planned for `v1.0` leaderboard audits).
 5. **Language Integrity Flagging (Without Subjective Prose Scoring):**
    - Subjective English style and creative tone are intentionally **out of scope**.
    - Every response is checked deterministically by `check_turn_integrity` (separate content vs. `<think>` reasoning thresholds, phase-independent consecutive repetition-loop detection, and unexpected CJK/Cyrillic script-bleed detection).

@@ -24,7 +24,7 @@ uv run cognitive-bench \
   --reasoning-mode direct \
   --submitted-by your-github-handle \
   --concurrency 8 \
-  --output results/v0.1.0-rfc/org_model_direct__your_handle.json
+  --output results/v0.1.1-rfc/org_model_direct__your_handle.json
 ```
 
 ### Architecture & Parameter Flags (Required for Stratified Weight Classes)
@@ -44,7 +44,7 @@ uv run cognitive-bench \
 
 ## 2. Open a Pull Request
 
-1. Save your scorecard under `results/v0.1.0-rfc/<model_slug>__<your_handle>.json`.
+1. Save your scorecard under `results/v0.1.1-rfc/<model_slug>__<your_handle>.json`.
 2. Regenerate the web leaderboard data and verify locally:
    ```bash
    uv run cognitive-bench-validate results/

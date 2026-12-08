@@ -27,14 +27,14 @@ Run every section below before cutting a new tagged benchmark release (`v0.2`, `
 
 ## 4. Author Independence & Anti-Contamination Firewall
 - [x] **Canary String Intact:** Confirmed `COGBENCH-CANARY-7f4e9a2b-1c8d-4e5a-9b3f-8a1c6d2e4f09` embedded in all 6 pillar source files and public documentation.
-- [ ] **Zero-Overlap Verification:** *(Applies when publishing any author-trained model such as `CogCore-4B`; no author-trained models are committed in `v0.1.0-rfc`.)*
+- [ ] **Zero-Overlap Verification:** *(Applies when publishing any author-trained model such as `CogCore-4B`; no author-trained models are committed in `v0.1.1-rfc`.)*
 - [ ] **Unseen-Seed Generalization Test:** *(Applies before reporting any author-trained model publicly.)*
 - [x] **Conflict-of-Interest Transparency:** Public leaderboard contains strictly public open-weights reference models (`Qwen`, `Google`, `Thinking Machines`, `OpenAI`, `HuggingFace`); zero unreleased/author checkpoints included.
 
 ---
 
 ## 5. Versioning, Reproducibility & Community Governance
-- [x] **Strict Semantic Versioning:** Cutting clean `v0.1.0-rfc` tag only after all verifier fixes and re-evaluated baselines match the tagged commit.
-- [x] **Frozen Release Artifacts:** All 10 validated scorecards archived under `results/v0.1.0-rfc/` with `docs/data/leaderboard.json` synced.
+- [x] **Strict Semantic Versioning:** Cutting clean `v0.1.1-rfc` tag only after all verifier fixes and re-evaluated baselines match the tagged commit.
+- [x] **Frozen Release Artifacts:** All 10 validated scorecards archived under `results/v0.1.1-rfc/` with `docs/data/leaderboard.json` synced.
 - [x] **Community PR Validation:** CI runs `pytest -v`, `cognitive-bench-validate results/`, and `cognitive-bench-board results/`.
 - [x] **Privacy & Repo Cleanliness:** Confirmed zero local paths (`/mntc/`, `/home/...`), API keys, or private run files in the repo.

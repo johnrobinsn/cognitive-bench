@@ -1,4 +1,4 @@
-# Introducing CognitiveBench (`v0.1.0-rfc`): Measuring the Knowledge-Free Cognitive Core
+# Introducing CognitiveBench (`v0.1.1-rfc`): Measuring the Knowledge-Free Cognitive Core
 
 *(Draft launch memo for GitHub Discussions / X / r/LocalLLaMA / Hacker News)*
 
@@ -13,11 +13,11 @@ Trying to answer that question exposes an immediate evaluation gap:
 - **LLM-judged arenas** reward verbose prose and miss subtle tool/state mistakes.
 - **Single-pass tool benchmarks** rarely measure parallel batching, 2-tier query cost, collateral damage, Stroop inhibition, silent rule-shift perseveration, or priority memory eviction.
 
-Today we are opening **`CognitiveBench v0.1.0-rfc`** (Apache-2.0) — a **100% deterministic, zero-trivia, zero-LLM-judge** benchmark of **6 executive pillars (`150` procedurally seeded cases)** with a CI-verified **`100.0%` Oracle** and **`0.00%` Dummy floor**, stratified by **Weight Class (`Featherweight ≤4.5B`, `Lightweight ≤15B`, `Middleweight ≤40B`, `Heavyweight / Proprietary`) × Architecture (`dense`, `moe`, `looped`, `moe-looped`) × Reasoning Mode (`direct` vs. `thinking`)**.
+Today we are opening **`CognitiveBench v0.1.1-rfc`** (Apache-2.0) — a **100% deterministic, zero-trivia, zero-LLM-judge** benchmark of **6 executive pillars (`150` procedurally seeded cases)** with a CI-verified **`100.0%` Oracle** and **`0.00%` Dummy floor**, stratified by **Weight Class (`Featherweight ≤4.5B`, `Lightweight ≤15B`, `Middleweight ≤40B`, `Heavyweight / Proprietary`) × Architecture (`dense`, `moe`, `looped`, `moe-looped`) × Reasoning Mode (`direct` vs. `thinking`)**.
 
 ---
 
-### Four Surprising Takeaways from the Initial `v0.1.0-rfc` Baselines (`seed=202601`)
+### Four Surprising Takeaways from the Initial `v0.1.1-rfc` Baselines (`seed=202601`)
 
 We evaluated **6 public open-weights models (`10` mode-separated scorecards)** spanning **5 organizations and 3 architectures** (`Qwen/Qwen3.8-27B-FP8`, `thinkingmachines/Inkling-2-Mini`, `google/gemma-4-E4B-it`, `Qwen/Qwen3.5-4B`, `openai/gpt-oss-20b`, and `HuggingFaceTB/SmolLM3-3B`):
 
@@ -34,7 +34,7 @@ We evaluated **6 public open-weights models (`10` mode-separated scorecards)** s
 
 ---
 
-### Why `v0.1.0-rfc` First (and What We Want Feedback On Before `v1.0`)
+### Why `v0.1.1-rfc` First (and What We Want Feedback On Before `v1.0`)
 
 We are deliberately releasing this as an **open RFC** before freezing `v1.0`:
 - **Honest headroom check:** `direct` mode (`29.1 → 77.7`) and Featherweight `thinking` (`28.4 → 92.3`) already show wide dynamic range across all 6 pillars, while strong Middleweight `thinking` (`Qwen3.8-27B-FP8`, **`99.27`**) now approaches ceiling once `8192`-token budgets are unclipped. For `v1.0`, we plan to raise the frontier ceiling on *practical* agent difficulty (SAGA rollback DAGs, multi-turn goal-drift traps, deeper cross-function bugs) rather than clerical length.
