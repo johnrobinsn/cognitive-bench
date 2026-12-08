@@ -38,7 +38,23 @@ Core `CognitiveBench` remains text + tool-use only so every language model can r
 
 ---
 
-## 3. Train / Eval Firewall & Anti-Contamination Policy
+## 3. Empirical Reproducibility & Variance (`v0.1.0-rfc`)
+
+To ground our `±2.5`-point independent verification tolerance and check procedural seed balance, we ran **3× repeated same-seed runs (`seed=202601`, `temperature=0.0`)** and **3× distinct procedural seeds (`202601`, `202602`, `202603`)** on two reference models:
+
+| Model (`direct`) | Same-Seed `202601` (3×) | Same-Seed SD | Cross-Seed `202601`–`202603` | Cross-Seed Mean ± SD |
+| :--- | :---: | :---: | :---: | :---: |
+| **google/gemma-4-E4B-it** (BF16) | `69.60, 68.77, 68.70` | **0.50** | `69.60, 67.14, 72.05` | **69.60 ± 2.46** |
+| **Qwen/Qwen3.8-27B-FP8** (FP8) | `77.71, 79.07, 80.64` | **1.47** | `77.71, 81.83, 82.14` | **80.56 ± 2.47** |
+
+**Takeaways:**
+- Same-seed BF16 runs vary by `<1 pt` (`sd = 0.50`); FP8 dynamic batching introduces slightly more run-to-run noise (`sd = 1.47`, range `2.93`).
+- Across distinct procedural seeds, empirical `sd` is `~2.46–2.47 pts`, confirming both stable cross-seed difficulty calibration and reasonable justification for our `±2.5 pt` multi-submitter consensus band (feedback welcome on whether `±3.0 pts` is preferable for quantized/API engines).
+- **Serving provenance note:** `openai/gpt-oss-20b` (`68.46`) was evaluated on `vllm 0.34.0` using `--tool-call-parser openai --reasoning-parser openai_gptoss`; 4/150 multi-turn cases encountered upstream vLLM Harmony renderer ASGI `500` errors (all 9 other baseline scorecards completed with `0` runtime errors).
+
+---
+
+## 4. Train / Eval Firewall & Anti-Contamination Policy
 
 1. **Strict Separation:** Never fine-tune, SFT, or run RLVR on the public `seed=202601` instances or copy CognitiveBench task templates into training mixtures.
 2. **Canary String:** All pillar files and docs embed `COGBENCH-CANARY-7f4e9a2b-1c8d-4e5a-9b3f-8a1c6d2e4f09` for automated pre-training corpus filtering.
@@ -46,7 +62,7 @@ Core `CognitiveBench` remains text + tool-use only so every language model can r
 
 ---
 
-## 4. Open RFC Questions for Community Feedback
+## 5. Open RFC Questions for Community Feedback
 
 Before freezing `v1.0`, we specifically invite GitHub Issues & PRs on:
 

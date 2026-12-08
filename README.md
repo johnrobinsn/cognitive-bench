@@ -28,14 +28,17 @@ CognitiveBench isolates the **knowledge-free executive core** with **zero trivia
 
 ## Featherweight Spotlight — `≤ 4.5B` Effective Active (`v0.1.0-rfc`, `seed=202601`)
 
-> **Cognitive Core Challenge:** Current Featherweight leader **google/gemma-4-E4B-it (thinking)** (**88.02**) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**93.19**) by **5.17 pts** at **6.0× fewer effective active parameters** (though burning **2.4× more thinking tokens/case**).
+> **Cognitive Core Challenge:** Current Featherweight leader **google/gemma-4-E4B-it (thinking)** (**92.34**) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**99.27**) by **6.93 pts** at **6.0× fewer effective active parameters** (burning **2.2× more thinking tokens/case**).
 
 | Rank | Model | Arch | Params (Eff/Tot) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/EffB | Status |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| #1 | **google/gemma-4-E4B-it (thinking)** | `dense` | 4.5B eff / 8B tot | `thinking` | **88.02** | 84.6 | 100.0 | 91.7 | 81.7 | 70.1 | 100.0 | 80.7% | 3106 | 19.56 | baseline |
-| #2 | **google/gemma-4-E4B-it (direct)** | `dense` | 4.5B eff / 8B tot | `direct` | **70.63** | 73.1 | 83.3 | 75.0 | 47.3 | 45.1 | 100.0 | 66.7% | 559 | 15.70 | baseline |
-| #3 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **66.95** | 57.7 | 83.3 | 62.5 | 67.6 | 46.0 | 84.6 | 73.2% | 911 | 16.74 | baseline |
-| #4 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **49.72** | 38.5 | 100.0 | 45.8 | 23.2 | 21.5 | 69.2 | 68.0% | 2996 | 12.43 | baseline |
+| #1 | **google/gemma-4-E4B-it (thinking)** | `dense` | 4.5B eff / 8B tot | `thinking` | **92.34** | 77.7 | 100.0 | 95.8 | 87.8 | 92.7 | 100.0 | 81.9% | 3024 | 20.52 | baseline |
+| #2 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **70.60** | 84.6 | 100.0 | 62.5 | 49.3 | 42.6 | 84.6 | 72.5% | 4612 | 17.65 | baseline |
+| #3 | **google/gemma-4-E4B-it (direct)** | `dense` | 4.5B eff / 8B tot | `direct` | **69.60** | 80.8 | 66.7 | 75.0 | 48.0 | 47.2 | 100.0 | 63.0% | 580 | 15.47 | baseline |
+| #4 | **openai/gpt-oss-20b (thinking)** | `moe` | 3.6B eff / 21B tot | `thinking` | **68.46** | 66.2 | 51.4 | 79.2 | 59.2 | 66.4 | 88.5 | 52.2% | 2715 | 19.02 | baseline |
+| #5 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **65.78** | 57.7 | 83.3 | 66.7 | 64.6 | 45.5 | 76.9 | 72.2% | 942 | 16.45 | baseline |
+| #6 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **29.12** | 33.9 | 24.3 | 8.3 | 10.7 | 13.0 | 84.6 | 18.5% | 776 | 9.71 | baseline |
+| #7 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **28.39** | 26.9 | 20.8 | 25.0 | 0.0 | 13.0 | 84.6 | 19.2% | 2901 | 9.46 | baseline |
 
 ---
 
@@ -43,21 +46,25 @@ CognitiveBench isolates the **knowledge-free executive core** with **zero trivia
 
 | Model | Class | Arch | Params (Eff/Tot) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/EffB | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `dense` | 27B | `thinking` | **93.19** | 92.3 | 100.0 | 91.7 | 96.0 | 79.2 | 100.0 | 94.0% | 1307 | 3.45 | baseline |
-| **thinkingmachines/Inkling-2-Mini** | lightweight | `moe-looped` | 5.4B eff / 26.4B tot | `thinking` | **91.71** | 84.6 | 100.0 | 87.5 | 82.3 | 95.8 | 100.0 | 92.3% | 2147 | 16.98 | baseline |
-| **google/gemma-4-E4B-it (thinking)** | featherweight | `dense` | 4.5B eff / 8B tot | `thinking` | **88.02** | 84.6 | 100.0 | 91.7 | 81.7 | 70.1 | 100.0 | 80.7% | 3106 | 19.56 | baseline |
-| **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `dense` | 27B | `direct` | **76.58** | 80.8 | 83.3 | 70.8 | 73.2 | 51.4 | 100.0 | 75.2% | 669 | 2.84 | baseline |
-| **google/gemma-4-E4B-it (direct)** | featherweight | `dense` | 4.5B eff / 8B tot | `direct` | **70.63** | 73.1 | 83.3 | 75.0 | 47.3 | 45.1 | 100.0 | 66.7% | 559 | 15.70 | baseline |
-| **Qwen/Qwen3.5-4B (direct)** | featherweight | `dense` | 4B | `direct` | **66.95** | 57.7 | 83.3 | 62.5 | 67.6 | 46.0 | 84.6 | 73.2% | 911 | 16.74 | baseline |
-| **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **49.72** | 38.5 | 100.0 | 45.8 | 23.2 | 21.5 | 69.2 | 68.0% | 2996 | 12.43 | baseline |
+| **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `dense` | 27B | `thinking` | **99.27** | 100.0 | 100.0 | 95.8 | 99.8 | 100.0 | 100.0 | 99.9% | 1364 | 3.68 | baseline |
+| **thinkingmachines/Inkling-2-Mini** | lightweight | `moe-looped` | 5.4B eff / 26.4B tot | `thinking` | **92.87** | 88.5 | 99.9 | 87.5 | 89.4 | 95.8 | 96.2 | 95.9% | 2480 | 17.20 | baseline |
+| **google/gemma-4-E4B-it (thinking)** | featherweight | `dense` | 4.5B eff / 8B tot | `thinking` | **92.34** | 77.7 | 100.0 | 95.8 | 87.8 | 92.7 | 100.0 | 81.9% | 3024 | 20.52 | baseline |
+| **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `dense` | 27B | `direct` | **77.71** | 73.1 | 83.3 | 75.0 | 71.4 | 63.4 | 100.0 | 79.3% | 635 | 2.88 | baseline |
+| **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **70.60** | 84.6 | 100.0 | 62.5 | 49.3 | 42.6 | 84.6 | 72.5% | 4612 | 17.65 | baseline |
+| **google/gemma-4-E4B-it (direct)** | featherweight | `dense` | 4.5B eff / 8B tot | `direct` | **69.60** | 80.8 | 66.7 | 75.0 | 48.0 | 47.2 | 100.0 | 63.0% | 580 | 15.47 | baseline |
+| **openai/gpt-oss-20b (thinking)** | featherweight | `moe` | 3.6B eff / 21B tot | `thinking` | **68.46** | 66.2 | 51.4 | 79.2 | 59.2 | 66.4 | 88.5 | 52.2% | 2715 | 19.02 | baseline |
+| **Qwen/Qwen3.5-4B (direct)** | featherweight | `dense` | 4B | `direct` | **65.78** | 57.7 | 83.3 | 66.7 | 64.6 | 45.5 | 76.9 | 72.2% | 942 | 16.45 | baseline |
+| **HuggingFaceTB/SmolLM3-3B (direct)** | featherweight | `dense` | 3B | `direct` | **29.12** | 33.9 | 24.3 | 8.3 | 10.7 | 13.0 | 84.6 | 18.5% | 776 | 9.71 | baseline |
+| **HuggingFaceTB/SmolLM3-3B (thinking)** | featherweight | `dense` | 3B | `thinking` | **28.39** | 26.9 | 20.8 | 25.0 | 0.0 | 13.0 | 84.6 | 19.2% | 2901 | 9.46 | baseline |
 
 ### Weight-Class × Architecture Leaders
 
 | Weight Class | Architecture Track | Class Leader | Overall | Mode | Params (Eff/Tot) | Score/EffB | Tok/Case | Status |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Featherweight (≤ 4.5B eff. active) | `dense` | **google/gemma-4-E4B-it (thinking)** | **88.02** | `thinking` | 4.5B eff / 8B tot | 19.56 | 3106 | baseline |
-| Lightweight (> 4.5B – 15B eff. active) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **91.71** | `thinking` | 5.4B eff / 26.4B tot | 16.98 | 2147 | baseline |
-| Middleweight (> 15B – 40B eff. active) | `dense` | **Qwen/Qwen3.8-27B-FP8 (thinking)** | **93.19** | `thinking` | 27B | 3.45 | 1307 | baseline |
+| Featherweight (≤ 4.5B eff. active) | `dense` | **google/gemma-4-E4B-it (thinking)** | **92.34** | `thinking` | 4.5B eff / 8B tot | 20.52 | 3024 | baseline |
+| Featherweight (≤ 4.5B eff. active) | `moe` | **openai/gpt-oss-20b (thinking)** | **68.46** | `thinking` | 3.6B eff / 21B tot | 19.02 | 2715 | baseline |
+| Lightweight (> 4.5B – 15B eff. active) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **92.87** | `thinking` | 5.4B eff / 26.4B tot | 17.20 | 2480 | baseline |
+| Middleweight (> 15B – 40B eff. active) | `dense` | **Qwen/Qwen3.8-27B-FP8 (thinking)** | **99.27** | `thinking` | 27B | 3.68 | 1364 | baseline |
 
 ---
 
@@ -103,6 +110,8 @@ uv run cognitive-bench \
 uv run cognitive-bench-validate results/
 uv run cognitive-bench-board results/ --export-json docs/data/leaderboard.json
 ```
+
+> **Token budget note:** `--max-tokens` automatically defaults to **`8192`** when `--reasoning-mode thinking` is set (preventing premature chain-of-thought truncation) and **`4096`** for `direct` mode; override explicitly with `--max-tokens <N>`.
 
 ---
 

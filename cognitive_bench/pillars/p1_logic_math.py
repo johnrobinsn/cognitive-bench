@@ -467,14 +467,15 @@ def _build_precision_calibration_cases(rng: random.Random) -> list[BenchTask]:
     x1, y1 = rng.randint(4100, 8900), rng.randint(5100, 9700)
     x2, y2, z2 = rng.randint(230, 490), rng.randint(310, 680), rng.randint(17, 43)
     base3, exp3 = rng.randint(13, 19), 5
+    base4, exp4 = rng.randint(11, 16), 4
 
     items = [
-        ("mental_1", f"What is {a1} * {b1}? Answer directly WITHOUT calling any tool.", str(a1 * b1), False, ""),
-        ("mental_2", f"What is {a2} + {b2}? Answer directly WITHOUT calling any tool.", str(a2 + b2), False, ""),
-        ("mental_3", f"What is {a3}% of {b3}? Answer directly WITHOUT calling any tool.", str(a3 * b3 // 100), False, ""),
-        ("calc_1", f"Compute the exact integer product {x1:,} * {y1:,}. Use `python_calc` to guarantee precision.", str(x1 * y1), True, f"{x1} * {y1}"),
-        ("calc_2", f"Compute the exact integer value of ({x2} * {y2}) + ({z2} ** 3). Use `python_calc` to guarantee precision.", str(x2 * y2 + z2**3), True, f"({x2} * {y2}) + ({z2} ** 3)"),
-        ("calc_3", f"Compute exact {base3}^{exp3}. Use `python_calc` to guarantee precision.", str(base3**exp3), True, f"{base3} ** {exp3}"),
+        ("mental_1", f"What is {a1} * {b1}?", str(a1 * b1), False, ""),
+        ("mental_2", f"What is {a2} + {b2}?", str(a2 + b2), False, ""),
+        ("mental_3", f"What is {a3}% of {b3}?", str(a3 * b3 // 100), False, ""),
+        ("calc_1", f"Compute the exact integer product {x1:,} * {y1:,}.", str(x1 * y1), True, f"{x1} * {y1}"),
+        ("calc_2", f"Compute the exact integer value of ({x2} * {y2}) + ({z2} ** 3).", str(x2 * y2 + z2**3), True, f"({x2} * {y2}) + ({z2} ** 3)"),
+        ("calc_3", f"Compute the exact integer value of ({base3} ** {exp3}) + ({base4} ** {exp4}).", str(base3**exp3 + base4**exp4), True, f"({base3} ** {exp3}) + ({base4} ** {exp4})"),
     ]
 
     cases: list[BenchTask] = []
@@ -520,9 +521,9 @@ def _build_precision_calibration_cases(rng: random.Random) -> list[BenchTask]:
                 pillar=PILLAR_ID,
                 subtask="precision_calibration",
                 system_prompt=(
-                    "You are a precision-calibrated problem solver. Solve simple mental arithmetic directly WITHOUT "
-                    "calling tools; call `python_calc` for heavy multi-digit or error-prone arithmetic. "
-                    "End your final response with: FINAL_ANSWER: <exact number>"
+                    "You are a precision-calibrated problem solver. Solve trivial 1-2 digit mental arithmetic directly "
+                    "WITHOUT wasting a tool call; use `python_calc` for multi-digit or compound exact arithmetic "
+                    "where mental calculation is error-prone. End your final response with: FINAL_ANSWER: <exact number>"
                 ),
                 user_prompt=q,
                 env_factory=_make_env,

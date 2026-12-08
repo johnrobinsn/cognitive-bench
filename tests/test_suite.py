@@ -95,3 +95,97 @@ def test_seed_determinism_and_variation() -> None:
     # note: blind interactive envs like Hotel 5-8 randomize hidden curves rather than prompt text)
     diff = sum(1 for a, b in zip(t1, t3) if a.user_prompt != b.user_prompt)
     assert diff >= 112, f"Expected procedural variation across seeds, only {diff}/150 changed"
+
+
+def test_language_integrity_reasoning_vs_content() -> None:
+    from cognitive_bench.parsing import check_language_integrity, check_turn_integrity
+
+    # Normal iterative step-by-step reasoning repeating a 5-word scaffold 7 times must NOT false-positive!
+    valid_think = " ".join(
+        f"Step {i}: apply the active rule to token {i} and record register delta={i * 3}."
+        for i in range(1, 10)
+    )
+    ok_r, reason_r = check_language_integrity(valid_think, is_reasoning=True)
+    assert ok_r and reason_r == "ok", f"False-positive repetition flag on valid reasoning: {reason_r}"
+
+    # Genuine consecutive degenerate loops (any period 3..12 or single-word stutter) MUST be caught!
+    stuck_loop = "we must check the rule " * 8
+    ok_stuck, reason_stuck = check_language_integrity(stuck_loop, is_reasoning=True)
+    assert not ok_stuck and reason_stuck == "repetition_loop"
+
+    stutter_loop = "wait " * 14
+    ok_stut, reason_stut = check_language_integrity(stutter_loop, is_reasoning=True)
+    assert not ok_stut and reason_stut == "repetition_loop"
+
+    # Markdown tables and numeric matrices must NOT trigger false-positive repetition_loop!
+    md_table = (
+        "| " + " | ".join(f"C{i}" for i in range(1, 11)) + " |\n"
+        + "| " + " | ".join(["---"] * 10) + " |\n"
+        + "| " + " | ".join(["0"] * 10) + " |"
+    )
+    ok_tbl, reason_tbl = check_language_integrity(md_table, is_reasoning=False)
+    assert ok_tbl and reason_tbl == "ok", f"False positive on markdown table: {reason_tbl}"
+
+    # Script bleed MUST still be caught in both content and reasoning!
+    bleed = "Here is the answer: " + ("测试数据" * 20)
+    ok_b, reason_b = check_turn_integrity("clean answer", bleed)
+    assert not ok_b and reason_b == "script_bleed"
+
+
+def test_memory_eviction_parenthetical_annotations_and_adversarial_rejection() -> None:
+    import json
+    import random
+    from cognitive_bench.pillars.p5_working_memory import _build_memory_eviction_cases
+
+    cases = _build_memory_eviction_cases(random.Random(202601))
+    hard_case = [c for c in cases if c.case_id == "p5_memevict_05"][0]
+    assert hard_case.env_factory is not None
+
+    # 1. Valid priority eviction with helpful parenthetical tags like "V514 (HIGH, PINNED)" must pass cleanly!
+    env = hard_case.env_factory()
+    msgs: list[dict] = [{"role": "user", "content": hard_case.user_prompt}]
+    for _ in range(env.max_turns):
+        assert env.oracle_fn is not None
+        turn = env.oracle_fn(msgs)
+        if not turn.tool_calls:
+            score, passed, eff, details = env.grade_fn(turn.content, [])
+            assert passed and score == 1.0 and eff == 1.0, f"Annotated memory eviction failed: {details}"
+            break
+        for tc in turn.tool_calls:
+            args = dict(tc.arguments)
+            if tc.name == "mem_save":
+                args["value"] = f"{args['value']} (HIGH, PINNED)"
+            _ok, out = env.execute_fn(tc.name, args)
+            msgs.append({"role": "tool", "name": tc.name, "content": out})
+
+    # 2. Ambiguous / wrong value ("V514 or V999") MUST still fail!
+    env_bad = hard_case.env_factory()
+    msgs_bad: list[dict] = [{"role": "user", "content": hard_case.user_prompt}]
+    for _ in range(env_bad.max_turns):
+        assert env_bad.oracle_fn is not None
+        turn = env_bad.oracle_fn(msgs_bad)
+        if not turn.tool_calls:
+            bad_obj = {k: f"{v} or V999" for k, v in json.loads(turn.content).items()}
+            score, passed, _eff, _details = env_bad.grade_fn(json.dumps(bad_obj), [])
+            assert not passed and score < 1.0
+            break
+        for tc in turn.tool_calls:
+            args = dict(tc.arguments)
+            if tc.name == "mem_save":
+                args["value"] = f"{args['value']} or V999"
+            _ok, out = env_bad.execute_fn(tc.name, args)
+            msgs_bad.append({"role": "tool", "name": tc.name, "content": out})
+
+
+def test_committed_results_validate_cleanly() -> None:
+    from pathlib import Path
+    from cognitive_bench.validate import validate_scorecard
+
+    results_dir = Path(__file__).resolve().parents[1] / "results"
+    files = sorted(results_dir.rglob("*.json"))
+    assert files, f"Expected baseline scorecards under {results_dir}"
+    for f in files:
+        errs = validate_scorecard(f)
+        assert not errs, f"Scorecard validation failed for {f}: {errs}"
+
+

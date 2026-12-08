@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from typing import Any
@@ -71,7 +72,17 @@ class OpenAICompatClient(BaseClient):
 
         t0 = time.perf_counter()
         r = await self._client.post(f"{self.base_url}/chat/completions", json=payload)
-        r.raise_for_status()
+        if r.status_code == 400 and ("maximum context length" in r.text or "max_tokens" in r.text):
+            m = re.search(r"maximum context length is (\d+).*?(\d+)\s+input tokens", r.text, flags=re.S)
+            if m:
+                avail = int(m.group(1)) - int(m.group(2)) - 64
+            else:
+                avail = max(256, max_tokens // 2)
+            if avail >= 128 and avail < max_tokens:
+                payload["max_tokens"] = avail
+                r = await self._client.post(f"{self.base_url}/chat/completions", json=payload)
+        if r.status_code >= 400:
+            raise RuntimeError(f"HTTP {r.status_code} from {self.base_url}/chat/completions: {r.text[:400]}")
         dt_ms = (time.perf_counter() - t0) * 1000.0
         data = r.json()
 

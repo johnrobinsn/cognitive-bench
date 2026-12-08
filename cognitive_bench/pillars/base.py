@@ -7,7 +7,7 @@ import json
 from typing import Any, Callable
 
 from cognitive_bench.client import BaseClient
-from cognitive_bench.parsing import check_language_integrity
+from cognitive_bench.parsing import check_turn_integrity
 from cognitive_bench.types import CaseResult, InteractiveEnv, ModelTurn
 
 
@@ -47,7 +47,7 @@ async def run_task(
         else:
             turn = await client.chat(messages, tools=task.tools_single, max_tokens=eff_max_tokens)
         score, passed, eff, details = task.grade_single(turn)
-        integ_ok, integ_reason = check_language_integrity(turn.content + "\n" + turn.reasoning)
+        integ_ok, integ_reason = check_turn_integrity(turn.content, turn.reasoning)
         if not integ_ok:
             details["integrity"] = integ_reason
         return CaseResult(
@@ -102,7 +102,7 @@ async def run_task(
         if t_idx == 0:
             first_ttft = turn.ttft_ms
         total_tcs += len(turn.tool_calls)
-        ok_i, _ = check_language_integrity(turn.content + "\n" + turn.reasoning)
+        ok_i, _ = check_turn_integrity(turn.content, turn.reasoning)
         if not ok_i:
             integ_ok = False
         last_content = turn.content

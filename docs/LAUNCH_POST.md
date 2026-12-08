@@ -19,23 +19,25 @@ Today we are opening **`CognitiveBench v0.1.0-rfc`** (Apache-2.0) — a **100% d
 
 ### Four Surprising Takeaways from the Initial `v0.1.0-rfc` Baselines (`seed=202601`)
 
-We evaluated 4 public open models spanning 3 distinct families and architectures (`Qwen/Qwen3.8-27B-FP8`, `thinkingmachines/Inkling-2-Mini`, `google/gemma-4-E4B-it`, and `Qwen/Qwen3.5-4B`):
+We evaluated **6 public open-weights models (`10` mode-separated scorecards)** spanning **5 organizations and 3 architectures** (`Qwen/Qwen3.8-27B-FP8`, `thinkingmachines/Inkling-2-Mini`, `google/gemma-4-E4B-it`, `Qwen/Qwen3.5-4B`, `openai/gpt-oss-20b`, and `HuggingFaceTB/SmolLM3-3B`):
 
-1. **Featherweight models are already knocking on Middleweight's door — at a steep token tax.**
-   - `google/gemma-4-E4B-it (thinking)` (`4.5B` effective active / `8.0B` total w/ PLE) hits **`88.02 / 100`**, only **5.17 pts** behind `Qwen/Qwen3.8-27B-FP8 (thinking)` (**`93.19`**) at `6×` fewer effective active parameters — **but burns `2.4×` more completion tokens/case** (`3,106` vs. `1,307`).
-2. **Turning on "thinking" can actively *hurt* a 4B model.**
-   - On stock `Qwen/Qwen3.5-4B`, enabling thinking *dropped* overall score from **`66.95 → 49.72`** while burning **`3.3×` more tokens** (`2,996` vs. `911` tok/case) spiraling on P4 Executive Control (`67.6 → 23.2`) and P5 Working Memory (`46.0 → 21.5`).
-3. **Architecture changes *which* cognitive pillars dominate.**
-   - `thinkingmachines/Inkling-2-Mini` (`5.4B` effective active / `26.4B` total **`moe-looped`**, middle 12 layers looped 3×) scores **`91.71`** overall — actually **beating `Qwen3.8-27B-FP8` on P5 Working Memory (`95.8` vs. `79.2`)**, while trailing on P1 Logic (`84.6` vs. `92.3`) and P4 Executive Control (`82.3` vs. `96.0`).
-4. **Two Featherweight models with similar scores have opposite cognitive profiles.**
-   - In `direct` mode, `Gemma-4-E4B-it` (`70.63`) leads `Qwen3.5-4B` (`66.95`) on P1 Logic (`73.1` vs `57.7`), P3 Planning (`75.0` vs `62.5`), and P6 Safety (`100.0` vs `84.6`), while `Qwen3.5-4B` beats Gemma by **+20.3 points** on P4 Executive Control (`67.6` vs `47.3`).
+1. **Featherweight models span a massive 64-point cognitive spread (`28.4 → 92.3`) — and the leader is knocking on Middleweight's door.**
+   - `google/gemma-4-E4B-it (thinking)` (`4.5B` eff. active / `8.0B` total w/ PLE) reaches **`92.34 / 100`**, trailing `Qwen/Qwen3.8-27B-FP8 (thinking)` (**`99.27`**) by **6.93 pts** at **`6×` fewer effective active parameters** — while burning **`2.2×` more thinking tokens/case** (`3,024` vs. `1,364`).
+   - Meanwhile `Qwen/Qwen3.5-4B (thinking)` lands at **`70.60`** (at `4,612` tok/case), `openai/gpt-oss-20b` (`3.6B` active MoE) at **`68.46`**, and `HuggingFaceTB/SmolLM3-3B` at **`29.12`** (`direct`) / **`28.39`** (`thinking`).
+2. **Thinking mode pays off unevenly across small models — and token budget matters hugely.**
+   - Giving thinking models an unclipped **`8192`** per-turn default lifts `Gemma-4-E4B` by **+22.7 pts** (`69.60 → 92.34`) and `Qwen3.5-4B` by **+4.8 pts** (`65.78 → 70.60`, with P1 Logic jumping `57.7 → 84.6`, though at a `4.9×` token tax), whereas `SmolLM3-3B` sees **zero net gain** (`29.12 → 28.39`) despite burning `3.7×` more tokens.
+3. **Architecture & tool-calling design shape *which* cognitive pillars dominate.**
+   - `thinkingmachines/Inkling-2-Mini` (`5.4B` eff. active / `26.4B` total **`moe-looped`**) scores **`92.87`** overall with **`95.9%` tool efficiency** and **`95.8`** on P5 Working Memory.
+   - `openai/gpt-oss-20b` (`3.6B` active **`moe`**) punches above its direct Featherweight peers on **P3 Planning (`79.2`)**, **P5 Working Memory (`66.4`)**, and **P6 Safety (`88.5`)**, but drops to **`51.4`** on P2 Tool Efficiency because Harmony emits sequential rather than parallel tool calls.
+4. **Empirical variance check (`3×` same-seed + `3×` cross-seed `202601`–`202603`):**
+   - Repeated same-seed runs at `temperature=0` show **`sd = 0.50`** on `Gemma-4-E4B (direct)` (BF16) and **`sd = 1.47`** on `Qwen3.8-27B-FP8 (direct)` (FP8 batching variance); cross-seed spread across `202601`–`202603` is **`sd = 2.46–2.47` pts** on both — grounding the leaderboard's **`±2.5 pt`** independent verification tolerance.
 
 ---
 
 ### Why `v0.1.0-rfc` First (and What We Want Feedback On Before `v1.0`)
 
 We are deliberately releasing this as an **open RFC** before freezing `v1.0`:
-- **Honest headroom check:** `direct` mode already has strong headroom (`67 → 77`), while `thinking` mode on strong models still hits `100.0` on P2 and P6 (`93.2` overall on `27B`). For `v1.0`, we plan to raise the ceiling on *practical* agent difficulty (SAGA rollback DAGs, multi-turn goal-drift traps, cross-function bugs) rather than clerical length.
+- **Honest headroom check:** `direct` mode (`29.1 → 77.7`) and Featherweight `thinking` (`28.4 → 92.3`) already show wide dynamic range across all 6 pillars, while strong Middleweight `thinking` (`Qwen3.8-27B-FP8`, **`99.27`**) now approaches ceiling once `8192`-token budgets are unclipped. For `v1.0`, we plan to raise the frontier ceiling on *practical* agent difficulty (SAGA rollback DAGs, multi-turn goal-drift traps, deeper cross-function bugs) rather than clerical length.
 - **Multi-Submission Independent Verification:** Anyone can submit a scorecard PR (`cognitive-bench ... --submitted-by <handle>`). CI deterministically recomputes every pillar and headline score from the 150 per-case records, and when `≥ 2` independent handles agree within `±2.5` points, the entry automatically earns **`✓ verified (N×)`** — no central bottleneck required.
 - **Planned `v0.2` Companion Tracks:**
   - **`CognitiveBench-Horizon` (`8K → 1M`):** Comparing `raw-window` long-context models head-to-head against **`memory-managed` (`L*` / hierarchical / episodic memory)** featherweight cores on the exact same `1M`-token stream of mutating state.

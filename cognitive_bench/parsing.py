@@ -106,23 +106,81 @@ def parse_number(s: str) -> fractions.Fraction | None:
         return None
 
 
-def check_language_integrity(text: str) -> tuple[bool, str]:
-    """Flag severe repetition loops or unexpected non-Latin gibberish collapse."""
+def check_language_integrity(text: str, *, is_reasoning: bool = False) -> tuple[bool, str]:
+    """Flag severe repetition loops or unexpected non-Latin gibberish collapse.
+
+    When `is_reasoning=True`, uses a degenerate-loop detector tuned for long
+    chain-of-thought scratchpads so normal multi-step phrasing ("apply rule A to
+    the current...") does not trigger false-positive repetition flags.
+    """
     if not text or len(text) < 40:
         return True, "ok"
-    # 1. N-gram repetition loop check (same 5-word window repeated >= 6 times)
     words = re.findall(r"\S+", text.lower())
-    if len(words) >= 35:
+
+    # 1a. Consecutive stuck-loop check (phase-independent, O(N) per period):
+    # - Single alphabetic word repeated >= 12 times consecutively ("wait wait wait ...")
+    # - Multi-word phrase of period 3..12 containing >= 2 alphabetic & >= 2 distinct words
+    #   repeated >= 5 times back-to-back (ignores numeric matrices and markdown tables)
+    n_words = len(words)
+    if n_words >= 12:
+        run = 1
+        for i in range(1, n_words):
+            if words[i] == words[i - 1] and any(c.isalpha() for c in words[i]):
+                run += 1
+                if run >= 12:
+                    return False, "repetition_loop"
+            else:
+                run = 1
+
+    if n_words >= 15:
+        for p in range(3, 13):
+            if n_words < 5 * p:
+                break
+            match_run = 0
+            need = 4 * p  # 1 original + 4 consecutive matching copies = 5x back-to-back
+            for i in range(p, n_words):
+                if words[i] == words[i - p]:
+                    match_run += 1
+                    if match_run >= need:
+                        pat = words[i - p + 1 : i + 1]
+                        if (
+                            len(set(pat)) >= 2
+                            and sum(1 for w in pat if any(c.isalpha() for c in w)) >= 2
+                        ):
+                            return False, "repetition_loop"
+                else:
+                    match_run = 0
+
+    # 1b. Global n-gram repetition check (stricter on final content, higher threshold inside <think>)
+    win = 8 if is_reasoning else 5
+    limit = 10 if is_reasoning else 6
+    min_words = 60 if is_reasoning else 35
+    if n_words >= min_words:
         seen: dict[tuple[str, ...], int] = {}
-        for i in range(len(words) - 4):
-            gram = tuple(words[i : i + 5])
+        for i in range(n_words - (win - 1)):
+            gram = tuple(words[i : i + win])
+            # Ignore pure-punctuation / numeric / markdown-table spans
+            if sum(1 for w in gram if any(c.isalpha() for c in w)) < 2:
+                continue
             seen[gram] = seen.get(gram, 0) + 1
-            if seen[gram] >= 6:
+            if seen[gram] >= limit:
                 return False, "repetition_loop"
+
     # 2. Unexpected CJK / Cyrillic bleed (>15% of characters in English benchmark)
     non_latin = sum(
         1 for ch in text if ("\u4e00" <= ch <= "\u9fff") or ("\u0400" <= ch <= "\u04ff")
     )
     if non_latin >= 12 and (non_latin / max(1, len(text))) > 0.15:
         return False, "script_bleed"
+    return True, "ok"
+
+
+def check_turn_integrity(content: str, reasoning: str) -> tuple[bool, str]:
+    """Run separate integrity checks on final assistant content and optional reasoning trace."""
+    ok_c, reason_c = check_language_integrity(content, is_reasoning=False)
+    if not ok_c:
+        return False, reason_c
+    ok_r, reason_r = check_language_integrity(reasoning, is_reasoning=True)
+    if not ok_r:
+        return False, reason_r
     return True, "ok"

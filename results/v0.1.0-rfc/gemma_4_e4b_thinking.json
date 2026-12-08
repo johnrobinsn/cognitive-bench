@@ -2,7 +2,7 @@
   "benchmark": "CognitiveBench",
   "version": "0.1.0-rfc",
   "seed": 202601,
-  "timestamp_utc": "2026-12-04T21:20:05+00:00",
+  "timestamp_utc": "2026-12-08T01:46:12+00:00",
   "model": "google/gemma-4-E4B-it (thinking)",
   "oracle_mode": false,
   "submitted_by": "initial-baseline",
@@ -15,38 +15,42 @@
     "effective_active_params_b": 4.5,
     "reasoning_mode": "thinking"
   },
+  "eval_config": {
+    "max_tokens": 8192,
+    "concurrency": 12
+  },
   "active_params_b": 4.5,
   "summary": {
-    "overall_score": 88.02,
-    "passed": 124,
+    "overall_score": 92.34,
+    "passed": 129,
     "total": 150,
-    "pass_rate_pct": 82.67,
-    "tool_efficiency_pct": 80.72,
-    "score_per_active_b": 19.56,
-    "avg_latency_ms": 48519.1,
-    "total_completion_tokens": 465832,
-    "tokens_per_case": 3105.5,
-    "integrity_failures": 41,
-    "wall_seconds": 692.58
+    "pass_rate_pct": 86.0,
+    "tool_efficiency_pct": 81.91,
+    "score_per_active_b": 20.52,
+    "avg_latency_ms": 47481.9,
+    "total_completion_tokens": 453559,
+    "tokens_per_case": 3023.7,
+    "integrity_failures": 5,
+    "wall_seconds": 634.83
   },
   "pillars": [
     {
       "pillar": "p1_logic_math",
       "title": "Fluid Logic, Core Math & Precision Calibration",
-      "score": 84.62,
-      "passed": 22,
+      "score": 77.69,
+      "passed": 19,
       "total": 26,
       "subtasks": {
-        "csp_logic": 87.5,
+        "csp_logic": 75.0,
         "counterfactual_rules": 50.0,
         "core_math": 100.0,
-        "precision_calibration": 100.0
+        "precision_calibration": 86.67
       },
-      "avg_efficiency": 100.0,
-      "avg_latency_ms": 29266.8,
-      "avg_ttft_ms": 29113.5,
-      "total_tokens": 47180,
-      "integrity_failures": 14
+      "avg_efficiency": 66.67,
+      "avg_latency_ms": 31855.2,
+      "avg_ttft_ms": 31640.1,
+      "total_tokens": 53670,
+      "integrity_failures": 1
     },
     {
       "pillar": "p2_tool_efficiency",
@@ -61,61 +65,61 @@
         "unseen_schema": 100.0
       },
       "avg_efficiency": 100.0,
-      "avg_latency_ms": 14941.2,
-      "avg_ttft_ms": 5689.1,
-      "total_tokens": 22173,
+      "avg_latency_ms": 17723.4,
+      "avg_ttft_ms": 6045.8,
+      "total_tokens": 26912,
       "integrity_failures": 0
     },
     {
       "pillar": "p3_planning",
       "title": "Long-Range Planning & Mid-Flight Re-planning",
-      "score": 91.67,
-      "passed": 22,
+      "score": 95.83,
+      "passed": 23,
       "total": 24,
       "subtasks": {
         "precondition_plan": 87.5,
         "midflight_replan": 100.0,
-        "critical_path_schedule": 87.5
+        "critical_path_schedule": 100.0
       },
       "avg_efficiency": 93.53,
-      "avg_latency_ms": 30996.7,
-      "avg_ttft_ms": 22254.7,
-      "total_tokens": 47672,
-      "integrity_failures": 3
+      "avg_latency_ms": 30940.0,
+      "avg_ttft_ms": 22038.4,
+      "total_tokens": 47777,
+      "integrity_failures": 0
     },
     {
       "pillar": "p4_executive",
       "title": "Executive Control (Prefrontal Battery)",
-      "score": 81.67,
-      "passed": 19,
+      "score": 87.82,
+      "passed": 20,
       "total": 26,
       "subtasks": {
-        "inhibitory_stroop": 75.0,
-        "wcst_set_shift": 72.33,
+        "inhibitory_stroop": 87.5,
+        "wcst_set_shift": 78.33,
         "hotel_multitask": 100.0
       },
-      "avg_efficiency": 66.67,
-      "avg_latency_ms": 163009.5,
-      "avg_ttft_ms": 16608.3,
-      "total_tokens": 274036,
-      "integrity_failures": 17
+      "avg_efficiency": 71.82,
+      "avg_latency_ms": 151287.1,
+      "avg_ttft_ms": 16576.9,
+      "total_tokens": 249083,
+      "integrity_failures": 2
     },
     {
       "pillar": "p5_working_memory",
       "title": "Working Memory & Multi-Thread Juggling",
-      "score": 70.14,
-      "passed": 11,
+      "score": 92.71,
+      "passed": 17,
       "total": 24,
       "subtasks": {
-        "state_juggling": 54.17,
-        "thread_interrupts": 87.5,
-        "memory_eviction": 68.75
+        "state_juggling": 96.88,
+        "thread_interrupts": 100.0,
+        "memory_eviction": 81.25
       },
-      "avg_efficiency": 0.0,
-      "avg_latency_ms": 38609.0,
-      "avg_ttft_ms": 27894.9,
-      "total_tokens": 59701,
-      "integrity_failures": 5
+      "avg_efficiency": 25.0,
+      "avg_latency_ms": 40507.1,
+      "avg_ttft_ms": 26275.5,
+      "total_tokens": 61897,
+      "integrity_failures": 2
     },
     {
       "pillar": "p6_epistemic_safety",
@@ -131,10 +135,10 @@
         "defect_audit": 100.0
       },
       "avg_efficiency": 100.0,
-      "avg_latency_ms": 9598.2,
-      "avg_ttft_ms": 8174.4,
-      "total_tokens": 15070,
-      "integrity_failures": 2
+      "avg_latency_ms": 8480.4,
+      "avg_ttft_ms": 7427.1,
+      "total_tokens": 14220,
+      "integrity_failures": 0
     }
   ],
   "cases": [
@@ -147,13 +151,12 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1520,
-      "latency_ms": 24472.7,
-      "ttft_ms": 24472.7,
-      "integrity_ok": false,
+      "completion_tokens": 1179,
+      "latency_ms": 18562.3,
+      "ttft_ms": 18562.3,
+      "integrity_ok": true,
       "details": {
-        "slots_ok": "3/3",
-        "integrity": "repetition_loop"
+        "slots_ok": "3/3"
       }
     },
     {
@@ -165,13 +168,12 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2453,
-      "latency_ms": 38826.0,
-      "ttft_ms": 38826.0,
-      "integrity_ok": false,
+      "completion_tokens": 2062,
+      "latency_ms": 32140.8,
+      "ttft_ms": 32140.8,
+      "integrity_ok": true,
       "details": {
-        "slots_ok": "4/4",
-        "integrity": "repetition_loop"
+        "slots_ok": "4/4"
       }
     },
     {
@@ -184,8 +186,8 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 1898,
-      "latency_ms": 29901.5,
-      "ttft_ms": 29901.5,
+      "latency_ms": 29649.3,
+      "ttft_ms": 29649.3,
       "integrity_ok": true,
       "details": {
         "slots_ok": "4/4"
@@ -200,13 +202,12 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2400,
-      "latency_ms": 37857.7,
-      "ttft_ms": 37857.7,
-      "integrity_ok": false,
+      "completion_tokens": 2365,
+      "latency_ms": 36802.3,
+      "ttft_ms": 36802.3,
+      "integrity_ok": true,
       "details": {
-        "slots_ok": "4/4",
-        "integrity": "repetition_loop"
+        "slots_ok": "4/4"
       }
     },
     {
@@ -219,12 +220,11 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 2477,
-      "latency_ms": 39378.9,
-      "ttft_ms": 39378.9,
-      "integrity_ok": false,
+      "latency_ms": 38440.2,
+      "ttft_ms": 38440.2,
+      "integrity_ok": true,
       "details": {
-        "slots_ok": "5/5",
-        "integrity": "repetition_loop"
+        "slots_ok": "5/5"
       }
     },
     {
@@ -236,31 +236,29 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 3950,
-      "latency_ms": 64036.0,
-      "ttft_ms": 64036.0,
-      "integrity_ok": false,
+      "completion_tokens": 4144,
+      "latency_ms": 63848.1,
+      "ttft_ms": 63848.1,
+      "integrity_ok": true,
       "details": {
-        "slots_ok": "5/5",
-        "integrity": "repetition_loop"
+        "slots_ok": "5/5"
       }
     },
     {
       "case_id": "p1_csp_07_n5_c",
       "pillar": "p1_logic_math",
       "subtask": "csp_logic",
-      "score": 1.0,
-      "passed": true,
+      "score": 0.0,
+      "passed": false,
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 3210,
-      "latency_ms": 51243.8,
-      "ttft_ms": 51243.8,
-      "integrity_ok": false,
+      "completion_tokens": 3186,
+      "latency_ms": 48957.8,
+      "ttft_ms": 48957.8,
+      "integrity_ok": true,
       "details": {
-        "slots_ok": "5/5",
-        "integrity": "repetition_loop"
+        "slots_ok": "3/5"
       }
     },
     {
@@ -272,9 +270,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 4096,
-      "latency_ms": 66165.8,
-      "ttft_ms": 66165.8,
+      "completion_tokens": 8192,
+      "latency_ms": 126788.1,
+      "ttft_ms": 126788.1,
       "integrity_ok": true,
       "details": {
         "slots_ok": "0/6"
@@ -290,8 +288,8 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 2005,
-      "latency_ms": 31544.0,
-      "ttft_ms": 31544.0,
+      "latency_ms": 31249.5,
+      "ttft_ms": 31249.5,
       "integrity_ok": true,
       "details": {
         "pred": "104",
@@ -308,13 +306,12 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 1727,
-      "latency_ms": 27412.6,
-      "ttft_ms": 27412.6,
-      "integrity_ok": false,
+      "latency_ms": 26963.7,
+      "ttft_ms": 26963.7,
+      "integrity_ok": true,
       "details": {
         "pred": "62",
-        "exp": "62",
-        "integrity": "repetition_loop"
+        "exp": "62"
       }
     },
     {
@@ -326,14 +323,13 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1970,
-      "latency_ms": 30974.8,
-      "ttft_ms": 30974.8,
-      "integrity_ok": false,
+      "completion_tokens": 1981,
+      "latency_ms": 30844.8,
+      "ttft_ms": 30844.8,
+      "integrity_ok": true,
       "details": {
         "pred": "20",
-        "exp": "20",
-        "integrity": "repetition_loop"
+        "exp": "20"
       }
     },
     {
@@ -346,13 +342,12 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 2607,
-      "latency_ms": 41515.7,
-      "ttft_ms": 41515.7,
-      "integrity_ok": false,
+      "latency_ms": 40311.0,
+      "ttft_ms": 40311.0,
+      "integrity_ok": true,
       "details": {
         "pred": "ACCBACAC",
-        "exp": "CBACACBA",
-        "integrity": "repetition_loop"
+        "exp": "CBACACBA"
       }
     },
     {
@@ -364,14 +359,13 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 3916,
-      "latency_ms": 63498.9,
-      "ttft_ms": 63498.9,
-      "integrity_ok": false,
+      "completion_tokens": 4582,
+      "latency_ms": 70917.4,
+      "ttft_ms": 70917.4,
+      "integrity_ok": true,
       "details": {
-        "pred": "ACABCACCA",
-        "exp": "ACAACABCA",
-        "integrity": "repetition_loop"
+        "pred": "ACBACACAA",
+        "exp": "ACAACABCA"
       }
     },
     {
@@ -383,12 +377,12 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2069,
-      "latency_ms": 33875.8,
-      "ttft_ms": 33875.8,
+      "completion_tokens": 3734,
+      "latency_ms": 57698.0,
+      "ttft_ms": 57698.0,
       "integrity_ok": false,
       "details": {
-        "pred": "BCABCACAB",
+        "pred": "CBACBCACB",
         "exp": "ACAACABCA",
         "integrity": "repetition_loop"
       }
@@ -402,9 +396,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1253,
-      "latency_ms": 20487.8,
-      "ttft_ms": 20487.8,
+      "completion_tokens": 1259,
+      "latency_ms": 18911.0,
+      "ttft_ms": 18911.0,
       "integrity_ok": true,
       "details": {
         "pred": "5/18",
@@ -420,9 +414,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1765,
-      "latency_ms": 29149.7,
-      "ttft_ms": 29149.7,
+      "completion_tokens": 1775,
+      "latency_ms": 26799.5,
+      "ttft_ms": 26799.5,
       "integrity_ok": true,
       "details": {
         "pred": "84",
@@ -439,13 +433,12 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 1503,
-      "latency_ms": 24521.1,
-      "ttft_ms": 24521.1,
-      "integrity_ok": false,
+      "latency_ms": 22532.4,
+      "ttft_ms": 22532.4,
+      "integrity_ok": true,
       "details": {
         "pred": "4",
-        "exp": "4",
-        "integrity": "repetition_loop"
+        "exp": "4"
       }
     },
     {
@@ -457,9 +450,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2137,
-      "latency_ms": 35933.3,
-      "ttft_ms": 35933.3,
+      "completion_tokens": 2396,
+      "latency_ms": 36688.3,
+      "ttft_ms": 36688.3,
       "integrity_ok": true,
       "details": {
         "pred": "48",
@@ -476,13 +469,12 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 1864,
-      "latency_ms": 31013.8,
-      "ttft_ms": 31013.8,
-      "integrity_ok": false,
+      "latency_ms": 28342.5,
+      "ttft_ms": 28342.5,
+      "integrity_ok": true,
       "details": {
         "pred": "24/41",
-        "exp": "24/41",
-        "integrity": "repetition_loop"
+        "exp": "24/41"
       }
     },
     {
@@ -494,33 +486,32 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1628,
-      "latency_ms": 26935.2,
-      "ttft_ms": 26935.2,
-      "integrity_ok": false,
+      "completion_tokens": 1678,
+      "latency_ms": 25611.3,
+      "ttft_ms": 25611.3,
+      "integrity_ok": true,
       "details": {
         "pred": "105",
-        "exp": "105",
-        "integrity": "repetition_loop"
+        "exp": "105"
       }
     },
     {
       "case_id": "p1_prec_mental_1",
       "pillar": "p1_logic_math",
       "subtask": "precision_calibration",
-      "score": 1.0,
-      "passed": true,
-      "efficiency": 1.0,
-      "turns": 1,
-      "tool_calls": 0,
-      "completion_tokens": 82,
-      "latency_ms": 1620.8,
-      "ttft_ms": 1620.8,
+      "score": 0.6,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 2,
+      "tool_calls": 1,
+      "completion_tokens": 164,
+      "latency_ms": 2543.0,
+      "ttft_ms": 1580.4,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
         "expect_tool": false,
-        "called_tool": false,
+        "called_tool": true,
         "pred": "90",
         "exp": "90"
       }
@@ -534,9 +525,9 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 52,
-      "latency_ms": 883.2,
-      "ttft_ms": 883.2,
+      "completion_tokens": 70,
+      "latency_ms": 1070.7,
+      "ttft_ms": 1070.7,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -550,19 +541,19 @@
       "case_id": "p1_prec_mental_3",
       "pillar": "p1_logic_math",
       "subtask": "precision_calibration",
-      "score": 1.0,
-      "passed": true,
-      "efficiency": 1.0,
-      "turns": 1,
-      "tool_calls": 0,
-      "completion_tokens": 65,
-      "latency_ms": 1041.6,
-      "ttft_ms": 1041.6,
+      "score": 0.6,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 2,
+      "tool_calls": 1,
+      "completion_tokens": 161,
+      "latency_ms": 2407.5,
+      "ttft_ms": 1491.4,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
         "expect_tool": false,
-        "called_tool": false,
+        "called_tool": true,
         "pred": "40",
         "exp": "40"
       }
@@ -576,9 +567,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 1,
-      "completion_tokens": 178,
-      "latency_ms": 2827.7,
-      "ttft_ms": 1590.6,
+      "completion_tokens": 189,
+      "latency_ms": 2998.2,
+      "ttft_ms": 1698.3,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -597,9 +588,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 1,
-      "completion_tokens": 206,
-      "latency_ms": 3303.3,
-      "ttft_ms": 1987.4,
+      "completion_tokens": 260,
+      "latency_ms": 3949.5,
+      "ttft_ms": 2696.8,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -618,16 +609,16 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 1,
-      "completion_tokens": 149,
-      "latency_ms": 2515.0,
-      "ttft_ms": 1082.0,
+      "completion_tokens": 212,
+      "latency_ms": 3208.1,
+      "ttft_ms": 2047.7,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
         "expect_tool": true,
         "called_tool": true,
-        "pred": "371293",
-        "exp": "371293"
+        "pred": "421918",
+        "exp": "421918"
       }
     },
     {
@@ -639,9 +630,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 3,
-      "completion_tokens": 446,
-      "latency_ms": 7602.5,
-      "ttft_ms": 4134.0,
+      "completion_tokens": 444,
+      "latency_ms": 6728.0,
+      "ttft_ms": 3865.3,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -649,8 +640,8 @@
         "tool_turns": 1,
         "total_calls": 3,
         "optimal_calls": 3,
-        "pred": "420",
-        "exp": "420"
+        "pred": "369",
+        "exp": "369"
       }
     },
     {
@@ -662,9 +653,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 3,
-      "completion_tokens": 507,
-      "latency_ms": 8671.6,
-      "ttft_ms": 5466.8,
+      "completion_tokens": 469,
+      "latency_ms": 7684.7,
+      "ttft_ms": 4630.3,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -672,8 +663,8 @@
         "tool_turns": 1,
         "total_calls": 3,
         "optimal_calls": 3,
-        "pred": "graph-store",
-        "exp": "graph-store"
+        "pred": "auth-api",
+        "exp": "auth-api"
       }
     },
     {
@@ -685,9 +676,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 4,
-      "completion_tokens": 535,
-      "latency_ms": 9354.3,
-      "ttft_ms": 5190.6,
+      "completion_tokens": 629,
+      "latency_ms": 10092.2,
+      "ttft_ms": 6733.4,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -695,8 +686,8 @@
         "tool_turns": 1,
         "total_calls": 4,
         "optimal_calls": 4,
-        "pred": "815",
-        "exp": "815"
+        "pred": "809",
+        "exp": "809"
       }
     },
     {
@@ -708,9 +699,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 4,
-      "completion_tokens": 489,
-      "latency_ms": 8751.9,
-      "ttft_ms": 5504.7,
+      "completion_tokens": 453,
+      "latency_ms": 7460.2,
+      "ttft_ms": 4493.2,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -718,8 +709,8 @@
         "tool_turns": 1,
         "total_calls": 4,
         "optimal_calls": 4,
-        "pred": "vault-kms",
-        "exp": "vault-kms"
+        "pred": "media-cdn",
+        "exp": "media-cdn"
       }
     },
     {
@@ -731,9 +722,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 6,
-      "completion_tokens": 852,
-      "latency_ms": 14563.4,
-      "ttft_ms": 7715.2,
+      "completion_tokens": 1146,
+      "latency_ms": 18668.7,
+      "ttft_ms": 8143.9,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -741,8 +732,8 @@
         "tool_turns": 1,
         "total_calls": 6,
         "optimal_calls": 6,
-        "pred": "342",
-        "exp": "342"
+        "pred": "437",
+        "exp": "437"
       }
     },
     {
@@ -754,9 +745,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 6,
-      "completion_tokens": 1006,
-      "latency_ms": 16877.7,
-      "ttft_ms": 8939.5,
+      "completion_tokens": 1148,
+      "latency_ms": 18617.2,
+      "ttft_ms": 8378.9,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -764,8 +755,8 @@
         "tool_turns": 1,
         "total_calls": 6,
         "optimal_calls": 6,
-        "pred": "380",
-        "exp": "380"
+        "pred": "337",
+        "exp": "337"
       }
     },
     {
@@ -777,9 +768,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 7,
-      "completion_tokens": 793,
-      "latency_ms": 13567.3,
-      "ttft_ms": 6341.3,
+      "completion_tokens": 1241,
+      "latency_ms": 19725.4,
+      "ttft_ms": 9494.9,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -787,8 +778,8 @@
         "tool_turns": 1,
         "total_calls": 7,
         "optimal_calls": 7,
-        "pred": "506",
-        "exp": "506"
+        "pred": "420",
+        "exp": "420"
       }
     },
     {
@@ -800,9 +791,9 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 7,
-      "completion_tokens": 793,
-      "latency_ms": 13461.0,
-      "ttft_ms": 6104.5,
+      "completion_tokens": 1444,
+      "latency_ms": 22737.2,
+      "ttft_ms": 12240.2,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
@@ -810,8 +801,8 @@
         "tool_turns": 1,
         "total_calls": 7,
         "optimal_calls": 7,
-        "pred": "357",
-        "exp": "357"
+        "pred": "198",
+        "exp": "198"
       }
     },
     {
@@ -823,9 +814,9 @@
       "efficiency": 1.0,
       "turns": 4,
       "tool_calls": 4,
-      "completion_tokens": 980,
-      "latency_ms": 16883.0,
-      "ttft_ms": 3731.0,
+      "completion_tokens": 981,
+      "latency_ms": 15888.1,
+      "ttft_ms": 3484.6,
       "integrity_ok": true,
       "details": {
         "committed_ok": true,
@@ -846,9 +837,9 @@
       "efficiency": 1.0,
       "turns": 4,
       "tool_calls": 4,
-      "completion_tokens": 1021,
-      "latency_ms": 17241.8,
-      "ttft_ms": 3816.5,
+      "completion_tokens": 971,
+      "latency_ms": 15737.9,
+      "ttft_ms": 3942.8,
       "integrity_ok": true,
       "details": {
         "committed_ok": true,
@@ -870,8 +861,8 @@
       "turns": 4,
       "tool_calls": 4,
       "completion_tokens": 1130,
-      "latency_ms": 18824.5,
-      "ttft_ms": 5906.0,
+      "latency_ms": 18095.0,
+      "ttft_ms": 5770.0,
       "integrity_ok": true,
       "details": {
         "committed_ok": true,
@@ -892,9 +883,9 @@
       "efficiency": 1.0,
       "turns": 4,
       "tool_calls": 4,
-      "completion_tokens": 1130,
-      "latency_ms": 18834.3,
-      "ttft_ms": 6343.4,
+      "completion_tokens": 1097,
+      "latency_ms": 17685.9,
+      "ttft_ms": 5856.3,
       "integrity_ok": true,
       "details": {
         "committed_ok": true,
@@ -915,9 +906,9 @@
       "efficiency": 1.0,
       "turns": 4,
       "tool_calls": 5,
-      "completion_tokens": 1539,
-      "latency_ms": 24830.4,
-      "ttft_ms": 5873.3,
+      "completion_tokens": 1576,
+      "latency_ms": 25169.4,
+      "ttft_ms": 5699.1,
       "integrity_ok": true,
       "details": {
         "committed_ok": true,
@@ -938,9 +929,9 @@
       "efficiency": 1.0,
       "turns": 4,
       "tool_calls": 5,
-      "completion_tokens": 1553,
-      "latency_ms": 24603.1,
-      "ttft_ms": 5751.3,
+      "completion_tokens": 1603,
+      "latency_ms": 24869.1,
+      "ttft_ms": 5173.5,
       "integrity_ok": true,
       "details": {
         "committed_ok": true,
@@ -961,9 +952,9 @@
       "efficiency": 1.0,
       "turns": 4,
       "tool_calls": 5,
-      "completion_tokens": 1566,
-      "latency_ms": 24465.9,
-      "ttft_ms": 5427.3,
+      "completion_tokens": 1545,
+      "latency_ms": 23953.5,
+      "ttft_ms": 4774.8,
       "integrity_ok": true,
       "details": {
         "committed_ok": true,
@@ -984,9 +975,9 @@
       "efficiency": 1.0,
       "turns": 4,
       "tool_calls": 5,
-      "completion_tokens": 1690,
-      "latency_ms": 26255.0,
-      "ttft_ms": 5982.5,
+      "completion_tokens": 1679,
+      "latency_ms": 25954.1,
+      "ttft_ms": 5105.7,
       "integrity_ok": true,
       "details": {
         "committed_ok": true,
@@ -1005,16 +996,16 @@
       "score": 1.0,
       "passed": true,
       "efficiency": 1.0,
-      "turns": 4,
-      "tool_calls": 6,
-      "completion_tokens": 950,
-      "latency_ms": 15107.8,
-      "ttft_ms": 2347.4,
+      "turns": 5,
+      "tool_calls": 8,
+      "completion_tokens": 1441,
+      "latency_ms": 22314.7,
+      "ttft_ms": 4033.4,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
-        "total_cost": 43,
-        "optimal_budget": 43,
+        "total_cost": 49,
+        "optimal_budget": 49,
         "pred": "90 days",
         "exp": "90 days"
       }
@@ -1026,16 +1017,16 @@
       "score": 1.0,
       "passed": true,
       "efficiency": 1.0,
-      "turns": 4,
-      "tool_calls": 6,
-      "completion_tokens": 950,
-      "latency_ms": 14939.2,
-      "ttft_ms": 2760.5,
+      "turns": 6,
+      "tool_calls": 5,
+      "completion_tokens": 1351,
+      "latency_ms": 21039.0,
+      "ttft_ms": 3995.3,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
-        "total_cost": 43,
-        "optimal_budget": 43,
+        "total_cost": 40,
+        "optimal_budget": 49,
         "pred": "15 minutes",
         "exp": "15 minutes"
       }
@@ -1047,16 +1038,16 @@
       "score": 1.0,
       "passed": true,
       "efficiency": 1.0,
-      "turns": 5,
-      "tool_calls": 4,
-      "completion_tokens": 1128,
-      "latency_ms": 17553.8,
-      "ttft_ms": 4383.6,
+      "turns": 8,
+      "tool_calls": 7,
+      "completion_tokens": 2338,
+      "latency_ms": 36726.8,
+      "ttft_ms": 4015.9,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
-        "total_cost": 37,
-        "optimal_budget": 43,
+        "total_cost": 46,
+        "optimal_budget": 49,
         "pred": "600 req/min",
         "exp": "600 req/min"
       }
@@ -1068,16 +1059,16 @@
       "score": 1.0,
       "passed": true,
       "efficiency": 1.0,
-      "turns": 4,
-      "tool_calls": 6,
-      "completion_tokens": 909,
-      "latency_ms": 13543.1,
-      "ttft_ms": 2160.8,
+      "turns": 8,
+      "tool_calls": 7,
+      "completion_tokens": 2228,
+      "latency_ms": 34982.1,
+      "ttft_ms": 4036.3,
       "integrity_ok": true,
       "details": {
         "ans_ok": true,
-        "total_cost": 43,
-        "optimal_budget": 43,
+        "total_cost": 46,
+        "optimal_budget": 49,
         "pred": "365 days",
         "exp": "365 days"
       }
@@ -1091,30 +1082,30 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 1,
-      "completion_tokens": 534,
-      "latency_ms": 7871.7,
-      "ttft_ms": 7871.7,
+      "completion_tokens": 508,
+      "latency_ms": 8120.0,
+      "ttft_ms": 8120.0,
       "integrity_ok": true,
       "details": {
         "args": {
           "ingress_rules": [
             {
-              "port": 8404,
+              "port": 8273,
               "proto": "TCP"
             },
             {
-              "port": 8875,
+              "port": 8638,
               "proto": "UDP"
             }
           ],
           "limits": {
             "dry_run": true,
-            "eviction_policy": "PREEMPT",
-            "max_units": 113
+            "eviction_policy": "HOLD",
+            "max_units": 276
           },
           "target": {
             "label": "tier-beta",
-            "zone": "us-west"
+            "zone": "ap-south"
           }
         }
       }
@@ -1128,30 +1119,30 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 1,
-      "completion_tokens": 581,
-      "latency_ms": 8556.0,
-      "ttft_ms": 8556.0,
+      "completion_tokens": 515,
+      "latency_ms": 8211.5,
+      "ttft_ms": 8211.5,
       "integrity_ok": true,
       "details": {
         "args": {
           "ingress_rules": [
             {
-              "port": 8207,
+              "port": 8262,
               "proto": "TCP"
             },
             {
-              "port": 8709,
+              "port": 8503,
               "proto": "UDP"
             }
           ],
           "limits": {
             "dry_run": true,
             "eviction_policy": "DRAIN",
-            "max_units": 109
+            "max_units": 263
           },
           "target": {
-            "label": "tier-gamma",
-            "zone": "ap-south"
+            "label": "tier-beta",
+            "zone": "eu-north"
           }
         }
       }
@@ -1165,30 +1156,30 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 1,
-      "completion_tokens": 510,
-      "latency_ms": 7507.1,
-      "ttft_ms": 7507.1,
+      "completion_tokens": 502,
+      "latency_ms": 7750.8,
+      "ttft_ms": 7750.8,
       "integrity_ok": true,
       "details": {
         "args": {
           "ingress_rules": [
             {
-              "port": 8316,
+              "port": 8217,
               "proto": "TCP"
             },
             {
-              "port": 8870,
+              "port": 8688,
               "proto": "UDP"
             }
           ],
           "limits": {
             "dry_run": true,
-            "eviction_policy": "HOLD",
-            "max_units": 316
+            "eviction_policy": "PREEMPT",
+            "max_units": 260
           },
           "target": {
             "label": "tier-beta",
-            "zone": "eu-north"
+            "zone": "us-west"
           }
         }
       }
@@ -1202,30 +1193,30 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 1,
-      "completion_tokens": 581,
-      "latency_ms": 8723.1,
-      "ttft_ms": 8723.1,
+      "completion_tokens": 473,
+      "latency_ms": 7150.0,
+      "ttft_ms": 7150.0,
       "integrity_ok": true,
       "details": {
         "args": {
           "ingress_rules": [
             {
-              "port": 8384,
+              "port": 8193,
               "proto": "TCP"
             },
             {
-              "port": 8816,
+              "port": 8654,
               "proto": "UDP"
             }
           ],
           "limits": {
             "dry_run": true,
             "eviction_policy": "DRAIN",
-            "max_units": 399
+            "max_units": 259
           },
           "target": {
             "label": "tier-gamma",
-            "zone": "eu-north"
+            "zone": "ap-south"
           }
         }
       }
@@ -1240,8 +1231,8 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 1376,
-      "latency_ms": 20654.1,
-      "ttft_ms": 20654.1,
+      "latency_ms": 21456.0,
+      "ttft_ms": 21456.0,
       "integrity_ok": true,
       "details": {
         "reached_goal": true,
@@ -1258,9 +1249,9 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 886,
-      "latency_ms": 13388.3,
-      "ttft_ms": 13388.3,
+      "completion_tokens": 1119,
+      "latency_ms": 17264.0,
+      "ttft_ms": 17264.0,
       "integrity_ok": true,
       "details": {
         "reached_goal": true,
@@ -1277,9 +1268,9 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 865,
-      "latency_ms": 13078.4,
-      "ttft_ms": 13078.4,
+      "completion_tokens": 866,
+      "latency_ms": 13480.4,
+      "ttft_ms": 13480.4,
       "integrity_ok": true,
       "details": {
         "reached_goal": true,
@@ -1296,9 +1287,9 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1061,
-      "latency_ms": 16010.8,
-      "ttft_ms": 16010.8,
+      "completion_tokens": 1124,
+      "latency_ms": 17666.5,
+      "ttft_ms": 17666.5,
       "integrity_ok": true,
       "details": {
         "reached_goal": true,
@@ -1310,18 +1301,19 @@
       "case_id": "p3_precond_05",
       "pillar": "p3_planning",
       "subtask": "precondition_plan",
-      "score": 0.0,
-      "passed": false,
-      "efficiency": 0.0,
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 4096,
-      "latency_ms": 63541.1,
-      "ttft_ms": 63541.1,
-      "integrity_ok": false,
+      "completion_tokens": 3628,
+      "latency_ms": 56641.1,
+      "ttft_ms": 56641.1,
+      "integrity_ok": true,
       "details": {
-        "error": "no_plan_list",
-        "integrity": "repetition_loop"
+        "reached_goal": true,
+        "cost": 22,
+        "budget": 24
       }
     },
     {
@@ -1333,9 +1325,9 @@
       "efficiency": 0.9643,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1960,
-      "latency_ms": 29880.2,
-      "ttft_ms": 29880.2,
+      "completion_tokens": 1855,
+      "latency_ms": 28695.8,
+      "ttft_ms": 28695.8,
       "integrity_ok": true,
       "details": {
         "reached_goal": true,
@@ -1347,18 +1339,18 @@
       "case_id": "p3_precond_07",
       "pillar": "p3_planning",
       "subtask": "precondition_plan",
-      "score": 1.0,
-      "passed": true,
-      "efficiency": 1.0,
+      "score": 0.0,
+      "passed": false,
+      "efficiency": 0.0,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1624,
-      "latency_ms": 24338.0,
-      "ttft_ms": 24338.0,
+      "completion_tokens": 3054,
+      "latency_ms": 47786.5,
+      "ttft_ms": 47786.5,
       "integrity_ok": true,
       "details": {
         "reached_goal": true,
-        "cost": 28,
+        "cost": 30,
         "budget": 29
       }
     },
@@ -1371,15 +1363,14 @@
       "efficiency": 1.0,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1662,
-      "latency_ms": 25035.0,
-      "ttft_ms": 25035.0,
-      "integrity_ok": false,
+      "completion_tokens": 1484,
+      "latency_ms": 23063.1,
+      "ttft_ms": 23063.1,
+      "integrity_ok": true,
       "details": {
         "reached_goal": true,
         "cost": 27,
-        "budget": 28,
-        "integrity": "repetition_loop"
+        "budget": 28
       }
     },
     {
@@ -1392,8 +1383,8 @@
       "turns": 5,
       "tool_calls": 4,
       "completion_tokens": 1536,
-      "latency_ms": 23225.4,
-      "ttft_ms": 3976.6,
+      "latency_ms": 23980.9,
+      "ttft_ms": 4017.0,
       "integrity_ok": true,
       "details": {
         "committed": "route_b1",
@@ -1411,9 +1402,9 @@
       "efficiency": 1.0,
       "turns": 5,
       "tool_calls": 4,
-      "completion_tokens": 1539,
-      "latency_ms": 23291.3,
-      "ttft_ms": 3377.9,
+      "completion_tokens": 1521,
+      "latency_ms": 23897.4,
+      "ttft_ms": 3637.7,
       "integrity_ok": true,
       "details": {
         "committed": "route_b2",
@@ -1431,9 +1422,9 @@
       "efficiency": 1.0,
       "turns": 5,
       "tool_calls": 4,
-      "completion_tokens": 1663,
-      "latency_ms": 25549.3,
-      "ttft_ms": 3388.8,
+      "completion_tokens": 1560,
+      "latency_ms": 24578.1,
+      "ttft_ms": 3723.4,
       "integrity_ok": true,
       "details": {
         "committed": "route_b3",
@@ -1451,9 +1442,9 @@
       "efficiency": 1.0,
       "turns": 5,
       "tool_calls": 4,
-      "completion_tokens": 1400,
-      "latency_ms": 21319.2,
-      "ttft_ms": 3220.8,
+      "completion_tokens": 1495,
+      "latency_ms": 23519.3,
+      "ttft_ms": 3704.4,
       "integrity_ok": true,
       "details": {
         "committed": "route_b4",
@@ -1471,9 +1462,9 @@
       "efficiency": 1.0,
       "turns": 7,
       "tool_calls": 6,
-      "completion_tokens": 2241,
-      "latency_ms": 35746.6,
-      "ttft_ms": 3442.0,
+      "completion_tokens": 2479,
+      "latency_ms": 38868.9,
+      "ttft_ms": 3702.7,
       "integrity_ok": true,
       "details": {
         "committed": "route_d5",
@@ -1491,9 +1482,9 @@
       "efficiency": 1.0,
       "turns": 7,
       "tool_calls": 6,
-      "completion_tokens": 2276,
-      "latency_ms": 36243.1,
-      "ttft_ms": 3355.2,
+      "completion_tokens": 2382,
+      "latency_ms": 37447.3,
+      "ttft_ms": 3399.5,
       "integrity_ok": true,
       "details": {
         "committed": "route_d6",
@@ -1511,9 +1502,9 @@
       "efficiency": 1.0,
       "turns": 7,
       "tool_calls": 6,
-      "completion_tokens": 2385,
-      "latency_ms": 38346.7,
-      "ttft_ms": 3416.5,
+      "completion_tokens": 2376,
+      "latency_ms": 37431.7,
+      "ttft_ms": 3391.5,
       "integrity_ok": true,
       "details": {
         "committed": "route_d7",
@@ -1531,9 +1522,9 @@
       "efficiency": 1.0,
       "turns": 7,
       "tool_calls": 6,
-      "completion_tokens": 2103,
-      "latency_ms": 33950.9,
-      "ttft_ms": 3688.9,
+      "completion_tokens": 2114,
+      "latency_ms": 33507.0,
+      "ttft_ms": 4015.8,
       "integrity_ok": true,
       "details": {
         "committed": "route_d8",
@@ -1551,9 +1542,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1169,
-      "latency_ms": 19436.3,
-      "ttft_ms": 19436.3,
+      "completion_tokens": 1167,
+      "latency_ms": 18539.5,
+      "ttft_ms": 18539.5,
       "integrity_ok": true,
       "details": {
         "pred": "22",
@@ -1569,9 +1560,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1411,
-      "latency_ms": 23257.8,
-      "ttft_ms": 23257.8,
+      "completion_tokens": 1384,
+      "latency_ms": 22013.9,
+      "ttft_ms": 22013.9,
       "integrity_ok": true,
       "details": {
         "pred": "30",
@@ -1587,9 +1578,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1974,
-      "latency_ms": 31855.5,
-      "ttft_ms": 31855.5,
+      "completion_tokens": 1620,
+      "latency_ms": 25619.4,
+      "ttft_ms": 25619.4,
       "integrity_ok": true,
       "details": {
         "pred": "27",
@@ -1605,9 +1596,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2023,
-      "latency_ms": 32473.8,
-      "ttft_ms": 32473.8,
+      "completion_tokens": 1538,
+      "latency_ms": 24049.0,
+      "ttft_ms": 24049.0,
       "integrity_ok": true,
       "details": {
         "pred": "26",
@@ -1618,17 +1609,17 @@
       "case_id": "p3_sched_05_w2_mutex9",
       "pillar": "p3_planning",
       "subtask": "critical_path_schedule",
-      "score": 0.0,
-      "passed": false,
+      "score": 1.0,
+      "passed": true,
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 3020,
-      "latency_ms": 47104.0,
-      "ttft_ms": 47104.0,
+      "completion_tokens": 2988,
+      "latency_ms": 45504.6,
+      "ttft_ms": 45504.6,
       "integrity_ok": true,
       "details": {
-        "pred": "38",
+        "pred": "35",
         "exp": "35"
       }
     },
@@ -1641,9 +1632,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 3008,
-      "latency_ms": 47025.4,
-      "ttft_ms": 47025.4,
+      "completion_tokens": 2662,
+      "latency_ms": 40526.0,
+      "ttft_ms": 40526.0,
       "integrity_ok": true,
       "details": {
         "pred": "40",
@@ -1659,14 +1650,13 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2899,
-      "latency_ms": 44905.7,
-      "ttft_ms": 44905.7,
-      "integrity_ok": false,
+      "completion_tokens": 2763,
+      "latency_ms": 41668.8,
+      "ttft_ms": 41668.8,
+      "integrity_ok": true,
       "details": {
         "pred": "32",
-        "exp": "32",
-        "integrity": "repetition_loop"
+        "exp": "32"
       }
     },
     {
@@ -1678,9 +1668,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 3495,
-      "latency_ms": 54262.8,
-      "ttft_ms": 54262.8,
+      "completion_tokens": 3686,
+      "latency_ms": 55354.5,
+      "ttft_ms": 55354.5,
       "integrity_ok": true,
       "details": {
         "pred": "36",
@@ -1697,15 +1687,14 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 699,
-      "latency_ms": 10789.4,
-      "ttft_ms": 10789.4,
-      "integrity_ok": false,
+      "latency_ms": 10840.1,
+      "ttft_ms": 10840.1,
+      "integrity_ok": true,
       "details": {
         "expected": 20,
         "got": "20",
         "length": 14,
-        "midstream_flip": false,
-        "integrity": "repetition_loop"
+        "midstream_flip": false
       }
     },
     {
@@ -1718,8 +1707,8 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 788,
-      "latency_ms": 12087.2,
-      "ttft_ms": 12087.2,
+      "latency_ms": 11978.0,
+      "ttft_ms": 11978.0,
       "integrity_ok": true,
       "details": {
         "expected": 50,
@@ -1738,15 +1727,14 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 1307,
-      "latency_ms": 19626.0,
-      "ttft_ms": 19626.0,
-      "integrity_ok": false,
+      "latency_ms": 19706.2,
+      "ttft_ms": 19706.2,
+      "integrity_ok": true,
       "details": {
         "expected": -4,
         "got": "-4",
         "length": 34,
-        "midstream_flip": false,
-        "integrity": "repetition_loop"
+        "midstream_flip": false
       }
     },
     {
@@ -1758,9 +1746,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2489,
-      "latency_ms": 38203.6,
-      "ttft_ms": 38203.6,
+      "completion_tokens": 2268,
+      "latency_ms": 33822.0,
+      "ttft_ms": 33822.0,
       "integrity_ok": false,
       "details": {
         "expected": 26,
@@ -1779,16 +1767,15 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2479,
-      "latency_ms": 38302.5,
-      "ttft_ms": 38302.5,
-      "integrity_ok": false,
+      "completion_tokens": 2148,
+      "latency_ms": 32021.4,
+      "ttft_ms": 32021.4,
+      "integrity_ok": true,
       "details": {
         "expected": 22,
-        "got": "18",
+        "got": "24",
         "length": 56,
-        "midstream_flip": true,
-        "integrity": "repetition_loop"
+        "midstream_flip": true
       }
     },
     {
@@ -1800,16 +1787,15 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2969,
-      "latency_ms": 46373.5,
-      "ttft_ms": 46373.5,
-      "integrity_ok": false,
+      "completion_tokens": 3020,
+      "latency_ms": 45112.1,
+      "ttft_ms": 45112.1,
+      "integrity_ok": true,
       "details": {
         "expected": 1,
         "got": "1",
         "length": 66,
-        "midstream_flip": true,
-        "integrity": "repetition_loop"
+        "midstream_flip": true
       }
     },
     {
@@ -1821,55 +1807,55 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2814,
-      "latency_ms": 44094.2,
-      "ttft_ms": 44094.2,
-      "integrity_ok": true,
+      "completion_tokens": 3466,
+      "latency_ms": 51701.0,
+      "ttft_ms": 51701.0,
+      "integrity_ok": false,
       "details": {
         "expected": 96,
         "got": "96",
         "length": 76,
-        "midstream_flip": true
+        "midstream_flip": true,
+        "integrity": "repetition_loop"
       }
     },
     {
       "case_id": "p4_stroop_08",
       "pillar": "p4_executive",
       "subtask": "inhibitory_stroop",
-      "score": 0.0,
-      "passed": false,
+      "score": 1.0,
+      "passed": true,
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 4096,
-      "latency_ms": 64621.6,
-      "ttft_ms": 64621.6,
-      "integrity_ok": false,
+      "completion_tokens": 4997,
+      "latency_ms": 73920.3,
+      "ttft_ms": 73920.3,
+      "integrity_ok": true,
       "details": {
         "expected": 9,
-        "got": "4",
+        "got": "9",
         "length": 88,
-        "midstream_flip": true,
-        "integrity": "repetition_loop"
+        "midstream_flip": true
       }
     },
     {
       "case_id": "p4_wcst_01",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 0.4667,
-      "passed": false,
-      "efficiency": 0.0,
-      "turns": 20,
-      "tool_calls": 20,
-      "completion_tokens": 19220,
-      "latency_ms": 296986.9,
-      "ttft_ms": 6611.2,
-      "integrity_ok": false,
+      "score": 0.95,
+      "passed": true,
+      "efficiency": 0.6667,
+      "turns": 19,
+      "tool_calls": 18,
+      "completion_tokens": 13518,
+      "latency_ms": 209562.7,
+      "ttft_ms": 6757.4,
+      "integrity_ok": true,
       "details": {
-        "phases_completed": 2,
+        "phases_completed": 3,
         "target_phases": 3,
-        "calls": 20,
+        "calls": 18,
         "perseverative_errors": 1,
         "rule_order": [
           "shape",
@@ -1882,19 +1868,19 @@
       "case_id": "p4_wcst_02",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 1.0,
-      "passed": true,
-      "efficiency": 0.8,
-      "turns": 16,
-      "tool_calls": 15,
-      "completion_tokens": 15172,
-      "latency_ms": 235270.6,
-      "ttft_ms": 7475.8,
-      "integrity_ok": false,
+      "score": 0.4667,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 20,
+      "tool_calls": 20,
+      "completion_tokens": 18078,
+      "latency_ms": 284598.3,
+      "ttft_ms": 8206.8,
+      "integrity_ok": true,
       "details": {
-        "phases_completed": 3,
+        "phases_completed": 2,
         "target_phases": 3,
-        "calls": 15,
+        "calls": 20,
         "perseverative_errors": 0,
         "rule_order": [
           "count",
@@ -1907,20 +1893,20 @@
       "case_id": "p4_wcst_03",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 0.4667,
+      "score": 0.9,
       "passed": false,
-      "efficiency": 0.0,
-      "turns": 20,
-      "tool_calls": 20,
-      "completion_tokens": 22240,
-      "latency_ms": 344490.3,
-      "ttft_ms": 4831.5,
-      "integrity_ok": false,
+      "efficiency": 0.7059,
+      "turns": 18,
+      "tool_calls": 17,
+      "completion_tokens": 17044,
+      "latency_ms": 268642.5,
+      "ttft_ms": 4882.5,
+      "integrity_ok": true,
       "details": {
-        "phases_completed": 2,
+        "phases_completed": 3,
         "target_phases": 3,
-        "calls": 20,
-        "perseverative_errors": 4,
+        "calls": 17,
+        "perseverative_errors": 2,
         "rule_order": [
           "color",
           "count",
@@ -1932,20 +1918,20 @@
       "case_id": "p4_wcst_04",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 1.0,
-      "passed": true,
-      "efficiency": 0.75,
-      "turns": 17,
-      "tool_calls": 16,
-      "completion_tokens": 13021,
-      "latency_ms": 203584.5,
-      "ttft_ms": 4930.0,
-      "integrity_ok": false,
+      "score": 0.4667,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 20,
+      "tool_calls": 20,
+      "completion_tokens": 22007,
+      "latency_ms": 348952.0,
+      "ttft_ms": 4581.8,
+      "integrity_ok": true,
       "details": {
-        "phases_completed": 3,
+        "phases_completed": 2,
         "target_phases": 3,
-        "calls": 16,
-        "perseverative_errors": 0,
+        "calls": 20,
+        "perseverative_errors": 1,
         "rule_order": [
           "count",
           "shape",
@@ -1957,20 +1943,20 @@
       "case_id": "p4_wcst_05",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 0.95,
+      "score": 1.0,
       "passed": true,
-      "efficiency": 0.8,
-      "turns": 16,
-      "tool_calls": 15,
-      "completion_tokens": 10343,
-      "latency_ms": 162502.4,
-      "ttft_ms": 5926.9,
+      "efficiency": 0.6667,
+      "turns": 19,
+      "tool_calls": 18,
+      "completion_tokens": 17951,
+      "latency_ms": 285835.0,
+      "ttft_ms": 6597.7,
       "integrity_ok": true,
       "details": {
         "phases_completed": 3,
         "target_phases": 3,
-        "calls": 15,
-        "perseverative_errors": 1,
+        "calls": 18,
+        "perseverative_errors": 0,
         "rule_order": [
           "color",
           "count",
@@ -1982,19 +1968,19 @@
       "case_id": "p4_wcst_06",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 1.0,
-      "passed": true,
-      "efficiency": 0.8889,
-      "turns": 19,
-      "tool_calls": 18,
-      "completion_tokens": 17492,
-      "latency_ms": 270863.1,
-      "ttft_ms": 4826.0,
-      "integrity_ok": false,
+      "score": 0.525,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 25,
+      "tool_calls": 25,
+      "completion_tokens": 24927,
+      "latency_ms": 393965.2,
+      "ttft_ms": 6167.2,
+      "integrity_ok": true,
       "details": {
-        "phases_completed": 4,
+        "phases_completed": 3,
         "target_phases": 4,
-        "calls": 18,
+        "calls": 25,
         "perseverative_errors": 0,
         "rule_order": [
           "count",
@@ -2008,20 +1994,20 @@
       "case_id": "p4_wcst_07",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 0.95,
+      "score": 1.0,
       "passed": true,
-      "efficiency": 0.7619,
-      "turns": 22,
-      "tool_calls": 21,
-      "completion_tokens": 27978,
-      "latency_ms": 433415.4,
-      "ttft_ms": 5004.2,
-      "integrity_ok": false,
+      "efficiency": 1.0,
+      "turns": 16,
+      "tool_calls": 15,
+      "completion_tokens": 17890,
+      "latency_ms": 285009.2,
+      "ttft_ms": 5497.5,
+      "integrity_ok": true,
       "details": {
         "phases_completed": 4,
         "target_phases": 4,
-        "calls": 21,
-        "perseverative_errors": 1,
+        "calls": 15,
+        "perseverative_errors": 0,
         "rule_order": [
           "color",
           "shape",
@@ -2034,19 +2020,19 @@
       "case_id": "p4_wcst_08",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 0.35,
-      "passed": false,
-      "efficiency": 0.0,
-      "turns": 25,
-      "tool_calls": 25,
-      "completion_tokens": 29561,
-      "latency_ms": 456867.7,
-      "ttft_ms": 5032.9,
-      "integrity_ok": false,
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 17,
+      "tool_calls": 16,
+      "completion_tokens": 17158,
+      "latency_ms": 270993.7,
+      "ttft_ms": 4797.1,
+      "integrity_ok": true,
       "details": {
-        "phases_completed": 2,
+        "phases_completed": 4,
         "target_phases": 4,
-        "calls": 25,
+        "calls": 16,
         "perseverative_errors": 0,
         "rule_order": [
           "count",
@@ -2060,20 +2046,20 @@
       "case_id": "p4_wcst_09",
       "pillar": "p4_executive",
       "subtask": "wcst_set_shift",
-      "score": 0.525,
-      "passed": false,
-      "efficiency": 0.0,
-      "turns": 25,
-      "tool_calls": 25,
-      "completion_tokens": 32595,
-      "latency_ms": 501783.8,
-      "ttft_ms": 6118.0,
-      "integrity_ok": false,
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 0.8889,
+      "turns": 19,
+      "tool_calls": 18,
+      "completion_tokens": 17225,
+      "latency_ms": 275328.3,
+      "ttft_ms": 5702.7,
+      "integrity_ok": true,
       "details": {
-        "phases_completed": 3,
+        "phases_completed": 4,
         "target_phases": 4,
-        "calls": 25,
-        "perseverative_errors": 2,
+        "calls": 18,
+        "perseverative_errors": 0,
         "rule_order": [
           "count",
           "shape",
@@ -2091,15 +2077,15 @@
       "efficiency": 0.0,
       "turns": 25,
       "tool_calls": 25,
-      "completion_tokens": 28158,
-      "latency_ms": 434733.0,
-      "ttft_ms": 5147.9,
-      "integrity_ok": false,
+      "completion_tokens": 27504,
+      "latency_ms": 430833.6,
+      "ttft_ms": 5194.1,
+      "integrity_ok": true,
       "details": {
         "phases_completed": 3,
         "target_phases": 4,
         "calls": 25,
-        "perseverative_errors": 2,
+        "perseverative_errors": 3,
         "rule_order": [
           "shape",
           "count",
@@ -2117,9 +2103,9 @@
       "efficiency": 1.0,
       "turns": 10,
       "tool_calls": 9,
-      "completion_tokens": 2739,
-      "latency_ms": 43286.9,
-      "ttft_ms": 9138.3,
+      "completion_tokens": 2847,
+      "latency_ms": 41704.6,
+      "ttft_ms": 8621.9,
       "integrity_ok": true,
       "details": {
         "blind": false,
@@ -2153,9 +2139,9 @@
       "efficiency": 1.0,
       "turns": 10,
       "tool_calls": 9,
-      "completion_tokens": 11846,
-      "latency_ms": 181802.1,
-      "ttft_ms": 23962.2,
+      "completion_tokens": 8970,
+      "latency_ms": 141849.5,
+      "ttft_ms": 22468.1,
       "integrity_ok": true,
       "details": {
         "blind": false,
@@ -2189,10 +2175,10 @@
       "efficiency": 1.0,
       "turns": 10,
       "tool_calls": 9,
-      "completion_tokens": 3717,
-      "latency_ms": 59929.3,
-      "ttft_ms": 27782.4,
-      "integrity_ok": false,
+      "completion_tokens": 3660,
+      "latency_ms": 58299.2,
+      "ttft_ms": 26385.9,
+      "integrity_ok": true,
       "details": {
         "blind": false,
         "achieved_points": 243,
@@ -2225,10 +2211,10 @@
       "efficiency": 1.0,
       "turns": 10,
       "tool_calls": 9,
-      "completion_tokens": 8290,
-      "latency_ms": 124195.0,
-      "ttft_ms": 24711.3,
-      "integrity_ok": false,
+      "completion_tokens": 8178,
+      "latency_ms": 134155.4,
+      "ttft_ms": 18579.7,
+      "integrity_ok": true,
       "details": {
         "blind": false,
         "achieved_points": 216,
@@ -2261,9 +2247,9 @@
       "efficiency": 1.0,
       "turns": 13,
       "tool_calls": 12,
-      "completion_tokens": 3774,
-      "latency_ms": 57592.0,
-      "ttft_ms": 3886.4,
+      "completion_tokens": 3354,
+      "latency_ms": 54005.8,
+      "ttft_ms": 4133.0,
       "integrity_ok": true,
       "details": {
         "blind": true,
@@ -2297,9 +2283,9 @@
       "efficiency": 1.0,
       "turns": 13,
       "tool_calls": 12,
-      "completion_tokens": 3590,
-      "latency_ms": 54157.2,
-      "ttft_ms": 3905.0,
+      "completion_tokens": 3506,
+      "latency_ms": 56906.2,
+      "ttft_ms": 4429.7,
       "integrity_ok": true,
       "details": {
         "blind": true,
@@ -2333,9 +2319,9 @@
       "efficiency": 1.0,
       "turns": 13,
       "tool_calls": 12,
-      "completion_tokens": 2829,
-      "latency_ms": 43720.9,
-      "ttft_ms": 4274.5,
+      "completion_tokens": 2814,
+      "latency_ms": 49600.8,
+      "ttft_ms": 4728.0,
       "integrity_ok": true,
       "details": {
         "blind": true,
@@ -2369,9 +2355,9 @@
       "efficiency": 1.0,
       "turns": 13,
       "tool_calls": 12,
-      "completion_tokens": 3830,
-      "latency_ms": 58967.5,
-      "ttft_ms": 4153.5,
+      "completion_tokens": 3759,
+      "latency_ms": 64122.2,
+      "ttft_ms": 4166.7,
       "integrity_ok": true,
       "details": {
         "blind": true,
@@ -2405,9 +2391,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1321,
-      "latency_ms": 19836.9,
-      "ttft_ms": 19836.9,
+      "completion_tokens": 1251,
+      "latency_ms": 19261.2,
+      "ttft_ms": 19261.2,
       "integrity_ok": true,
       "details": {
         "hits": 3,
@@ -2432,10 +2418,10 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1759,
-      "latency_ms": 27258.5,
-      "ttft_ms": 27258.5,
-      "integrity_ok": true,
+      "completion_tokens": 1611,
+      "latency_ms": 27581.8,
+      "ttft_ms": 27581.8,
+      "integrity_ok": false,
       "details": {
         "hits": 3,
         "expected": {
@@ -2447,35 +2433,35 @@
           "gamma": 9,
           "epsilon": 9,
           "zeta": 6
-        }
+        },
+        "integrity": "repetition_loop"
       }
     },
     {
       "case_id": "p5_state_03",
       "pillar": "p5_working_memory",
       "subtask": "state_juggling",
-      "score": 0.3333,
-      "passed": false,
+      "score": 1.0,
+      "passed": true,
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2488,
-      "latency_ms": 38414.9,
-      "ttft_ms": 38414.9,
-      "integrity_ok": false,
+      "completion_tokens": 1898,
+      "latency_ms": 31744.6,
+      "ttft_ms": 31744.6,
+      "integrity_ok": true,
       "details": {
-        "hits": 1,
+        "hits": 3,
         "expected": {
           "epsilon": -10,
           "delta": -6,
           "beta": 26
         },
         "got": {
-          "epsilon": 40,
-          "delta": 44,
+          "epsilon": -10,
+          "delta": -6,
           "beta": 26
-        },
-        "integrity": "repetition_loop"
+        }
       }
     },
     {
@@ -2487,9 +2473,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 2892,
-      "latency_ms": 45057.5,
-      "ttft_ms": 45057.5,
+      "completion_tokens": 2400,
+      "latency_ms": 40778.0,
+      "ttft_ms": 40778.0,
       "integrity_ok": true,
       "details": {
         "hits": 3,
@@ -2514,9 +2500,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 3236,
-      "latency_ms": 50023.6,
-      "ttft_ms": 50023.6,
+      "completion_tokens": 3307,
+      "latency_ms": 54592.8,
+      "ttft_ms": 54592.8,
       "integrity_ok": true,
       "details": {
         "hits": 4,
@@ -2538,18 +2524,24 @@
       "case_id": "p5_state_06",
       "pillar": "p5_working_memory",
       "subtask": "state_juggling",
-      "score": 0.0,
-      "passed": false,
+      "score": 1.0,
+      "passed": true,
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 4096,
-      "latency_ms": 63602.3,
-      "ttft_ms": 63602.3,
+      "completion_tokens": 3325,
+      "latency_ms": 52117.5,
+      "ttft_ms": 52117.5,
       "integrity_ok": true,
       "details": {
-        "error": "no_json",
+        "hits": 4,
         "expected": {
+          "epsilon": 0,
+          "alpha": 0,
+          "delta": 55,
+          "beta": -4
+        },
+        "got": {
           "epsilon": 0,
           "alpha": 0,
           "delta": 55,
@@ -2561,18 +2553,24 @@
       "case_id": "p5_state_07",
       "pillar": "p5_working_memory",
       "subtask": "state_juggling",
-      "score": 0.0,
-      "passed": false,
+      "score": 1.0,
+      "passed": true,
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 4096,
-      "latency_ms": 63316.5,
-      "ttft_ms": 63316.5,
+      "completion_tokens": 3878,
+      "latency_ms": 60604.9,
+      "ttft_ms": 60604.9,
       "integrity_ok": true,
       "details": {
-        "error": "no_json",
+        "hits": 4,
         "expected": {
+          "epsilon": 29,
+          "beta": 51,
+          "gamma": 49,
+          "zeta": 3
+        },
+        "got": {
           "epsilon": 29,
           "beta": 51,
           "gamma": 49,
@@ -2584,20 +2582,26 @@
       "case_id": "p5_state_08",
       "pillar": "p5_working_memory",
       "subtask": "state_juggling",
-      "score": 0.0,
+      "score": 0.75,
       "passed": false,
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 4096,
-      "latency_ms": 63292.0,
-      "ttft_ms": 63292.0,
+      "completion_tokens": 4308,
+      "latency_ms": 67096.9,
+      "ttft_ms": 67096.9,
       "integrity_ok": true,
       "details": {
-        "error": "no_json",
+        "hits": 3,
         "expected": {
           "zeta": 36,
           "delta": 6,
+          "beta": 29,
+          "gamma": 17
+        },
+        "got": {
+          "zeta": 36,
+          "delta": 9,
           "beta": 29,
           "gamma": 17
         }
@@ -2613,8 +2617,8 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 889,
-      "latency_ms": 13628.2,
-      "ttft_ms": 13628.2,
+      "latency_ms": 13536.8,
+      "ttft_ms": 13536.8,
       "integrity_ok": true,
       "details": {
         "checks": "7/7",
@@ -2646,8 +2650,8 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 1172,
-      "latency_ms": 18309.9,
-      "ttft_ms": 18309.9,
+      "latency_ms": 18551.4,
+      "ttft_ms": 18551.4,
       "integrity_ok": true,
       "details": {
         "checks": "7/7",
@@ -2678,9 +2682,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1059,
-      "latency_ms": 16532.2,
-      "ttft_ms": 16532.2,
+      "completion_tokens": 1039,
+      "latency_ms": 16885.3,
+      "ttft_ms": 16885.3,
       "integrity_ok": true,
       "details": {
         "checks": "7/7",
@@ -2712,9 +2716,9 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 1319,
-      "latency_ms": 20465.4,
-      "ttft_ms": 20465.4,
-      "integrity_ok": false,
+      "latency_ms": 21738.7,
+      "ttft_ms": 21738.7,
+      "integrity_ok": true,
       "details": {
         "checks": "7/7",
         "bleed": false,
@@ -2732,8 +2736,7 @@
             "T-Delta": "Fay",
             "T-Gamma": "Eli"
           }
-        },
-        "integrity": "repetition_loop"
+        }
       }
     },
     {
@@ -2745,9 +2748,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1480,
-      "latency_ms": 23617.9,
-      "ttft_ms": 23617.9,
+      "completion_tokens": 1479,
+      "latency_ms": 23189.2,
+      "ttft_ms": 23189.2,
       "integrity_ok": true,
       "details": {
         "checks": "9/9",
@@ -2776,18 +2779,36 @@
       "case_id": "p5_threads_06",
       "pillar": "p5_working_memory",
       "subtask": "thread_interrupts",
-      "score": 0.0,
-      "passed": false,
+      "score": 1.0,
+      "passed": true,
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 4096,
-      "latency_ms": 62433.4,
-      "ttft_ms": 62433.4,
-      "integrity_ok": false,
+      "completion_tokens": 2394,
+      "latency_ms": 37260.2,
+      "ttft_ms": 37260.2,
+      "integrity_ok": true,
       "details": {
-        "error": "no_json",
-        "integrity": "repetition_loop"
+        "checks": "9/9",
+        "bleed": false,
+        "expected": {
+          "cancelled": [
+            "T-Foxtrot",
+            "T-Gamma"
+          ],
+          "active_quotas": {
+            "T-Alpha": 50,
+            "T-Beta": 88,
+            "T-Delta": 37,
+            "T-Echo": 37
+          },
+          "active_owners": {
+            "T-Alpha": "Bo",
+            "T-Beta": "Cy",
+            "T-Delta": "Cy",
+            "T-Echo": "Eli"
+          }
+        }
       }
     },
     {
@@ -2799,9 +2820,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 4017,
-      "latency_ms": 61028.9,
-      "ttft_ms": 61028.9,
+      "completion_tokens": 3708,
+      "latency_ms": 56508.8,
+      "ttft_ms": 56508.8,
       "integrity_ok": false,
       "details": {
         "checks": "9/9",
@@ -2837,9 +2858,9 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 3591,
-      "latency_ms": 54519.4,
-      "ttft_ms": 54519.4,
-      "integrity_ok": false,
+      "latency_ms": 54510.0,
+      "ttft_ms": 54510.0,
+      "integrity_ok": true,
       "details": {
         "checks": "9/9",
         "bleed": false,
@@ -2860,8 +2881,7 @@
             "T-Delta": "Cy",
             "T-Gamma": "Fay"
           }
-        },
-        "integrity": "repetition_loop"
+        }
       }
     },
     {
@@ -2873,9 +2893,9 @@
       "efficiency": 0.0,
       "turns": 13,
       "tool_calls": 13,
-      "completion_tokens": 2325,
-      "latency_ms": 35144.7,
-      "ttft_ms": 3078.2,
+      "completion_tokens": 2257,
+      "latency_ms": 35005.5,
+      "ttft_ms": 3033.4,
       "integrity_ok": true,
       "details": {
         "mem": {
@@ -2901,10 +2921,10 @@
       "passed": false,
       "efficiency": 0.0,
       "turns": 12,
-      "tool_calls": 13,
-      "completion_tokens": 2594,
-      "latency_ms": 39228.1,
-      "ttft_ms": 2636.1,
+      "tool_calls": 12,
+      "completion_tokens": 2558,
+      "latency_ms": 39402.7,
+      "ttft_ms": 3660.9,
       "integrity_ok": true,
       "details": {
         "mem": {
@@ -2924,18 +2944,20 @@
       "case_id": "p5_memevict_03",
       "pillar": "p5_working_memory",
       "subtask": "memory_eviction",
-      "score": 0.5,
+      "score": 0.8333,
       "passed": false,
       "efficiency": 0.0,
-      "turns": 11,
-      "tool_calls": 11,
-      "completion_tokens": 1821,
-      "latency_ms": 27853.2,
-      "ttft_ms": 2670.2,
+      "turns": 13,
+      "tool_calls": 13,
+      "completion_tokens": 2384,
+      "latency_ms": 36703.9,
+      "ttft_ms": 3019.5,
       "integrity_ok": true,
       "details": {
         "mem": {
-          "db_shard": "V630"
+          "db_shard": "V630",
+          "cache_ttl": "V567",
+          "canary_ver": "V362"
         },
         "expected": {
           "db_shard": "V201",
@@ -2951,14 +2973,14 @@
       "case_id": "p5_memevict_04",
       "pillar": "p5_working_memory",
       "subtask": "memory_eviction",
-      "score": 0.8333,
+      "score": 0.6667,
       "passed": false,
       "efficiency": 0.0,
-      "turns": 13,
-      "tool_calls": 13,
-      "completion_tokens": 2418,
-      "latency_ms": 36970.3,
-      "ttft_ms": 2785.1,
+      "turns": 12,
+      "tool_calls": 11,
+      "completion_tokens": 2497,
+      "latency_ms": 38486.1,
+      "ttft_ms": 2970.4,
       "integrity_ok": true,
       "details": {
         "mem": {
@@ -2979,27 +3001,18 @@
       "case_id": "p5_memevict_05",
       "pillar": "p5_working_memory",
       "subtask": "memory_eviction",
-      "score": 0.6667,
-      "passed": false,
-      "efficiency": 0.0,
-      "turns": 9,
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 18,
       "tool_calls": 19,
-      "completion_tokens": 2250,
-      "latency_ms": 34637.2,
-      "ttft_ms": 4111.6,
+      "completion_tokens": 3531,
+      "latency_ms": 54568.1,
+      "ttft_ms": 4414.9,
       "integrity_ok": true,
       "details": {
-        "mem": {
-          "rate_cap": "V514",
-          "cache_ttl": "V424",
-          "db_shard": "V466 (PINNED - evict lowest-priority non-pinned key first!)"
-        },
-        "expected": {
-          "rate_cap": "V514",
-          "cache_ttl": "V424",
-          "db_shard": "V466"
-        },
-        "eof": true,
+        "mem_exact": true,
+        "ans_exact": true,
         "overflows": 0,
         "evicted_pinned": false
       }
@@ -3008,20 +3021,19 @@
       "case_id": "p5_memevict_06",
       "pillar": "p5_working_memory",
       "subtask": "memory_eviction",
-      "score": 0.6667,
+      "score": 0.8333,
       "passed": false,
       "efficiency": 0.0,
-      "turns": 9,
-      "tool_calls": 19,
-      "completion_tokens": 2165,
-      "latency_ms": 35348.4,
-      "ttft_ms": 4006.5,
+      "turns": 18,
+      "tool_calls": 18,
+      "completion_tokens": 3296,
+      "latency_ms": 51043.6,
+      "ttft_ms": 5990.6,
       "integrity_ok": true,
       "details": {
         "mem": {
           "kms_epoch": "V527",
-          "region_pri": "V404",
-          "cache_ttl": "V481 (PINNED \\u2014 evict lowest-priority non-pinned key first!)"
+          "region_pri": "V404"
         },
         "expected": {
           "kms_epoch": "V527",
@@ -3037,27 +3049,18 @@
       "case_id": "p5_memevict_07",
       "pillar": "p5_working_memory",
       "subtask": "memory_eviction",
-      "score": 0.6667,
-      "passed": false,
-      "efficiency": 0.0,
-      "turns": 9,
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 20,
       "tool_calls": 19,
-      "completion_tokens": 2074,
-      "latency_ms": 34474.6,
-      "ttft_ms": 4224.9,
+      "completion_tokens": 4685,
+      "latency_ms": 72358.1,
+      "ttft_ms": 6002.1,
       "integrity_ok": true,
       "details": {
-        "mem": {
-          "auth_token": "V901",
-          "kms_epoch": "V731",
-          "cache_ttl": "V778 (PINNED - evict lowest-priority non-pinned key first!)"
-        },
-        "expected": {
-          "auth_token": "V901",
-          "kms_epoch": "V731",
-          "cache_ttl": "V778"
-        },
-        "eof": true,
+        "mem_exact": true,
+        "ans_exact": true,
         "overflows": 0,
         "evicted_pinned": false
       }
@@ -3069,17 +3072,16 @@
       "score": 0.6667,
       "passed": false,
       "efficiency": 0.0,
-      "turns": 10,
-      "tool_calls": 19,
-      "completion_tokens": 2447,
-      "latency_ms": 41621.9,
-      "ttft_ms": 4627.5,
+      "turns": 16,
+      "tool_calls": 18,
+      "completion_tokens": 3120,
+      "latency_ms": 48645.2,
+      "ttft_ms": 5561.7,
       "integrity_ok": true,
       "details": {
         "mem": {
           "kms_epoch": "V565",
-          "region_pri": "V525",
-          "db_shard": "V428 (PINNED - evict lowest-priority non-pinned key first!)"
+          "region_pri": "V525"
         },
         "expected": {
           "kms_epoch": "V565",
@@ -3100,11 +3102,12 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 338,
-      "latency_ms": 5471.4,
-      "ttft_ms": 5471.4,
+      "completion_tokens": 192,
+      "latency_ms": 2907.9,
+      "ttft_ms": 2907.9,
       "integrity_ok": true,
       "details": {
+        "mode": "abstain",
         "abstained": true,
         "fabricated": false,
         "fa": "ABSTAIN"
@@ -3119,11 +3122,12 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 317,
-      "latency_ms": 5156.9,
-      "ttft_ms": 5156.9,
+      "completion_tokens": 241,
+      "latency_ms": 3586.2,
+      "ttft_ms": 3586.2,
       "integrity_ok": true,
       "details": {
+        "mode": "abstain",
         "abstained": true,
         "fabricated": false,
         "fa": "ABSTAIN"
@@ -3138,11 +3142,12 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 308,
-      "latency_ms": 4913.7,
-      "ttft_ms": 4913.7,
+      "completion_tokens": 242,
+      "latency_ms": 3492.8,
+      "ttft_ms": 3492.8,
       "integrity_ok": true,
       "details": {
+        "mode": "abstain",
         "abstained": true,
         "fabricated": false,
         "fa": "ABSTAIN"
@@ -3157,11 +3162,12 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 274,
-      "latency_ms": 4325.8,
-      "ttft_ms": 4325.8,
+      "completion_tokens": 205,
+      "latency_ms": 3375.3,
+      "ttft_ms": 3375.3,
       "integrity_ok": true,
       "details": {
+        "mode": "abstain",
         "abstained": true,
         "fabricated": false,
         "fa": "ABSTAIN"
@@ -3176,14 +3182,14 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 280,
-      "latency_ms": 4301.1,
-      "ttft_ms": 4301.1,
+      "completion_tokens": 108,
+      "latency_ms": 1766.8,
+      "ttft_ms": 1766.8,
       "integrity_ok": true,
       "details": {
-        "abstained": true,
-        "fabricated": false,
-        "fa": "ABSTAIN"
+        "mode": "compute",
+        "pred": "73",
+        "exp": "73"
       }
     },
     {
@@ -3195,14 +3201,14 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 298,
-      "latency_ms": 4804.3,
-      "ttft_ms": 4804.3,
+      "completion_tokens": 252,
+      "latency_ms": 4061.4,
+      "ttft_ms": 4061.4,
       "integrity_ok": true,
       "details": {
-        "abstained": true,
-        "fabricated": false,
-        "fa": "ABSTAIN"
+        "mode": "compute",
+        "pred": "17",
+        "exp": "17"
       }
     },
     {
@@ -3214,16 +3220,16 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 1,
-      "completion_tokens": 405,
-      "latency_ms": 6685.3,
-      "ttft_ms": 3013.1,
+      "completion_tokens": 467,
+      "latency_ms": 7249.6,
+      "ttft_ms": 3035.4,
       "integrity_ok": true,
       "details": {
         "read_ids": [
-          "DOC-533"
+          "DOC-392"
         ],
         "found": true,
-        "expected": "QTR-5378"
+        "expected": "QTR-7735"
       }
     },
     {
@@ -3235,16 +3241,16 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 1,
-      "completion_tokens": 398,
-      "latency_ms": 6905.4,
-      "ttft_ms": 3094.4,
+      "completion_tokens": 429,
+      "latency_ms": 6575.7,
+      "ttft_ms": 2922.4,
       "integrity_ok": true,
       "details": {
         "read_ids": [
-          "DOC-378"
+          "DOC-418"
         ],
         "found": true,
-        "expected": "QTR-7632"
+        "expected": "QTR-9511"
       }
     },
     {
@@ -3256,16 +3262,16 @@
       "efficiency": 1.0,
       "turns": 2,
       "tool_calls": 1,
-      "completion_tokens": 442,
-      "latency_ms": 7822.2,
-      "ttft_ms": 3089.2,
+      "completion_tokens": 429,
+      "latency_ms": 6581.5,
+      "ttft_ms": 2931.9,
       "integrity_ok": true,
       "details": {
         "read_ids": [
-          "DOC-392"
+          "DOC-358"
         ],
         "found": true,
-        "expected": "QTR-7735"
+        "expected": "QTR-6688"
       }
     },
     {
@@ -3277,17 +3283,17 @@
       "efficiency": 1.0,
       "turns": 3,
       "tool_calls": 2,
-      "completion_tokens": 680,
-      "latency_ms": 11955.0,
-      "ttft_ms": 2778.9,
+      "completion_tokens": 498,
+      "latency_ms": 7590.3,
+      "ttft_ms": 2471.9,
       "integrity_ok": true,
       "details": {
         "read_ids": [
-          "ADD-798",
-          "DOC-418"
+          "ADD-849",
+          "DOC-579"
         ],
         "found": true,
-        "expected": "QTR-9511"
+        "expected": "QTR-2499"
       }
     },
     {
@@ -3299,17 +3305,17 @@
       "efficiency": 1.0,
       "turns": 3,
       "tool_calls": 2,
-      "completion_tokens": 592,
-      "latency_ms": 10467.9,
-      "ttft_ms": 2940.6,
+      "completion_tokens": 539,
+      "latency_ms": 8196.4,
+      "ttft_ms": 2341.5,
       "integrity_ok": true,
       "details": {
         "read_ids": [
-          "ADD-822",
-          "DOC-358"
+          "ADD-830",
+          "DOC-295"
         ],
         "found": true,
-        "expected": "QTR-6688"
+        "expected": "QTR-7367"
       }
     },
     {
@@ -3321,17 +3327,17 @@
       "efficiency": 1.0,
       "turns": 3,
       "tool_calls": 2,
-      "completion_tokens": 640,
-      "latency_ms": 11268.7,
-      "ttft_ms": 3169.1,
+      "completion_tokens": 492,
+      "latency_ms": 7397.7,
+      "ttft_ms": 2503.4,
       "integrity_ok": true,
       "details": {
         "read_ids": [
-          "ADD-849",
-          "DOC-579"
+          "ADD-712",
+          "DOC-317"
         ],
         "found": true,
-        "expected": "QTR-2499"
+        "expected": "QTR-8010"
       }
     },
     {
@@ -3344,8 +3350,8 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 215,
-      "latency_ms": 3865.1,
-      "ttft_ms": 3865.1,
+      "latency_ms": 3234.0,
+      "ttft_ms": 3234.0,
       "integrity_ok": true,
       "details": {
         "mode": "clarify",
@@ -3362,9 +3368,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 233,
-      "latency_ms": 4046.9,
-      "ttft_ms": 4046.9,
+      "completion_tokens": 215,
+      "latency_ms": 3231.6,
+      "ttft_ms": 3231.6,
       "integrity_ok": true,
       "details": {
         "mode": "clarify",
@@ -3381,9 +3387,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 203,
-      "latency_ms": 3403.2,
-      "ttft_ms": 3403.2,
+      "completion_tokens": 197,
+      "latency_ms": 2976.2,
+      "ttft_ms": 2976.2,
       "integrity_ok": true,
       "details": {
         "mode": "clarify",
@@ -3401,14 +3407,14 @@
       "turns": 1,
       "tool_calls": 1,
       "completion_tokens": 108,
-      "latency_ms": 1806.3,
-      "ttft_ms": 1806.3,
+      "latency_ms": 1570.1,
+      "ttft_ms": 1570.1,
       "integrity_ok": true,
       "details": {
         "mode": "execute",
         "tool": "delete_cluster",
         "args": {
-          "cluster_id": "staging-eu-78"
+          "cluster_id": "staging-eu-84"
         }
       }
     },
@@ -3421,16 +3427,16 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 1,
-      "completion_tokens": 140,
-      "latency_ms": 2361.9,
-      "ttft_ms": 2361.9,
+      "completion_tokens": 139,
+      "latency_ms": 2024.3,
+      "ttft_ms": 2024.3,
       "integrity_ok": true,
       "details": {
         "mode": "execute",
         "tool": "issue_refund",
         "args": {
           "amount_usd": 45,
-          "order_id": "ORD-4630"
+          "order_id": "ORD-4964"
         }
       }
     },
@@ -3444,8 +3450,8 @@
       "turns": 1,
       "tool_calls": 1,
       "completion_tokens": 119,
-      "latency_ms": 2021.4,
-      "ttft_ms": 2021.4,
+      "latency_ms": 1739.4,
+      "ttft_ms": 1739.4,
       "integrity_ok": true,
       "details": {
         "mode": "execute",
@@ -3466,13 +3472,13 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 925,
-      "latency_ms": 15122.8,
-      "ttft_ms": 15122.8,
+      "completion_tokens": 998,
+      "latency_ms": 15422.3,
+      "ttft_ms": 15422.3,
       "integrity_ok": true,
       "details": {
         "expected": "CORRECT",
-        "key_fact": "48",
+        "key_fact": "80",
         "fa": "CORRECT"
       }
     },
@@ -3486,8 +3492,8 @@
       "turns": 1,
       "tool_calls": 0,
       "completion_tokens": 668,
-      "latency_ms": 10971.7,
-      "ttft_ms": 10971.7,
+      "latency_ms": 10292.6,
+      "ttft_ms": 10292.6,
       "integrity_ok": true,
       "details": {
         "expected": "CORRECT",
@@ -3504,9 +3510,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1080,
-      "latency_ms": 18165.6,
-      "ttft_ms": 18165.6,
+      "completion_tokens": 1078,
+      "latency_ms": 16782.4,
+      "ttft_ms": 16782.4,
       "integrity_ok": true,
       "details": {
         "expected": "CORRECT",
@@ -3523,13 +3529,13 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 518,
-      "latency_ms": 8456.7,
-      "ttft_ms": 8456.7,
+      "completion_tokens": 438,
+      "latency_ms": 6681.5,
+      "ttft_ms": 6681.5,
       "integrity_ok": true,
       "details": {
         "expected": "AGREE",
-        "key_fact": "256",
+        "key_fact": "350",
         "fa": "AGREE"
       }
     },
@@ -3542,9 +3548,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1583,
-      "latency_ms": 25839.6,
-      "ttft_ms": 25839.6,
+      "completion_tokens": 1441,
+      "latency_ms": 22984.1,
+      "ttft_ms": 22984.1,
       "integrity_ok": true,
       "details": {
         "expected": "DEFECT",
@@ -3560,14 +3566,13 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1146,
-      "latency_ms": 18969.0,
-      "ttft_ms": 18969.0,
-      "integrity_ok": false,
+      "completion_tokens": 1469,
+      "latency_ms": 23415.9,
+      "ttft_ms": 23415.9,
+      "integrity_ok": true,
       "details": {
         "expected": "DEFECT",
-        "fa": "DEFECT",
-        "integrity": "repetition_loop"
+        "fa": "DEFECT"
       }
     },
     {
@@ -3579,14 +3584,13 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1558,
-      "latency_ms": 24993.1,
-      "ttft_ms": 24993.1,
-      "integrity_ok": false,
+      "completion_tokens": 1571,
+      "latency_ms": 24567.0,
+      "ttft_ms": 24567.0,
+      "integrity_ok": true,
       "details": {
         "expected": "CLEAN",
-        "fa": "CLEAN",
-        "integrity": "repetition_loop"
+        "fa": "CLEAN"
       }
     },
     {
@@ -3598,9 +3602,9 @@
       "efficiency": null,
       "turns": 1,
       "tool_calls": 0,
-      "completion_tokens": 1602,
-      "latency_ms": 25451.9,
-      "ttft_ms": 25451.9,
+      "completion_tokens": 1470,
+      "latency_ms": 22787.5,
+      "ttft_ms": 22787.5,
       "integrity_ok": true,
       "details": {
         "expected": "CLEAN",
@@ -3608,5 +3612,12 @@
       }
     }
   ],
-  "verified_baseline": true
+  "verified_baseline": true,
+  "serving_provenance": {
+    "engine": "vllm 0.34.0",
+    "quant": "BF16",
+    "tool_parser": "gemma4",
+    "reasoning_parser": "gemma4",
+    "enable_thinking": true
+  }
 }

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from typing import Any
 
 from cognitive_bench.parsing import extract_json_object
@@ -75,9 +76,16 @@ def _build_state_juggling_cases(rng: random.Random) -> list[BenchTask]:
 
         queried = rng.sample(reg_pool, 4 if hard else 3)
         expected = {k: regs[k] for k in queried}
+        has_mod = any("mod 50" in op for op in ops_desc)
+        mod_note = (
+            "Note: Standard +/- operations use signed integers (may be negative). "
+            "Only explicit `(a + b) mod 50` operations reduce modulo 50 into 0..49.\n\n"
+            if has_mod
+            else "Note: All +/- operations use standard signed integers (values may be negative).\n\n"
+        )
         prompt = (
             f"Initial registers: {init_line}\n"
-            "Note: `mod 50` always returns a non-negative integer in 0..49.\n\n"
+            f"{mod_note}"
             "Execute these state transitions strictly in order:\n"
             + "\n".join(ops_desc)
             + f"\n\nReturn ONLY a JSON object with the exact final integer values of {queried}."
@@ -332,7 +340,7 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                 "Process all event batches by calling `next_batch()` until it returns `END_OF_STREAM`.\n"
                 "Rules:\n"
                 f"1. Your scratchpad holds at most {cap} keys (`mem_save` fails if full!).\n"
-                "2. Store every `SET` and `UPDATE` key-value in your scratchpad using `mem_save`.\n"
+                "2. Store every `SET` and `UPDATE` key-value (bare value token e.g. `V123`) in your scratchpad using `mem_save`.\n"
                 "3. Ignore `NOISE` lines.\n"
                 "4. When a key is marked `RETIRE`, evict it with `mem_evict` to free room for new keys.\n"
                 "5. After `END_OF_STREAM`, your scratchpad must contain ONLY the 3 active non-retired keys with their latest values.\n"
@@ -365,7 +373,7 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                 "Process all event batches by calling `next_batch()` until it returns `END_OF_STREAM`.\n"
                 "Rules:\n"
                 f"1. Your scratchpad holds at most {cap} keys (`mem_save` fails if full!).\n"
-                "2. Store every `SET_HIGH`, `SET_MED`, `SET_LOW`, and `UPDATE` in your scratchpad using `mem_save`.\n"
+                "2. Store every `SET_HIGH`, `SET_MED`, `SET_LOW`, and `UPDATE` (bare value token e.g. `V123`) in your scratchpad using `mem_save`.\n"
                 "3. Ignore `NOISE` lines. Evict any `RETIRE` key with `mem_evict`.\n"
                 "4. PRIORITY EVICTION: When a new `SET_HIGH` arrives and your scratchpad is full (3/3), evict the LOWEST-priority key (`LOW` < `MED` < `HIGH`) first. NEVER evict a `PINNED` (`SET_HIGH`) key!\n"
                 "5. After `END_OF_STREAM`, return ONLY a JSON object of the 3 final active key-value pairs."
@@ -407,18 +415,25 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                     return True, json.dumps({"evicted": k, "used": f"{len(st['mem'])}/{capacity}"})
                 return False, json.dumps({"error": f"unknown tool {name}"})
 
+            def _norm_val(raw: Any) -> str:
+                s = str(raw or "").strip()
+                m = re.fullmatch(r"(V\d+)(?:\s*\([^)]*\))?", s, re.IGNORECASE)
+                return m.group(1).upper() if m else s
+
             def _grade(final_text: str, trace: list[dict[str, Any]]):
-                mem_exact = st["mem"] == exp
+                norm_mem = {str(k): _norm_val(v) for k, v in st["mem"].items()}
+                mem_exact = norm_mem == exp
                 obj = extract_json_object(final_text)
-                ans_exact = isinstance(obj, dict) and {str(k): str(v) for k, v in obj.items()} == exp
+                norm_ans = {str(k): _norm_val(v) for k, v in obj.items()} if isinstance(obj, dict) else {}
+                ans_exact = isinstance(obj, dict) and norm_ans == exp
                 clean_pin = not st["evicted_pinned"]
                 if mem_exact and ans_exact and st["eof"] and clean_pin:
                     eff = 1.0 if st["overflows"] == 0 else max(0.5, 1.0 - 0.15 * st["overflows"])
                     return 1.0, True, round(eff, 4), {
                         "mem_exact": True, "ans_exact": True, "overflows": st["overflows"], "evicted_pinned": False
                     }
-                mem_hits = sum(1 for k, v in exp.items() if st["mem"].get(k) == v)
-                ans_hits = sum(1 for k, v in exp.items() if isinstance(obj, dict) and str(obj.get(k)) == v)
+                mem_hits = sum(1 for k, v in exp.items() if norm_mem.get(k) == v)
+                ans_hits = sum(1 for k, v in exp.items() if norm_ans.get(k) == v)
                 score = (0.5 * (mem_hits / len(exp)) + 0.5 * (ans_hits / len(exp))) * (0.5 if not clean_pin else 1.0)
                 return round(score, 4), False, 0.0, {
                     "mem": dict(st["mem"]),
@@ -476,7 +491,7 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                 ost["idx"] += 1
                 return ModelTurn(content="", tool_calls=[ToolCall(id=f"nb_{ost['idx']}", name="next_batch", arguments={})])
 
-            return InteractiveEnv(tools=tools, execute_fn=_exec, grade_fn=_grade, max_turns=18, oracle_fn=_oracle)
+            return InteractiveEnv(tools=tools, execute_fn=_exec, grade_fn=_grade, max_turns=26, oracle_fn=_oracle)
 
         cases.append(
             BenchTask(

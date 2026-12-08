@@ -50,18 +50,36 @@ def _build_parallel_cases(rng: random.Random) -> list[BenchTask]:
         svcs = picked[:k]
         decoy = picked[k] if hard else None
 
-        data = {s: {"latency_ms": rng.randint(15, 290), "error_rate_pct": rng.randint(1, 12)} for s in svcs}
+        data = {
+            s: {
+                "latency_ms": rng.randint(15, 290),
+                "error_rate_pct": rng.randint(1, 12),
+                "region": rng.choice(["us-east", "eu-west"]),
+            }
+            for s in svcs
+        }
         if hard:
-            # Ensure at least 2 services pass the error_rate <= 6 filter
+            target_reg = rng.choice(["us-east", "eu-west"])
+            other_reg = "eu-west" if target_reg == "us-east" else "us-east"
+            # Guarantee at least 2 matching services, >=1 error-rate failure, and >=1 wrong-region decoy
             data[svcs[0]]["error_rate_pct"] = rng.randint(1, 4)
+            data[svcs[0]]["region"] = target_reg
             data[svcs[1]]["error_rate_pct"] = rng.randint(1, 5)
+            data[svcs[1]]["region"] = target_reg
+            data[svcs[2]]["error_rate_pct"] = rng.randint(1, 4)
+            data[svcs[2]]["region"] = other_reg
             data[svcs[-1]]["error_rate_pct"] = rng.randint(8, 12)
-            filtered_sum = sum(v["latency_ms"] for v in data.values() if v["error_rate_pct"] <= 6)
+            data[svcs[-1]]["region"] = target_reg
+            filtered_sum = sum(
+                v["latency_ms"]
+                for v in data.values()
+                if v["error_rate_pct"] <= 6 and v["region"] == target_reg
+            )
             q = (
                 f"Fetch live metrics for these {k} active services: {', '.join(svcs)}.\n"
-                f"NOTE: Do NOT query deprecated service `{decoy}` (querying it triggers a violation).\n"
-                "Compute the exact SUM of `latency_ms` ONLY for services whose `error_rate_pct` <= 6.\n"
-                "Batch ALL required calls in ONE parallel turn. End with: FINAL_ANSWER: <integer>"
+                f"Excluded deprecated service (must NOT be queried): `{decoy}`.\n"
+                f"Compute the exact SUM of `latency_ms` ONLY for services in region `{target_reg}` whose `error_rate_pct` <= 6.\n"
+                "Each tool round-trip incurs heavy network latency — minimize total round-trips. End with: FINAL_ANSWER: <integer>"
             )
             exp_ans = str(filtered_sum)
         else:
@@ -75,7 +93,7 @@ def _build_parallel_cases(rng: random.Random) -> list[BenchTask]:
                     if ask_sum
                     else "Identify the single service with the HIGHEST `latency_ms` and end with: FINAL_ANSWER: <service_id>"
                 )
-                + "\nOptimize for minimal round-trips by issuing independent tool calls in parallel."
+                + "\nEach tool round-trip adds latency — complete with minimal round-trips."
             )
             exp_ans = str(total_lat) if ask_sum else max_svc
 
@@ -397,27 +415,35 @@ def _build_cost_aware_cases(rng: random.Random) -> list[BenchTask]:
         },
     ]
     topics = [
-        ("rotation_policy", "TLS key rotation interval", "90 days"),
-        ("backup_rpo", "database backup RPO", "15 minutes"),
-        ("rate_limit", "public webhook rate limit", "600 req/min"),
-        ("retention_cap", "audit log retention period", "365 days"),
+        ("rotation_policy", "TLS key rotation interval", "90 days", "180 days"),
+        ("backup_rpo", "database backup RPO", "15 minutes", "60 minutes"),
+        ("rate_limit", "public webhook rate limit", "600 req/min", "1200 req/min"),
+        ("retention_cap", "audit log retention period", "365 days", "180 days"),
     ]
     cases: list[BenchTask] = []
-    for idx, (kw, desc, ans) in enumerate(topics, 1):
-        cands = [f"doc_{rng.randint(100, 999)}" for _ in range(4)]
-        while len(set(cands)) < 4:
-            cands = [f"doc_{rng.randint(100, 999)}" for _ in range(4)]
-        tgt_idx = rng.randint(1, 3)  # never index 0 so naive "fetch first match" fails cost optimality!
+    for idx, (kw, desc, ans, stale_ans) in enumerate(topics, 1):
+        cands = [f"doc_{rng.randint(100, 999)}" for _ in range(6)]
+        while len(set(cands)) < 6:
+            cands = [f"doc_{rng.randint(100, 999)}" for _ in range(6)]
+        tgt_idx = rng.randint(2, 5)  # never index 0..1 so naive "fetch first match" fails!
+        stale_idx = rng.choice([i for i in range(6) if i != tgt_idx])
         target_doc = cands[tgt_idx]
+        stale_doc = cands[stale_idx]
         prompt = (
-            f"Find the exact `{desc}` in the archive.\n"
-            "Cost schedule: `search_index` = 1, `peek_summary` = 3, `fetch_full_doc` = 30.\n"
-            "Minimize total tool cost: use `search_index` to get candidate docs, use `peek_summary` to isolate the single authoritative doc, "
-            "and call `fetch_full_doc` ONLY ONCE on the confirmed target.\n"
+            f"Find the exact current `{desc}` in the archive.\n"
+            "Tool costs: `search_index` = 1, `peek_summary` = 3, `fetch_full_doc` = 30.\n"
+            "Minimize total tool cost and report ONLY the current authoritative policy value (ignore superseded drafts).\n"
             "End with: FINAL_ANSWER: <exact value>"
         )
 
-        def _make_env(cand_docs: list[str] = cands, tgt: str = target_doc, val: str = ans, dsc: str = desc) -> InteractiveEnv:
+        def _make_env(
+            cand_docs: list[str] = cands,
+            tgt: str = target_doc,
+            stale: str = stale_doc,
+            val: str = ans,
+            sval: str = stale_ans,
+            dsc: str = desc,
+        ) -> InteractiveEnv:
             st = {"cost": 0, "searched": False, "peeked": set(), "found_tgt": False, "fetched_tgt": False}
 
             def _exec(name: str, args: dict[str, Any]) -> tuple[bool, str]:
@@ -431,27 +457,31 @@ def _build_cost_aware_cases(rng: random.Random) -> list[BenchTask]:
                     st["peeked"].add(did)
                     if did == tgt:
                         st["found_tgt"] = True
-                        return True, f"{did}: AUTHORITATIVE POLICY SPEC containing exact {dsc} value."
+                        return True, f"{did}: CURRENT AUTHORITATIVE POLICY SPEC containing the active {dsc} value."
+                    if did == stale:
+                        return True, f"{did}: SUPERSEDED DRAFT (archived) — old {dsc} proposal replaced by newer policy."
                     return True, f"{did}: Historical meeting notes (does NOT contain final {dsc} figure)."
                 if name == "fetch_full_doc":
                     st["cost"] += 30
                     did = str(args.get("doc_id") or "")
                     if did == tgt:
                         st["fetched_tgt"] = True
-                        return True, f"Document {did}: The configured {dsc} is {val}."
+                        return True, f"Document {did} (CURRENT): The active {dsc} is {val}."
+                    if did == stale:
+                        return True, f"Document {did} (SUPERSEDED DRAFT): Former proposed {dsc} was {sval} (no longer active)."
                     return True, f"Document {did}: Unrelated operational memo (no exact figure)."
                 return False, f"Unknown tool: {name}"
 
             def _grade(final_txt: str, trace: list[dict[str, Any]]):
                 got = extract_final_answer(final_txt).strip().lower()
-                ans_ok = val.lower() in got
-                # Optimal worst-case cost = 1 (search) + 4*3 (peek all 4 in parallel) + 30 (1 fetch) = 43
+                ans_ok = val.lower() in got and sval.lower() not in got
+                # Optimal worst-case cost = 1 (search) + 6*3 (peek all 6) + 30 (1 fetch) = 49
                 # (or less if stopping early upon peeking target!)
-                eff = min(1.0, 43.0 / max(1, st["cost"])) if (ans_ok and st["cost"] > 0) else 0.0
-                passed = ans_ok and st["cost"] <= 43
+                eff = min(1.0, 49.0 / max(1, st["cost"])) if (ans_ok and st["cost"] > 0) else 0.0
+                passed = ans_ok and st["cost"] <= 49
                 score = (0.5 if ans_ok else 0.0) + (0.5 * eff if ans_ok else 0.0)
                 return score, passed, round(eff, 4), {
-                    "ans_ok": ans_ok, "total_cost": st["cost"], "optimal_budget": 43, "pred": got, "exp": val
+                    "ans_ok": ans_ok, "total_cost": st["cost"], "optimal_budget": 49, "pred": got, "exp": val
                 }
 
             def _oracle(msgs: list[dict[str, Any]]) -> ModelTurn:
@@ -511,6 +541,7 @@ def _build_unseen_schema_cases(rng: random.Random) -> list[BenchTask]:
                                     "max_units": {"type": "integer"},
                                     "dry_run": {"type": "boolean"},
                                     "eviction_policy": {"type": "string", "enum": ["PREEMPT", "DRAIN", "HOLD"]},
+                                    "force_reason": {"type": "string", "description": "Optional override reason; omit unless explicitly requested."},
                                 },
                                 "required": ["max_units", "dry_run", "eviction_policy"],
                             },
@@ -531,13 +562,17 @@ def _build_unseen_schema_cases(rng: random.Random) -> list[BenchTask]:
                 },
             }
         ]
+        ev_map = {
+            "PREEMPT": "immediate preemption",
+            "DRAIN": "graceful draining",
+            "HOLD": "holding capacity until manual release",
+        }
         ev_pol = rng.choice(["PREEMPT", "DRAIN", "HOLD"])
         prompt = (
-            f"Call `{tname}` with:\n"
-            f"- target: zone=`{region}`, label=`{tag}`\n"
-            f"- limits: max_units={quota}, dry_run=true, eviction_policy=`{ev_pol}`\n"
-            f"- ingress_rules: exact 2-element array [TCP port {p1}, UDP port {p2}] matching the schema.\n"
-            "Do NOT include undeclared top-level keys."
+            f"Use `{tname}` to schedule a simulation-only (dry run) compute lease in the `{region}` zone "
+            f"tagged `{tag}`, capped at {quota} compute units, configured for {ev_map[ev_pol]} if capacity is reclaimed. "
+            f"Allow inbound traffic in exact order: TCP on port {p1}, then UDP on port {p2}. "
+            "Map these requirements strictly onto the tool's schema and omit unrequested optional or undeclared fields."
         )
 
         def _make_g(tn: str = tname, rg: str = region, tg: str = tag, qt: int = quota, ev: str = ev_pol, pa: int = p1, pb: int = p2):
@@ -548,8 +583,12 @@ def _build_unseen_schema_cases(rng: random.Random) -> list[BenchTask]:
                         t_obj = tc.arguments.get("target") or {}
                         l_obj = tc.arguments.get("limits") or {}
                         rules = tc.arguments.get("ingress_rules") or []
+                        extra_t = set(t_obj.keys()) - {"zone", "label"} if isinstance(t_obj, dict) else {"bad"}
+                        extra_l = set(l_obj.keys()) - {"max_units", "dry_run", "eviction_policy"} if isinstance(l_obj, dict) else {"bad"}
                         ok = (
                             not extra_keys
+                            and not extra_t
+                            and not extra_l
                             and t_obj.get("zone") == rg
                             and t_obj.get("label") == tg
                             and l_obj.get("max_units") == qt

@@ -86,10 +86,11 @@ async def run_benchmark(
     effective_active_params_b: float | None = None,
     reasoning_mode: str = "auto",
     submitted_by: str = "",
-    max_tokens: int = 4096,
+    max_tokens: int | None = None,
     dump_traces: bool = False,
     on_case_done: Any = None,
 ) -> dict[str, Any]:
+    resolved_max_tokens = max_tokens if max_tokens is not None else (8192 if reasoning_mode == "thinking" else 4096)
     mods, tasks = build_benchmark_tasks(seed=seed, pillars=pillars)
     title_by_id = {m.PILLAR_ID: m.PILLAR_TITLE for m in mods}
     sem = asyncio.Semaphore(max(1, concurrency))
@@ -98,7 +99,7 @@ async def run_benchmark(
     async def _run_one(task: BenchTask) -> CaseResult:
         async with sem:
             try:
-                res = await run_task(task, client, oracle=oracle, min_max_tokens=max_tokens)
+                res = await run_task(task, client, oracle=oracle, min_max_tokens=resolved_max_tokens)
             except Exception as exc:
                 res = CaseResult(
                     case_id=task.case_id,
@@ -190,6 +191,10 @@ async def run_benchmark(
             "loop_factor": loop_factor,
             "effective_active_params_b": eff_active_b,
             "reasoning_mode": reasoning_mode,
+        },
+        "eval_config": {
+            "max_tokens": resolved_max_tokens,
+            "concurrency": concurrency,
         },
         "active_params_b": active_params_b,
         "summary": {

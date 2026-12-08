@@ -80,7 +80,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=DEFAULT_PUBLIC_SEED, help=f"Procedural seed (default: {DEFAULT_PUBLIC_SEED})")
     parser.add_argument("--pillars", nargs="+", default=None, help="Subset of pillars to run (e.g. p1 p2 p4)")
     parser.add_argument("--concurrency", type=int, default=8, help="Max concurrent requests (default: 8)")
-    parser.add_argument("--max-tokens", type=int, default=4096, help="Minimum per-turn max_tokens budget (default: 4096)")
+    parser.add_argument(
+        "--max-tokens",
+        type=int,
+        default=None,
+        help="Minimum per-turn max_tokens budget (default: 8192 for --reasoning-mode thinking, 4096 otherwise)",
+    )
     parser.add_argument("--timeout", type=float, default=240.0, help="Per-request HTTP read timeout in seconds")
     parser.add_argument("--arch", choices=VALID_ARCHS, default="unknown", help="Architecture track: dense, moe, looped, moe-looped, proprietary")
     parser.add_argument("--active-params-b", type=float, default=None, help="Active parameter count per token in billions (for weight class & Score/ActiveB)")
