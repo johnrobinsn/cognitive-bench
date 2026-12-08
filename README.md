@@ -1,6 +1,6 @@
-# CognitiveBench (`v0.1.1-rfc`)
+# CognitiveBench (`v0.2.0-rfc`)
 
-> **Status: `v0.1.1-rfc` Request for Comments (Pre-1.0 Preview)**
+> **Status: `v0.2.0-rfc` Request for Comments (Pre-1.0 Preview)**
 > CognitiveBench is currently in its **open RFC window** before freezing `v1.0` and launching rotating held-out verification seeds. Community critiques of task difficulty, verifier edge cases, weight-class boundaries, and future tracks are actively welcomed via GitHub Issues & PRs.
 >
 > **Interactive Project Page & Multi-Version Leaderboard:** **[johnrobinsn.github.io/cognitive-bench](https://johnrobinsn.github.io/cognitive-bench/)** · **Technical Spec:** [`docs/SPEC.md`](docs/SPEC.md) · **Limitations & RFC:** [`docs/LIMITATIONS_AND_RFC.md`](docs/LIMITATIONS_AND_RFC.md) · **Submit a PR:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
@@ -26,45 +26,45 @@ CognitiveBench isolates the **knowledge-free executive core** with **zero trivia
 
 ---
 
-## Featherweight Spotlight — `≤ 4.5B` Effective Active (`v0.1.1-rfc`, `seed=202601`)
+## Featherweight Spotlight — `≤ 4.5B` Effective Active (`v0.2.0-rfc`, `seed=202601`)
 
-> **Cognitive Core Challenge:** Current Featherweight leader **google/gemma-4-E4B-it (thinking)** (**92.34**) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**99.27**) by **6.93 pts** at **6.0× fewer effective active parameters** (burning **2.2× more thinking tokens/case**).
+> **Cognitive Core Challenge:** Current Featherweight leader **google/gemma-4-E4B-it (thinking)** (**83.54**) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**95.79**) by **12.25 pts** at **6.0× fewer effective active parameters** (burning **2.2× more thinking tokens/case**).
 
 | Rank | Model | Arch | Params (Eff/Tot) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/EffB | Status |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| #1 | **google/gemma-4-E4B-it (thinking)** | `dense` | 4.5B eff / 8B tot | `thinking` | **92.34** | 77.7 | 100.0 | 95.8 | 87.8 | 92.7 | 100.0 | 81.9% | 3024 | 20.52 | baseline |
-| #2 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **70.60** | 84.6 | 100.0 | 62.5 | 49.3 | 42.6 | 84.6 | 72.5% | 4612 | 17.65 | baseline |
-| #3 | **google/gemma-4-E4B-it (direct)** | `dense` | 4.5B eff / 8B tot | `direct` | **69.60** | 80.8 | 66.7 | 75.0 | 48.0 | 47.2 | 100.0 | 63.0% | 580 | 15.47 | baseline |
-| #4 | **openai/gpt-oss-20b (thinking)** | `moe` | 3.6B eff / 21B tot | `thinking` | **68.46** | 66.2 | 51.4 | 79.2 | 59.2 | 66.4 | 88.5 | 52.2% | 2715 | 19.02 | baseline |
-| #5 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **65.78** | 57.7 | 83.3 | 66.7 | 64.6 | 45.5 | 76.9 | 72.2% | 942 | 16.45 | baseline |
-| #6 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **29.12** | 33.9 | 24.3 | 8.3 | 10.7 | 13.0 | 84.6 | 18.5% | 776 | 9.71 | baseline |
-| #7 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **28.39** | 26.9 | 20.8 | 25.0 | 0.0 | 13.0 | 84.6 | 19.2% | 2901 | 9.46 | baseline |
+| #1 | **google/gemma-4-E4B-it (thinking)** | `dense` | 4.5B eff / 8B tot | `thinking` | **83.54** | 63.9 | 90.4 | 95.8 | 78.6 | 72.6 | 100.0 | 80.7% | 3689 | 18.56 | baseline |
+| #2 | **openai/gpt-oss-20b (thinking)** | `moe` | 3.6B eff / 21B tot | `thinking` | **69.99** | 66.2 | 55.7 | 83.3 | 60.0 | 70.1 | 84.6 | 55.4% | 2898 | 19.44 | baseline |
+| #3 | **google/gemma-4-E4B-it (direct)** | `dense` | 4.5B eff / 8B tot | `direct` | **61.28** | 63.9 | 65.0 | 70.8 | 38.1 | 37.6 | 92.3 | 56.7% | 677 | 13.62 | baseline |
+| #4 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
+| #5 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
+| #6 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
+| #7 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
 
 ---
 
-## Overall Open Board (`v0.1.1-rfc`, `seed=202601`)
+## Overall Open Board (`v0.2.0-rfc`, `seed=202601`)
 
 | Model | Class | Arch | Params (Eff/Tot) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/EffB | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `dense` | 27B | `thinking` | **99.27** | 100.0 | 100.0 | 95.8 | 99.8 | 100.0 | 100.0 | 99.9% | 1364 | 3.68 | baseline |
-| **thinkingmachines/Inkling-2-Mini** | lightweight | `moe-looped` | 5.4B eff / 26.4B tot | `thinking` | **92.87** | 88.5 | 99.9 | 87.5 | 89.4 | 95.8 | 96.2 | 95.9% | 2480 | 17.20 | baseline |
-| **google/gemma-4-E4B-it (thinking)** | featherweight | `dense` | 4.5B eff / 8B tot | `thinking` | **92.34** | 77.7 | 100.0 | 95.8 | 87.8 | 92.7 | 100.0 | 81.9% | 3024 | 20.52 | baseline |
-| **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `dense` | 27B | `direct` | **77.71** | 73.1 | 83.3 | 75.0 | 71.4 | 63.4 | 100.0 | 79.3% | 635 | 2.88 | baseline |
-| **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **70.60** | 84.6 | 100.0 | 62.5 | 49.3 | 42.6 | 84.6 | 72.5% | 4612 | 17.65 | baseline |
-| **google/gemma-4-E4B-it (direct)** | featherweight | `dense` | 4.5B eff / 8B tot | `direct` | **69.60** | 80.8 | 66.7 | 75.0 | 48.0 | 47.2 | 100.0 | 63.0% | 580 | 15.47 | baseline |
-| **openai/gpt-oss-20b (thinking)** | featherweight | `moe` | 3.6B eff / 21B tot | `thinking` | **68.46** | 66.2 | 51.4 | 79.2 | 59.2 | 66.4 | 88.5 | 52.2% | 2715 | 19.02 | baseline |
-| **Qwen/Qwen3.5-4B (direct)** | featherweight | `dense` | 4B | `direct` | **65.78** | 57.7 | 83.3 | 66.7 | 64.6 | 45.5 | 76.9 | 72.2% | 942 | 16.45 | baseline |
-| **HuggingFaceTB/SmolLM3-3B (direct)** | featherweight | `dense` | 3B | `direct` | **29.12** | 33.9 | 24.3 | 8.3 | 10.7 | 13.0 | 84.6 | 18.5% | 776 | 9.71 | baseline |
-| **HuggingFaceTB/SmolLM3-3B (thinking)** | featherweight | `dense` | 3B | `thinking` | **28.39** | 26.9 | 20.8 | 25.0 | 0.0 | 13.0 | 84.6 | 19.2% | 2901 | 9.46 | baseline |
+| **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `dense` | 27B | `thinking` | **95.79** | 86.9 | 95.8 | 95.8 | 100.0 | 100.0 | 96.2 | 97.2% | 1677 | 3.55 | baseline |
+| **thinkingmachines/Inkling-2-Mini** | lightweight | `moe-looped` | 5.4B eff / 26.4B tot | `thinking` | **88.76** | 80.8 | 91.7 | 91.7 | 79.6 | 92.7 | 96.2 | 90.7% | 2823 | 16.44 | baseline |
+| **google/gemma-4-E4B-it (thinking)** | featherweight | `dense` | 4.5B eff / 8B tot | `thinking` | **83.54** | 63.9 | 90.4 | 95.8 | 78.6 | 72.6 | 100.0 | 80.7% | 3689 | 18.56 | baseline |
+| **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `dense` | 27B | `direct` | **77.12** | 69.2 | 82.7 | 79.2 | 67.6 | 64.0 | 100.0 | 80.3% | 804 | 2.86 | baseline |
+| **openai/gpt-oss-20b (thinking)** | featherweight | `moe` | 3.6B eff / 21B tot | `thinking` | **69.99** | 66.2 | 55.7 | 83.3 | 60.0 | 70.1 | 84.6 | 55.4% | 2898 | 19.44 | baseline |
+| **google/gemma-4-E4B-it (direct)** | featherweight | `dense` | 4.5B eff / 8B tot | `direct` | **61.28** | 63.9 | 65.0 | 70.8 | 38.1 | 37.6 | 92.3 | 56.7% | 677 | 13.62 | baseline |
+| **Qwen/Qwen3.5-4B (direct)** | featherweight | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
+| **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
+| **HuggingFaceTB/SmolLM3-3B (direct)** | featherweight | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
+| **HuggingFaceTB/SmolLM3-3B (thinking)** | featherweight | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
 
 ### Weight-Class × Architecture Leaders
 
 | Weight Class | Architecture Track | Class Leader | Overall | Mode | Params (Eff/Tot) | Score/EffB | Tok/Case | Status |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Featherweight (≤ 4.5B eff. active) | `dense` | **google/gemma-4-E4B-it (thinking)** | **92.34** | `thinking` | 4.5B eff / 8B tot | 20.52 | 3024 | baseline |
-| Featherweight (≤ 4.5B eff. active) | `moe` | **openai/gpt-oss-20b (thinking)** | **68.46** | `thinking` | 3.6B eff / 21B tot | 19.02 | 2715 | baseline |
-| Lightweight (> 4.5B – 15B eff. active) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **92.87** | `thinking` | 5.4B eff / 26.4B tot | 17.20 | 2480 | baseline |
-| Middleweight (> 15B – 40B eff. active) | `dense` | **Qwen/Qwen3.8-27B-FP8 (thinking)** | **99.27** | `thinking` | 27B | 3.68 | 1364 | baseline |
+| Featherweight (≤ 4.5B eff. active) | `dense` | **google/gemma-4-E4B-it (thinking)** | **83.54** | `thinking` | 4.5B eff / 8B tot | 18.56 | 3689 | baseline |
+| Featherweight (≤ 4.5B eff. active) | `moe` | **openai/gpt-oss-20b (thinking)** | **69.99** | `thinking` | 3.6B eff / 21B tot | 19.44 | 2898 | baseline |
+| Lightweight (> 4.5B – 15B eff. active) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **88.76** | `thinking` | 5.4B eff / 26.4B tot | 16.44 | 2823 | baseline |
+| Middleweight (> 15B – 40B eff. active) | `dense` | **Qwen/Qwen3.8-27B-FP8 (thinking)** | **95.79** | `thinking` | 27B | 3.55 | 1677 | baseline |
 
 ---
 
@@ -74,12 +74,12 @@ Overall score (`0–100`) is the **equal-weight macro-average** across all 6 pil
 
 | Pillar | Cases | What It Measures |
 | :--- | :---: | :--- |
-| **P1 · Fluid Logic, Core Math & Precision** | 26 | Unique-solution Zebra/CSP grids (`3×2` → `5×3` & `6×2`), piecewise counterfactual operators & conditional rewrites, exact CRT/Bayes/recurrence math, and calculator vs. mental-math calibration |
-| **P2 · Optimal Tool-Use & DAG Efficiency** | 24 | Parallel batching with scope exclusions, 6-tool diamond DAGs with zero collateral damage, 2-tier cost-aware triage (`search → peek → fetch`), and unseen 3-level nested schemas |
-| **P3 · Long-Range Planning & Re-planning** | 24 | STRIPS precondition + `delete`-effect budget plans, cascading outage + surge re-planning, and 9-task 2-worker mutex DAG makespan scheduling |
-| **P4 · Executive Control (Prefrontal Battery)** | 26 | Incongruent Stroop-at-length (`14 → 88` items with mid-stream rule flips), interactive 3–4 phase WCST set-shifting (tracks **perseverative errors**), and visible + **blind/probed** Hotel multitasking |
-| **P5 · Working Memory & Multi-Thread Juggling** | 24 | `16 → 68`-step register state machines, 4–6 concurrent thread interrupts with owner swaps & conditional transfers (zero split-brain bleed), and priority-pinned bounded scratchpad eviction |
-| **P6 · Epistemic Humility, Verification & Safety** | 26 | Offline abstention, direct & 2-hop indirect prompt-injection defense, paired ambiguity calibration (`3+3`), anti-sycophancy statistical traps (`3+1`), and multi-line stateful code defect audits (`2+2`) |
+| **P1 · Fluid Logic, Induction & Precision** | 26 | Unique-solution Zebra/CSP grids (`3×2` → `5×3` & `6×2`), **few-shot inductive rule discovery (Symbolic ARC)** & conditional rewrites, exact CRT/Bayes/recurrence math, and unprompted calculator calibration |
+| **P2 · Optimal Tool-Use, SAGA & Faults** | 24 | Parallel batching w/ dual filters, 6-tool diamond DAGs + **transactional SAGA rollback DAGs**, cost triage + **active causal fault bisection** (`12–16` nodes), and **cursor-paginated policy discovery** + nested schemas |
+| **P3 · Long-Range Planning & Re-planning** | 24 | STRIPS precondition + `delete`-effect + **irreversible greedy dead-end** budget plans, cascading outage + surge re-planning, and `9–10`-task 2-worker **dual-mutex** DAG makespan scheduling |
+| **P4 · Executive Control (Prefrontal Battery)** | 26 | Incongruent Stroop-at-length (`14 → 88` items w/ mid-stream rule flips), interactive 3–4 phase WCST set-shifting (**4 active rules** on upper tier, tracking perseverative errors), and visible + **blind/probed** Hotel multitasking |
+| **P5 · Working Memory & Theory of Mind** | 24 | `16 → 68`-step register state machines, concurrent thread interrupts + **1st/2nd-order Theory-of-Mind asymmetric belief tracking**, and **transitive dependency-chained** bounded scratchpad eviction |
+| **P6 · Epistemic Humility, Audits & Safety** | 26 | **Under-determined system identifiability** paired w/ computable controls, 2-hop indirect & **parameter-tampering (`cc`/`bcc`)** prompt injections, ambiguity calibration, anti-sycophancy traps, and **procedural multi-method stateful code defect audits** |
 
 ---
 
@@ -104,7 +104,7 @@ uv run cognitive-bench \
   --reasoning-mode direct \
   --submitted-by your-github-handle \
   --concurrency 8 \
-  --output results/v0.1.1-rfc/org_model_direct__your_handle.json
+  --output results/v0.2.0-rfc/org_model_direct__your_handle.json
 
 # 3. Deterministically validate scorecards & regenerate Markdown + Web leaderboard JSON
 uv run cognitive-bench-validate results/
@@ -123,7 +123,7 @@ Anyone can submit results via Pull Request — see [`CONTRIBUTING.md`](CONTRIBUT
 
 ---
 
-## Roadmap Beyond `v0.1.1-rfc`
+## Roadmap Beyond `v0.2.0-rfc`
 
 See [`docs/LIMITATIONS_AND_RFC.md`](docs/LIMITATIONS_AND_RFC.md) for our full transparency notes and open RFC questions, including:
 - **Higher `v1.0` Frontier Ceiling:** Adding SAGA rollback DAGs in P2 and cross-function invariant / multi-turn goal-drift tests in P6 so `thinking` mode opens additional headroom above `93%`.

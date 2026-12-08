@@ -241,49 +241,128 @@ def _build_csp_cases(rng: random.Random) -> list[BenchTask]:
 
 
 # ---------------------------------------------------------------------------
-# 1B. Counterfactual Formal Operators & Conditional String Rewrites (6 cases)
+# 1B. Few-Shot Inductive Rule Discovery (3) + Conditional String Rewrites (3)
 # ---------------------------------------------------------------------------
 def _build_counterfactual_cases(rng: random.Random) -> list[BenchTask]:
     cases: list[BenchTask] = []
-    # 3 piecewise non-commutative 3-level nested algebraic evaluations
-    for idx in range(1, 4):
-        a, b, c, d, e = [rng.randint(3, 14) for _ in range(5)]
-        m1, m2 = rng.randint(2, 4), rng.randint(1, 6)
 
-        def op_at(x: int, y: int, k1: int = m1, k2: int = m2) -> int:
-            return (k1 * x - y + k2) if x > y else (x + 2 * y - k2)
+    # 3 Few-Shot Inductive Rule Discovery (Symbolic ARC) cases — unstated 2-step rules!
+    # Rule 1: Partition into evens (sorted ascending, +c1) then odds (sorted descending, *2)
+    c1 = rng.choice([1, 3, 5])
+    def _r1(xs: list[int], off: int = c1) -> list[int]:
+        evens = sorted([x + off for x in xs if x % 2 == 0])
+        odds = sorted([x * 2 for x in xs if x % 2 != 0], reverse=True)
+        return evens + odds
 
-        def op_hash(x: int, y: int) -> int:
-            return (x * 2 + y) % 17 if (x + y) % 2 == 0 else (x - 2 * y + 5)
+    r1_train = [
+        [4, 7, 2, 9, 6, 3],
+        [10, 1, 8, 5, 2, 11],
+        [6, 3, 12, 7, 4, 5],
+        [8, 13, 2, 3, 10, 9],
+    ]
+    r1_test1 = [rng.randint(1, 15) for _ in range(6)]
+    r1_test2 = [rng.randint(2, 18) for _ in range(7)]
+    # Ensure both parities exist in test inputs
+    r1_test1[0], r1_test1[1] = 2 * rng.randint(1, 7), 2 * rng.randint(1, 7) + 1
+    r1_test2[0], r1_test2[1] = 2 * rng.randint(1, 8), 2 * rng.randint(1, 8) + 1
 
-        val = op_at(op_hash(op_at(a, b), c), op_hash(d, op_at(e, a)))
+    # Rule 2: Deduplicate keeping LAST occurrence, then rotate RIGHT by r_rot (1 or 2)
+    r_rot = rng.choice([1, 2])
+    def _r2(xs: list[int], rot: int = r_rot) -> list[int]:
+        seen: set[int] = set()
+        kept_rev: list[int] = []
+        for v in reversed(xs):
+            if v not in seen:
+                seen.add(v)
+                kept_rev.append(v)
+        dedup = list(reversed(kept_rev))
+        k = rot % max(1, len(dedup))
+        return dedup[-k:] + dedup[:-k] if k else dedup
+
+    r2_train = [
+        [1, 2, 3, 4, 5],          # No duplicates -> uniquely reveals rotation!
+        [7, 2, 7, 4, 9, 2],       # Duplicates -> reveals keep-LAST + rotation!
+        [5, 8, 3, 5, 1, 8, 6],
+        [4, 4, 9, 2, 9, 7],
+    ]
+    r2_t1 = [rng.randint(1, 6) for _ in range(7)]
+    r2_t2 = [rng.randint(1, 7) for _ in range(8)]
+
+    # Rule 3: Filter out entries with odd (or negative) value, sum remaining per key,
+    # and return [[key, total], ...] sorted by descending total (tie-break key ascending).
+    drop_odd = rng.choice([True, False])
+    def _r3(pairs: list[list[Any]], odd_drop: bool = drop_odd) -> list[list[Any]]:
+        totals: dict[str, int] = {}
+        for k, v in pairs:
+            if odd_drop and (v % 2 != 0):
+                continue
+            if (not odd_drop) and (v < 0):
+                continue
+            totals[k] = totals.get(k, 0) + v
+        return [[k, v] for k, v in sorted(totals.items(), key=lambda kv: (-kv[1], kv[0]))]
+
+    if drop_odd:
+        r3_train = [
+            [["A", 4], ["B", 8], ["A", 2], ["C", 10]],
+            [["X", 5], ["Y", 6], ["X", 4], ["Z", 3], ["Y", 2]],
+            [["M", 7], ["N", 2], ["M", 9], ["P", 8], ["N", 6]],
+            [["K", 4], ["L", 1], ["K", 6], ["L", 4], ["J", 8]],
+        ]
+        r3_t1 = [["A", rng.randint(1, 9)], ["B", 2 * rng.randint(1, 5)], ["A", 2 * rng.randint(1, 5)], ["C", 2 * rng.randint(1, 4) + 1], ["B", 2 * rng.randint(1, 4) + 1], ["D", 2 * rng.randint(2, 6)]]
+        r3_t2 = [["P", 2 * rng.randint(1, 5) + 1], ["Q", 2 * rng.randint(2, 6)], ["R", 2 * rng.randint(1, 5)], ["Q", 2 * rng.randint(1, 4) + 1], ["P", 2 * rng.randint(2, 5)], ["R", 2 * rng.randint(1, 4)]]
+    else:
+        r3_train = [
+            [["A", 4], ["B", 8], ["A", 3], ["C", 10]],
+            [["X", -5], ["Y", 6], ["X", 4], ["Z", -3], ["Y", 5]],
+            [["M", -7], ["N", 2], ["M", -2], ["P", 9], ["N", 6]],
+            [["K", 4], ["L", -1], ["K", 7], ["L", 4], ["J", 8]],
+        ]
+        r3_t1 = [["A", -rng.randint(2, 8)], ["B", rng.randint(2, 9)], ["A", rng.randint(3, 9)], ["C", -rng.randint(1, 6)], ["B", rng.randint(1, 7)], ["D", rng.randint(4, 11)]]
+        r3_t2 = [["P", -rng.randint(1, 5)], ["Q", rng.randint(3, 10)], ["R", rng.randint(2, 8)], ["Q", -rng.randint(2, 6)], ["P", rng.randint(4, 9)], ["R", rng.randint(1, 6)]]
+
+    induct_specs = [
+        ("p1_induct_01", [(x, _r1(x)) for x in r1_train], r1_test1, r1_test2, {"test_1": _r1(r1_test1), "test_2": _r1(r1_test2)}),
+        ("p1_induct_02", [(x, _r2(x)) for x in r2_train], r2_t1, r2_t2, {"test_1": _r2(r2_t1), "test_2": _r2(r2_t2)}),
+        ("p1_induct_03", [(x, _r3(x)) for x in r3_train], r3_t1, r3_t2, {"test_1": _r3(r3_t1), "test_2": _r3(r3_t2)}),
+    ]
+
+    for cid, train_pairs, t1, t2, exp_obj in induct_specs:
+        ex_lines = "\n".join(
+            f"  Example {i}: {json.dumps(inp)}  ->  {json.dumps(out)}"
+            for i, (inp, out) in enumerate(train_pairs, 1)
+        )
         prompt = (
-            "In a counterfactual algebra, define two piecewise non-commutative operators:\n"
-            f"  x @ y = {m1}*x - y + {m2}  if x > y,  else  x + 2*y - {m2}\n"
-            "  x # y = (2*x + y) mod 17   if (x + y) is even,  else  x - 2*y + 5\n"
-            "Note: `mod 17` always returns an integer in 0..16.\n"
-            f"Evaluate strictly following parentheses: (({a} @ {b}) # {c}) @ ({d} # ({e} @ {a})).\n"
-            "End with: FINAL_ANSWER: <integer>"
+            "INDUCTIVE RULE DISCOVERY:\n"
+            "Infer the exact deterministic transformation rule from these 4 input -> output examples:\n"
+            f"{ex_lines}\n\n"
+            "Apply the exact same rule to both unseen test inputs:\n"
+            f"  test_1: {json.dumps(t1)}\n"
+            f"  test_2: {json.dumps(t2)}\n\n"
+            "Return ONLY a JSON object: {\"test_1\": <output_1>, \"test_2\": <output_2>}."
         )
 
-        def _make_g(exp: int):
-            def _g(turn: ModelTurn):
-                got = parse_number(extract_final_answer(turn.content))
-                ok = got is not None and got == fractions.Fraction(exp)
-                return (1.0 if ok else 0.0), ok, None, {"pred": str(got), "exp": str(exp)}
+        def _make_ig(exp: dict[str, Any] = exp_obj):
+            def _ig(turn: ModelTurn):
+                obj = extract_json_object(turn.content)
+                if not isinstance(obj, dict):
+                    return 0.0, False, None, {"error": "no_json", "expected": exp}
+                h1 = obj.get("test_1") == exp["test_1"]
+                h2 = obj.get("test_2") == exp["test_2"]
+                sc = (0.5 if h1 else 0.0) + (0.5 if h2 else 0.0)
+                return sc, (h1 and h2), None, {"t1_ok": h1, "t2_ok": h2, "got": obj, "exp": exp}
 
-            return _g
+            return _ig
 
         cases.append(
             BenchTask(
-                case_id=f"p1_cf_op_{idx:02d}",
+                case_id=cid,
                 pillar=PILLAR_ID,
                 subtask="counterfactual_rules",
-                system_prompt="Follow the explicitly defined piecewise rules strictly, overriding standard habits.",
+                system_prompt="Induce the exact minimal deterministic transformation rule consistent with all examples and apply it cleanly. Output valid JSON.",
                 user_prompt=prompt,
-                grade_single=_make_g(val),
-                oracle_single=lambda v=val: ModelTurn(content=f"FINAL_ANSWER: {v}"),
-                max_tokens=2048,
+                grade_single=_make_ig(),
+                oracle_single=lambda e=exp_obj: ModelTurn(content=json.dumps(e)),
+                max_tokens=4096,
             )
         )
 

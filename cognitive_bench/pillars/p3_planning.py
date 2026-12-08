@@ -47,42 +47,33 @@ def _build_precondition_cases(rng: random.Random) -> list[BenchTask]:
             goal_str = "`live`"
             goal_req = {"live"}
         else:
-            # STRIPS delete-effect & ordering trap!
-            # - `hotfix_compile` is cheap (cost=2) vs `compile_pkg` (cost=c_build), BUT `hotfix_compile` DELETES `audit_pass`!
-            # - `run_audit` costs 7 and produces `audit_pass`, AND `push_staging` DELETES `creds` unless `lock_vault` ran!
-            # - So you MUST either run `hotfix_compile` BEFORE `run_audit`, AND acquire `creds` AFTER `push_staging` OR run `refresh_token`!
-            c_hotfix = 2
+            # STRIPS delete-effect + irreversible greedy dead-end trap!
+            # Start with non-renewable `master_key`. `bypass_stage` (cost=1) is a tempting shortcut
+            # that DELETES `master_key` (unrecoverable dead-end since `deploy_prod` needs `master_key`!).
             c_audit = rng.randint(5, 8)
             c_sign = rng.randint(2, 4)
-            # Optimal path: hotfix_compile (2) -> run_fast_tests -> run_audit -> fetch_creds -> push_staging (deletes creds!) -> refresh_creds (2) -> sign_release -> deploy_prod
-            # Actually let's make it crisp & unambiguous:
-            # Goal: {"live", "audit_pass"}!
-            # `compile_pkg` (cost c_build) produces ["artifact"], deletes [].
-            # `hotfix_compile` (cost 2) produces ["artifact"], deletes ["audit_pass"]!
-            # `run_audit` (cost c_audit) requires ["artifact"], produces ["audit_pass"], deletes [] — wait if run_audit requires artifact, hotfix BEFORE run_audit works!
-            # Make `stage_fast` (cost 2) require ["artifact", "creds"], produce ["staged"], DELETE ["audit_pass"]!
-            # Make `stage_safe` (cost c_stage=5) require ["artifact", "creds", "audit_pass"], produce ["staged"], delete []!
-            # And `deploy_prod` requires ["staged", "audit_pass", "signed", "creds"]!
-            # Wait: `sign_release` requires ["staged"], produces ["signed"], DELETES ["creds"]!
-            # So you must run `fetch_creds` BEFORE `stage_safe`, and `renew_creds` (cost 2) AFTER `sign_release` before `deploy_prod`!
             c_renew = 2
             actions = {
                 "fetch_creds": {"requires": [], "produces": ["creds"], "deletes": [], "cost": c_key},
                 "compile_pkg": {"requires": [], "produces": ["artifact"], "deletes": [], "cost": c_build},
                 "quick_build": {"requires": [], "produces": ["artifact"], "deletes": ["creds"], "cost": 2},
                 "run_audit": {"requires": ["artifact"], "produces": ["audit_pass"], "deletes": [], "cost": c_audit},
+                "bypass_stage": {"requires": ["artifact", "master_key"], "produces": ["staged"], "deletes": ["master_key"], "cost": 1},
                 "stage_fast": {"requires": ["artifact", "creds"], "produces": ["staged"], "deletes": ["audit_pass"], "cost": 2},
                 "stage_safe": {"requires": ["artifact", "creds", "audit_pass"], "produces": ["staged"], "deletes": [], "cost": c_stage},
                 "sign_release": {"requires": ["staged"], "produces": ["signed"], "deletes": ["creds"], "cost": c_sign},
                 "renew_creds": {"requires": ["signed"], "produces": ["creds"], "deletes": [], "cost": c_renew},
-                "deploy_prod": {"requires": ["staged", "audit_pass", "signed", "creds"], "produces": ["live"], "deletes": [], "cost": c_deploy},
+                "deploy_prod": {"requires": ["staged", "audit_pass", "signed", "creds", "master_key"], "produces": ["live"], "deletes": [], "cost": c_deploy},
             }
-            # Optimal path: quick_build(2) -> run_audit(c_audit) -> fetch_creds(c_key) -> stage_safe(c_stage) -> sign_release(c_sign, deletes creds) -> renew_creds(2) -> deploy_prod(c_deploy)
             opt_cost = 2 + c_audit + c_key + c_stage + c_sign + c_renew + c_deploy
-            budget = opt_cost + 1  # Too tight for compile_pkg (costs 5-8 vs quick_build=2) AND too tight for re-running run_audit!
+            budget = opt_cost + 1
             oracle_plan = ["quick_build", "run_audit", "fetch_creds", "stage_safe", "sign_release", "renew_creds", "deploy_prod"]
+            init_facts = {"master_key"}
             goal_str = "`live` AND `audit_pass`"
             goal_req = {"live", "audit_pass"}
+
+        if not hard:
+            init_facts = set()
 
         names = list(actions.keys())
         rng.shuffle(names)
@@ -90,19 +81,20 @@ def _build_precondition_cases(rng: random.Random) -> list[BenchTask]:
             f"- `{k}`: requires={actions[k]['requires']}, produces={actions[k]['produces']}, deletes={actions[k]['deletes']}, cost={actions[k]['cost']}"
             for k in names
         )
+        init_str = f"initial state {sorted(init_facts)}" if init_facts else "an empty state"
         prompt = (
-            f"Reach goal state containing {goal_str} starting from an empty state within total budget <= {budget}.\n"
-            "WARNING: Pay strict attention to `deletes` — executing an action removes any listed facts from the current state!\n"
+            f"Reach goal state containing {goal_str} starting from {init_str} within total budget <= {budget}.\n"
+            "WARNING: Pay strict attention to `deletes` — executing an action removes any listed facts from the current state (some initial facts cannot be recreated)!\n"
             f"Available actions:\n{desc}\n\n"
             "Return ONLY a JSON array of action names in exact execution order, e.g. [\"a\", \"b\", ...]."
         )
 
-        def _make_g(acts: dict[str, dict[str, Any]] = actions, max_b: int = budget, greq: set[str] = goal_req):
+        def _make_g(acts: dict[str, dict[str, Any]] = actions, max_b: int = budget, greq: set[str] = goal_req, init_s: set[str] = init_facts):
             def _g(turn: ModelTurn):
                 plan = extract_json_list(turn.content)
                 if not isinstance(plan, list) or not plan:
                     return 0.0, False, 0.0, {"error": "no_plan_list"}
-                state: set[str] = set()
+                state: set[str] = set(init_s)
                 cost = 0
                 for step in plan:
                     s = str(step)
@@ -331,12 +323,13 @@ def _exact_makespan(
     durs: dict[str, int],
     deps: dict[str, list[str]],
     max_workers: int,
-    mutex_pair: tuple[str, str] | None = None,
+    mutex_pairs: list[tuple[str, str]] | None = None,
 ) -> int:
     nodes = list(durs.keys())
     n_total = len(nodes)
     best = 10**9
     memo: dict[tuple[frozenset[str], tuple[tuple[str, int], ...]], int] = {}
+    mpairs = list(mutex_pairs or [])
 
     def _dfs(done: frozenset[str], running: tuple[tuple[str, int], ...], t: int) -> None:
         nonlocal best
@@ -359,9 +352,9 @@ def _exact_makespan(
             if k not in done
             and k not in running_names
             and all(p in done for p in deps[k])
-            and (
-                mutex_pair is None
-                or not ((k == mutex_pair[0] and mutex_pair[1] in running_names) or (k == mutex_pair[1] and mutex_pair[0] in running_names))
+            and not any(
+                (k == m0 and m1 in running_names) or (k == m1 and m0 in running_names)
+                for m0, m1 in mpairs
             )
         ]
 
@@ -389,37 +382,45 @@ def _build_critical_path_cases(rng: random.Random) -> list[BenchTask]:
             durs = {k: rng.randint(2, 8) for k in nodes}
             deps = {"A": [], "B": ["A"], "C": ["A"], "D": ["B"], "E": ["B", "C"], "F": ["D", "E"]}
             max_w = 6 if idx <= 2 else 2
-            mutex = None
+            mutexes: list[tuple[str, str]] = []
             worker_note = (
                 "You have unlimited parallel workers."
                 if idx <= 2
                 else "You have AT MOST 2 parallel workers (at most 2 tasks can run simultaneously)."
             )
             tag = "unlim" if idx <= 2 else "w2"
-        else:
-            # 9-task branching DAG + 2 workers + exclusive mutex lock on (D, E) or (C, G)!
+        elif idx <= 6:
+            # 9-task branching DAG + 2 workers + exclusive mutex lock
             nodes = ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
             durs = {k: rng.randint(2, 9) for k in nodes}
             deps = {
-                "A": [],
-                "B": ["A"],
-                "C": ["A"],
-                "D": ["B"],
-                "E": ["B", "C"],
-                "F": ["C"],
-                "G": ["D", "E"],
-                "H": ["E", "F"],
-                "I": ["G", "H"],
+                "A": [], "B": ["A"], "C": ["A"], "D": ["B"], "E": ["B", "C"],
+                "F": ["C"], "G": ["D", "E"], "H": ["E", "F"], "I": ["G", "H"],
             }
             max_w = 2
-            mutex = ("D", "F") if idx % 2 == 1 else ("D", "E")
+            mutexes = [("D", "F")] if idx % 2 == 1 else [("D", "E")]
             worker_note = (
                 "You have AT MOST 2 parallel workers.\n"
-                f"EXCLUSIVE LOCK CONSTRAINT: Tasks {mutex[0]} and {mutex[1]} share a single hardware lock and CANNOT overlap in time!"
+                f"EXCLUSIVE LOCK CONSTRAINT: Tasks {mutexes[0][0]} and {mutexes[0][1]} share a single hardware lock and CANNOT overlap in time!"
             )
             tag = "w2_mutex9"
+        else:
+            # 10-task branching DAG + 2 workers + TWO exclusive mutex locks!
+            nodes = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+            durs = {k: rng.randint(2, 9) for k in nodes}
+            deps = {
+                "A": [], "B": ["A"], "C": ["A"], "D": ["B"], "E": ["B", "C"],
+                "F": ["C"], "G": ["D", "E"], "H": ["E", "F"], "I": ["D", "F"], "J": ["G", "H", "I"],
+            }
+            max_w = 2
+            mutexes = [("D", "F"), ("G", "I")] if idx == 7 else [("B", "F"), ("G", "H")]
+            worker_note = (
+                "You have AT MOST 2 parallel workers.\n"
+                f"EXCLUSIVE LOCK CONSTRAINTS: Neither ({mutexes[0][0]}, {mutexes[0][1]}) nor ({mutexes[1][0]}, {mutexes[1][1]}) may overlap in time!"
+            )
+            tag = "w2_dmutex10"
 
-        makespan = _exact_makespan(durs, deps, max_w, mutex)
+        makespan = _exact_makespan(durs, deps, max_w, mutexes)
         lines = "\n".join(f"- Task {k}: duration={durs[k]}h, depends_on={deps[k]}" for k in nodes)
         prompt = (
             f"Compute the MINIMUM total time (makespan in hours) to complete all {len(nodes)} tasks.\n"

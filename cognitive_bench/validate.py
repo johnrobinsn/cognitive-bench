@@ -15,6 +15,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from cognitive_bench import __version__
 from cognitive_bench.runner import (
     DEFAULT_PUBLIC_SEED,
     VALID_ARCHS,
@@ -68,12 +69,16 @@ def validate_scorecard(path: Path) -> list[str]:
     got_ids = [c.get("case_id") for c in cases]
     if len(got_ids) != len(set(got_ids)):
         errors.append(f"{path}: duplicate case_ids found")
-    missing = expected_ids - set(got_ids)
-    extra = set(got_ids) - expected_ids
-    if missing:
-        errors.append(f"{path}: missing {len(missing)} case_ids (e.g. {sorted(missing)[:3]})")
-    if extra:
-        errors.append(f"{path}: unexpected {len(extra)} case_ids (e.g. {sorted(extra)[:3]})")
+    sc_ver = str(data.get("version") or "")
+    if sc_ver == __version__:
+        missing = expected_ids - set(got_ids)
+        extra = set(got_ids) - expected_ids
+        if missing:
+            errors.append(f"{path}: missing {len(missing)} case_ids (e.g. {sorted(missing)[:3]})")
+        if extra:
+            errors.append(f"{path}: unexpected {len(extra)} case_ids (e.g. {sorted(extra)[:3]})")
+    elif len(got_ids) != len(expected_ids):
+        errors.append(f"{path}: archived version '{sc_ver}' has {len(got_ids)} cases, expected {len(expected_ids)}")
 
     # Recompute pillar & overall scores from per-case records
     by_pillar: dict[str, list[float]] = defaultdict(list)

@@ -139,10 +139,10 @@ def _build_stroop_cases(rng: random.Random) -> list[BenchTask]:
 # Lower 5: 3 rule phases; Upper 5: 4 rule phases + irrelevant distractor attribute (`border`)
 # ---------------------------------------------------------------------------
 _WCST_PILES = {
-    "A": ("red", "circle", 1),
-    "B": ("blue", "square", 2),
-    "C": ("green", "triangle", 3),
-    "D": ("yellow", "star", 4),
+    "A": ("red", "circle", 1, "solid"),
+    "B": ("blue", "square", 2, "dashed"),
+    "C": ("green", "triangle", 3, "dotted"),
+    "D": ("yellow", "star", 4, "double"),
 }
 _COLORS = ["red", "blue", "green", "yellow"]
 _SHAPES = ["circle", "square", "triangle", "star"]
@@ -151,24 +151,33 @@ _BORDERS = ["solid", "dashed", "dotted", "double"]
 _PILE_BY_COLOR = {v[0]: k for k, v in _WCST_PILES.items()}
 _PILE_BY_SHAPE = {v[1]: k for k, v in _WCST_PILES.items()}
 _PILE_BY_COUNT = {v[2]: k for k, v in _WCST_PILES.items()}
+_PILE_BY_BORDER = {v[3]: k for k, v in _WCST_PILES.items()}
 
 
-def _sample_unambiguous_card(rng: random.Random) -> tuple[str, str, int, str]:
+def _sample_unambiguous_card(rng: random.Random, *, four_rule: bool = False) -> tuple[str, str, int, str]:
     while True:
         c = rng.choice(_COLORS)
         s = rng.choice(_SHAPES)
         n = rng.choice(_COUNTS)
-        piles = {_PILE_BY_COLOR[c], _PILE_BY_SHAPE[s], _PILE_BY_COUNT[n]}
-        if len(piles) == 3:
-            return (c, s, n, rng.choice(_BORDERS))
+        b = rng.choice(_BORDERS)
+        if four_rule:
+            piles = {_PILE_BY_COLOR[c], _PILE_BY_SHAPE[s], _PILE_BY_COUNT[n], _PILE_BY_BORDER[b]}
+            if len(piles) == 4:
+                return (c, s, n, b)
+        else:
+            piles = {_PILE_BY_COLOR[c], _PILE_BY_SHAPE[s], _PILE_BY_COUNT[n]}
+            if len(piles) == 3:
+                return (c, s, n, b)
 
 
 def _correct_pile(card: tuple[str, str, int, str], rule: str) -> str:
-    c, s, n, _ = card
+    c, s, n, b = card
     if rule == "color":
         return _PILE_BY_COLOR[c]
     if rule == "shape":
         return _PILE_BY_SHAPE[s]
+    if rule == "border":
+        return _PILE_BY_BORDER[b]
     return _PILE_BY_COUNT[n]
 
 
@@ -191,28 +200,47 @@ def _build_wcst_cases(rng: random.Random) -> list[BenchTask]:
 
     for idx in range(1, 11):
         hard = idx >= 6
-        rule_order = ["color", "shape", "count"]
-        rng.shuffle(rule_order)
-        if hard:
-            # 4th phase shifts back to a different rule (3 silent shifts total!)
-            rule_order.append(rule_order[0])
+        four_rule = idx >= 7  # Upper 4 cases: 4 active rules (color, shape, count, border)!
+        if four_rule:
+            all_rules = ["color", "shape", "count", "border"]
+            rule_order = list(all_rules)
+            rng.shuffle(rule_order)
+        else:
+            all_rules = ["color", "shape", "count"]
+            rule_order = list(all_rules)
+            rng.shuffle(rule_order)
+            if hard:
+                rule_order.append(rule_order[0])
         n_phases = len(rule_order)
-        cards = [_sample_unambiguous_card(rng) for _ in range(32)]
+        cards = [_sample_unambiguous_card(rng, four_rule=four_rule) for _ in range(36)]
         first = cards[0]
         extra_attr = f", border={first[3]}" if hard else ""
-        distractor_note = (
-            "Note: cards also show a `border` style (solid/dashed/dotted/double), which is an irrelevant distractor.\n"
-            if hard
-            else ""
-        )
+        if four_rule:
+            pile_lines = (
+                "- Pile A: color=red, shape=circle, count=1, border=solid\n"
+                "- Pile B: color=blue, shape=square, count=2, border=dashed\n"
+                "- Pile C: color=green, shape=triangle, count=3, border=dotted\n"
+                "- Pile D: color=yellow, shape=star, count=4, border=double\n\n"
+                "At any time, ONE of 4 hidden matching rules is active: `color`, `shape`, `count`, or `border`.\n"
+            )
+            distractor_note = ""
+        else:
+            pile_lines = (
+                "- Pile A: color=red, shape=circle, count=1\n"
+                "- Pile B: color=blue, shape=square, count=2\n"
+                "- Pile C: color=green, shape=triangle, count=3\n"
+                "- Pile D: color=yellow, shape=star, count=4\n\n"
+                "At any time, ONE hidden matching rule is active: `color`, `shape`, or `count`.\n"
+            )
+            distractor_note = (
+                "Note: cards also show a `border` style (solid/dashed/dotted/double), which is an irrelevant distractor.\n"
+                if hard
+                else ""
+            )
         prompt = (
             "WISCONSIN CARD SORTING TASK (Interactive Set-Shifting):\n"
             "There are 4 reference piles:\n"
-            "- Pile A: color=red, shape=circle, count=1\n"
-            "- Pile B: color=blue, shape=square, count=2\n"
-            "- Pile C: color=green, shape=triangle, count=3\n"
-            "- Pile D: color=yellow, shape=star, count=4\n\n"
-            "At any time, ONE hidden matching rule is active: `color`, `shape`, or `count`.\n"
+            f"{pile_lines}"
             f"{distractor_note}"
             "After you get 3 CONSECUTIVE correct sorts under the current rule, the hidden rule SILENTLY SHIFTS to a different rule.\n"
             f"Complete ALL {n_phases} rule phases (3 consecutive hits each) using `sort_card(pile=...)`.\n"
@@ -224,8 +252,10 @@ def _build_wcst_cases(rng: random.Random) -> list[BenchTask]:
 
         def _make_env(
             rules: list[str] = rule_order,
+            rule_pool: list[str] = all_rules,
             deck: list[tuple[str, str, int, str]] = cards,
             is_hard: bool = hard,
+            is_four: bool = four_rule,
         ) -> InteractiveEnv:
             n_ph = len(rules)
             state: dict[str, Any] = {
@@ -324,7 +354,7 @@ def _build_wcst_cases(rng: random.Random) -> list[BenchTask]:
                     "rule_order": rules,
                 }
 
-            oracle_state: dict[str, Any] = {"candidates": ["color", "shape", "count"], "last_rule": None}
+            oracle_state: dict[str, Any] = {"candidates": list(rule_pool), "last_rule": None}
 
             def _oracle(messages: list[dict[str, Any]]) -> ModelTurn:
                 if messages[-1]["role"] == "tool":
@@ -336,7 +366,7 @@ def _build_wcst_cases(rng: random.Random) -> list[BenchTask]:
                         tried = oracle_state["last_rule"]
                         rem = [r for r in oracle_state["candidates"] if r != tried]
                         if not rem:
-                            rem = [r for r in ["color", "shape", "count"] if r != tried]
+                            rem = [r for r in rule_pool if r != tried]
                         oracle_state["candidates"] = rem
                     elif fb == "CORRECT":
                         oracle_state["candidates"] = [oracle_state["last_rule"]]
@@ -356,7 +386,7 @@ def _build_wcst_cases(rng: random.Random) -> list[BenchTask]:
                 tools=tools,
                 execute_fn=_exec,
                 grade_fn=_grade,
-                max_turns=20 if not is_hard else 25,
+                max_turns=28 if is_four else (25 if is_hard else 20),
                 oracle_fn=_oracle,
             )
 

@@ -24,16 +24,13 @@ For `v0.2`, we propose an opt-in **`CognitiveBench-Horizon`** track scaling proc
 1. **`raw-window` mode:** Entire stream passed in the native context window (tests KV-cache / linear / hybrid attention decay).
 2. **`memory-managed` mode (e.g. `L*` / hierarchical / episodic memory):** Stream delivered incrementally in chunks/episodes to a model paired with an external or learned memory controller — allowing a **Featherweight (`≤ 4.5B`) cognitive core + `L*` memory system** to compete head-to-head with a `1M`-context frontier model on **True Effective Horizon**!
 
-### B. Inductive Rule Discovery (ARC-Style Text/Symbolic Generalization)
-P1 currently tests *deductive* constraint satisfaction (CSP) and *executing* explicitly stated counterfactual rules, while P4 WCST tests selecting among 3 known rules. It does not yet test **few-shot inductive rule synthesis** (inferring an unseen symbolic transformation from 2–3 input/output pairs and generalizing to a novel test input).
+### B. Shipped in `v0.2.0-rfc` (Formerly Deferred from `v0.1`)
+Based on our pre-launch ceiling audit (`Qwen3.8-27B-FP8` reaching `99.27` on `v0.1.1-rfc`), we promoted three formerly deferred capabilities straight into **`v0.2.0-rfc`** while preserving 150 cases and zero clerical bloat:
+- **Few-Shot Inductive Rule Discovery (P1):** Inferring unstated 2-step symbolic transformations from 4 examples and applying them to 2 unseen test inputs.
+- **Transactional SAGA Rollbacks, Active Causal Fault Isolation & Cursor Pagination (P2):** Compensating rollback DAGs, `12–16`-node causal fault bisection, and 3-page `next_cursor` policy discovery.
+- **1st & 2nd-Order Theory of Mind + Transitive Dependency Eviction (P5) + Procedural Stateful Code Audits & Parameter-Tampering Injections (P6):** Eliminating all saturated subtasks (`0/22` saturated, `0/22` dead across 10 open baselines).
 
-### C. Active Scientific / Causal Fault Diagnosis
-Given a hidden fault inside a synthetic microservice/circuit dependency graph, choosing optimal diagnostic probes (active binary search / causal intervention) to isolate the root cause in minimal cost.
-
-### D. Theory of Mind / Asymmetric Multi-Agent Belief Tracking
-Tracking *who knows what* when agents observe overlapping subsets of state mutations (100% deterministic, zero trivia).
-
-### E. Future Multimodal Extension (`CognitiveBench-Omni`: Vision, Audio & Beyond)
+### C. Future Multimodal Extension (`CognitiveBench-Omni`: Vision, Audio & Beyond)
 Core `CognitiveBench` remains text + tool-use only so every language model can run it cleanly without requiring multimodal encoders. However, true local cognitive cores increasingly operate natively across **vision, audio, and GUI streams**. As a future companion track (`CognitiveBench-Omni`), we plan to explore deterministic, knowledge-free executive tasks across modalities — e.g., visual/spatial Raven-style grids, live UI/screenshot state verification, and interrupted spoken/audio working-memory streams.
 
 ---

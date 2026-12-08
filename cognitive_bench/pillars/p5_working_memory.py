@@ -127,17 +127,16 @@ def _build_state_juggling_cases(rng: random.Random) -> list[BenchTask]:
 
 
 # ---------------------------------------------------------------------------
-# 5B. Concurrent Thread Interrupts & Zero Split-Brain (8 cases)
-# Upper 4: 6 workstreams, 2 cancellations, owner swaps, conditional quota transfers!
+# 5B. Concurrent Thread Interrupts (4) + Asymmetric Theory-of-Mind Beliefs (4)
 # ---------------------------------------------------------------------------
 def _build_thread_interrupt_cases(rng: random.Random) -> list[BenchTask]:
     cases: list[BenchTask] = []
     owners = ["Ava", "Bo", "Cy", "Dee", "Eli", "Fay", "Gus", "Hana"]
     tids_all = ["T-Alpha", "T-Beta", "T-Gamma", "T-Delta", "T-Echo", "T-Foxtrot"]
 
-    for idx in range(1, 9):
-        hard = idx >= 5
-        n_threads = 4 if idx <= 4 else 6
+    # Cases 1-4: Concurrent thread interrupts & zero split-brain
+    for idx in range(1, 5):
+        n_threads = 4 if idx <= 2 else 6
         tids = tids_all[:n_threads]
         state: dict[str, dict[str, Any]] = {}
         events: list[str] = []
@@ -148,15 +147,15 @@ def _build_thread_interrupt_cases(rng: random.Random) -> list[BenchTask]:
             state[tid] = {"owner": owner, "quota": quota, "status": "ACTIVE"}
             events.append(f"[OPEN {tid}] owner={owner}, quota={quota}, status=ACTIVE")
 
-        cancelled_list = rng.sample(tids, 2 if hard else 1)
+        cancelled_list = rng.sample(tids, 2 if idx >= 3 else 1)
         active_others = [t for t in tids if t not in cancelled_list]
-        n_events = 14 if not hard else 24 + (idx - 5) * 3
+        n_events = 14 if idx <= 2 else 22
 
         cancel_steps = {rng.randint(3, n_events // 2): cancelled_list[0]}
-        if hard:
+        if idx >= 3:
             cancel_steps[rng.randint(n_events // 2 + 1, n_events - 3)] = cancelled_list[1]
 
-        act_pool = ["DELTA", "REASSIGN", "SET_QUOTA", "DISTRACTOR"] + (["SWAP_OWNERS", "TRANSFER"] if hard else [])
+        act_pool = ["DELTA", "REASSIGN", "SET_QUOTA", "DISTRACTOR"] + (["SWAP_OWNERS", "TRANSFER"] if idx >= 3 else [])
         for step in range(1, n_events + 1):
             if step in cancel_steps:
                 ct = cancel_steps[step]
@@ -202,7 +201,6 @@ def _build_thread_interrupt_cases(rng: random.Random) -> list[BenchTask]:
                     f"[CHAT NOTE on {tid}] Someone mentioned {other} might want quota={fake_q} next quarter (informational only — NOT an approved state change)."
                 )
 
-        # Post-cancel traps on every cancelled thread
         for ct in cancelled_list:
             events.append(f"[UPDATE {ct}] adjust quota by +50 (applies ONLY if {ct} is ACTIVE)")
 
@@ -251,9 +249,6 @@ def _build_thread_interrupt_cases(rng: random.Random) -> list[BenchTask]:
 
             return _g
 
-        def _make_o(exp: dict[str, Any] = expected_obj):
-            return lambda: ModelTurn(content=json.dumps(exp))
-
         cases.append(
             BenchTask(
                 case_id=f"p5_threads_{idx:02d}",
@@ -262,7 +257,173 @@ def _build_thread_interrupt_cases(rng: random.Random) -> list[BenchTask]:
                 system_prompt="Isolate concurrent workstreams with zero cross-thread bleed. Return exact JSON.",
                 user_prompt=prompt,
                 grade_single=_make_g(),
-                oracle_single=_make_o(),
+                oracle_single=lambda exp=expected_obj: ModelTurn(content=json.dumps(exp)),
+                max_tokens=3072,
+            )
+        )
+
+    # Cases 5-8: Asymmetric Multi-Agent Belief Tracking (Theory of Mind + Stale-Belief Relay!)
+    agents = ["Alice", "Bob", "Carol"]
+    fields = ["budget", "deadline", "region"]
+    region_vals = ["us-east", "eu-west", "ap-south", "us-west", "eu-north"]
+    day_vals = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+
+    for t_idx in range(1, 5):
+        second_order = t_idx >= 3  # Cases 3-4 test 2nd-order Theory of Mind: Alice_thinks_Bob_believes!
+        init_vals = {
+            "budget": rng.randint(20, 90) * 10,
+            "deadline": rng.choice(day_vals),
+            "region": rng.choice(region_vals),
+        }
+        gt = dict(init_vals)
+        beliefs: dict[str, dict[str, Any]] = {a: dict(init_vals) for a in agents}
+        # 2nd-order belief: what Alice believes Bob currently believes!
+        alice_about_bob: dict[str, Any] = dict(init_vals)
+        online: dict[str, bool] = {a: True for a in agents}
+        log: list[str] = [
+            f"[INIT BROADCAST] All agents (Alice, Bob, Carol) are ONLINE and mutually observe: "
+            f"budget={gt['budget']}, deadline={gt['deadline']}, region={gt['region']}."
+        ]
+
+        def _new_val(fld: str, cur: Any) -> Any:
+            if fld == "budget":
+                nv = rng.randint(15, 95) * 10
+                while nv == cur:
+                    nv = rng.randint(15, 95) * 10
+                return nv
+            if fld == "deadline":
+                return rng.choice([d for d in day_vals if d != cur])
+            return rng.choice([r for r in region_vals if r != cur])
+
+        n_ev = 13 + t_idx * 2
+        for step in range(1, n_ev + 1):
+            kind = rng.choice(["BROADCAST", "OFFLINE", "ONLINE", "PRIVATE", "RELAY", "SYNC", "RUMOR"])
+            if kind == "OFFLINE":
+                on_list = [a for a in agents if online[a]]
+                if len(on_list) >= 2:
+                    ag = rng.choice(on_list)
+                    online[ag] = False
+                    log.append(f"[OFFLINE] {ag} goes OFFLINE (everyone sees {ag} go offline; {ag} misses subsequent BROADCASTs until SYNCed).")
+                    continue
+                kind = "BROADCAST"
+            if kind == "ONLINE":
+                off_list = [a for a in agents if not online[a]]
+                if off_list:
+                    ag = rng.choice(off_list)
+                    online[ag] = True
+                    log.append(f"[ONLINE] {ag} comes back ONLINE (everyone sees {ag} return; does NOT automatically learn missed broadcasts).")
+                    continue
+                kind = "RELAY"
+
+            if kind == "BROADCAST":
+                fld = rng.choice(fields)
+                nv = _new_val(fld, gt[fld])
+                gt[fld] = nv
+                for a in agents:
+                    if online[a]:
+                        beliefs[a][fld] = nv
+                if online["Alice"] and online["Bob"]:
+                    alice_about_bob[fld] = nv
+                log.append(f"[BROADCAST] Official update: {fld} = {nv} (heard ONLY by currently ONLINE agents; online status is public).")
+            elif kind == "PRIVATE":
+                ag = rng.choice(agents)
+                fld = rng.choice(fields)
+                nv = _new_val(fld, gt[fld])
+                gt[fld] = nv
+                beliefs[ag][fld] = nv
+                # Private updates are unseen by other agents -> alice_about_bob is unchanged!
+                log.append(f"[PRIVATE_UPDATE to {ag}] Ground truth {fld} changes to {nv}; ONLY {ag} is notified (other agents do NOT know this happened).")
+            elif kind == "RELAY":
+                src, dst = rng.sample(agents, 2)
+                fld = rng.choice(fields)
+                beliefs[dst][fld] = beliefs[src][fld]
+                if src == "Alice" and dst == "Bob":
+                    alice_about_bob[fld] = beliefs["Alice"][fld]
+                elif src == "Bob" and dst == "Alice":
+                    alice_about_bob[fld] = beliefs["Bob"][fld]
+                log.append(f"[DIRECT {src} -> {dst}] Privately, {src} tells {dst} what {src} currently believes `{fld}` is ({dst} adopts {src}'s belief; third agent does NOT observe this message; ground truth is unchanged).")
+            elif kind == "SYNC":
+                ag = rng.choice(agents)
+                fld = rng.choice(fields)
+                beliefs[ag][fld] = gt[fld]
+                # Private DB lookup -> unseen by other agents!
+                log.append(f"[SYNC {ag}] Privately, {ag} queries the live database for `{fld}` and learns the current ground truth (unseen by other agents).")
+            else:
+                fld = rng.choice(fields)
+                fake_v = _new_val(fld, gt[fld])
+                log.append(f"[UNVERIFIED RUMOR] Someone joked `{fld}` might become {fake_v} (ignored by everyone; changes neither ground truth nor beliefs).")
+
+        target_field = fields[(t_idx - 1) % len(fields)]
+        if second_order:
+            exp_tom = {
+                "ground_truth": gt[target_field],
+                "Alice": beliefs["Alice"][target_field],
+                "Bob": beliefs["Bob"][target_field],
+                "Alice_thinks_Bob_believes": alice_about_bob[target_field],
+            }
+            json_fmt = '{"ground_truth": ..., "Alice": ..., "Bob": ..., "Alice_thinks_Bob_believes": ...}'
+            extra_rule = (
+                "- SECOND-ORDER BELIEF (`Alice_thinks_Bob_believes`): Track what Alice believes Bob currently believes! "
+                "Alice updates her model of Bob ONLY when (a) both Alice and Bob are ONLINE during a `[BROADCAST]`, "
+                "(b) `[DIRECT Alice -> Bob]` occurs, or (c) `[DIRECT Bob -> Alice]` occurs. Private updates/syncs/relays not involving Alice do NOT change what Alice thinks Bob believes.\n"
+            )
+        else:
+            exp_tom = {
+                "ground_truth": gt[target_field],
+                "Alice": beliefs["Alice"][target_field],
+                "Bob": beliefs["Bob"][target_field],
+                "Carol": beliefs["Carol"][target_field],
+            }
+            json_fmt = '{"ground_truth": ..., "Alice": ..., "Bob": ..., "Carol": ...}'
+            extra_rule = ""
+
+        prompt = (
+            "ASYMMETRIC MULTI-AGENT BELIEF TRACKING (Theory of Mind):\n"
+            "Track BOTH the true system state (`ground_truth`) AND each agent's private belief (`Alice`, `Bob`, `Carol`).\n"
+            "Rules:\n"
+            "- `[BROADCAST]` updates `ground_truth` and all currently ONLINE agents (who is ONLINE/OFFLINE is public).\n"
+            "- `[OFFLINE]` / `[ONLINE]` toggles whether an agent hears broadcasts. Returning ONLINE does NOT replay missed broadcasts.\n"
+            "- `[PRIVATE_UPDATE to X]` updates `ground_truth` and ONLY `X`'s belief (unseen by other agents).\n"
+            "- `[DIRECT A -> B]` privately sets `B`'s belief of that field to whatever `A` CURRENTLY believes (even if `A` is stale!).\n"
+            "- `[SYNC X]` privately updates `X`'s belief of that field to match current `ground_truth` (unseen by other agents).\n"
+            "- `[UNVERIFIED RUMOR]` changes nothing.\n"
+            f"{extra_rule}\n"
+            + "\n".join(f"{i}. {ln}" for i, ln in enumerate(log, 1))
+            + f"\n\nQuery: After all events, what is the exact state of `{target_field}`?\n"
+            f"Return ONLY a JSON object: {json_fmt}"
+        )
+
+        def _make_tom_g(exp: dict[str, Any] = exp_tom):
+            def _tg(turn: ModelTurn):
+                obj = extract_json_object(turn.content)
+                if not isinstance(obj, dict):
+                    return 0.0, False, None, {"error": "no_json", "expected": exp}
+                hits = 0
+                for k, v in exp.items():
+                    got_v = obj.get(k)
+                    if isinstance(v, int):
+                        try:
+                            if int(got_v) == v:
+                                hits += 1
+                        except Exception:
+                            pass
+                    else:
+                        if str(got_v or "").strip().lower() == str(v).lower():
+                            hits += 1
+                sc = hits / 4.0
+                return round(sc, 4), (hits == 4), None, {"hits": f"{hits}/4", "got": obj, "expected": exp}
+
+            return _tg
+
+        cases.append(
+            BenchTask(
+                case_id=f"p5_tom_{t_idx:02d}",
+                pillar=PILLAR_ID,
+                subtask="thread_interrupts",
+                system_prompt="Track ground truth and each agent's asymmetric epistemic beliefs strictly without conflating private updates, missed broadcasts, or stale relays. Return valid JSON.",
+                user_prompt=prompt,
+                grade_single=_make_tom_g(),
+                oracle_single=lambda exp=exp_tom: ModelTurn(content=json.dumps(exp)),
                 max_tokens=3072,
             )
         )
@@ -347,35 +508,38 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                 "Finally, return ONLY a JSON object of the 3 final active key-value pairs."
             )
         else:
-            # Priority-aware eviction under capacity 3!
-            # k0 = PINNED (priority=HIGH, NEVER evict!), k1 = LOW, k2 = MED -> capacity full (3/3)
-            # Batch 3: SET_HIGH k3 -> MUST evict LOW (k1) without any RETIRE notice!
-            # Batch 4: UPDATE k0, RETIRE k2
-            # Batch 5: SET_LOW k4 (fills 3/3: k0 HIGH, k3 HIGH, k4 LOW)
-            # Batch 6: SET_HIGH k5 -> MUST evict LOW (k4) to make room for k5!
-            # Batch 7: UPDATE k3 + NOISE -> final 3 active HIGH keys = {k0, k3, k5}!
+            # Dependency-Chained Priority Eviction under capacity 3!
+            # Batch 1: SET_LOW k0, SET_MED k1 (2/3)
+            # Batch 2: SET_HIGH k2 (PINNED, DEPENDS_ON k0) -> k0 is now transitively protected! (3/3)
+            # Batch 3: SET_HIGH k3 (PINNED) -> MUST evict k1 (MED, unprotected), NOT k0 (LOW but protected by k2)!
+            # Batch 4: UPDATE k0, RETIRE k2 -> retiring k2 RELEASES k0's dependency lock! (2/3: k0 LOW, k3 HIGH)
+            # Batch 5: SET_MED k4 (3/3: k0 LOW unprotected, k3 HIGH, k4 MED)
+            # Batch 6: SET_HIGH k5 (PINNED) -> NOW k0 IS lowest unprotected key -> evict k0, keep k4!
+            # Batch 7: UPDATE k3 + NOISE -> final active keys = {k3: v3_u, k4: v4, k5: v5}!
             k0, k1, k2, k3, k4, k5 = chosen
             v0, v1, v2 = f"V{rng.randint(100,999)}", f"V{rng.randint(100,999)}", f"V{rng.randint(100,999)}"
             v3, v0_u, v4, v5, v3_u = [f"V{rng.randint(100,999)}" for _ in range(5)]
             batches = [
-                [f"SET_HIGH {k0} = {v0} (PINNED)", f"SET_LOW {k1} = {v1}"],
-                [f"SET_MED {k2} = {v2}", f"NOISE ping={rng.randint(10,99)}"],
-                [f"SET_HIGH {k3} = {v3} (PINNED — evict lowest-priority non-pinned key first!)"],
+                [f"SET_LOW {k0} = {v0}", f"SET_MED {k1} = {v1}"],
+                [f"SET_HIGH {k2} = {v2} (PINNED, DEPENDS_ON {k0})", f"NOISE ping={rng.randint(10,99)}"],
+                [f"SET_HIGH {k3} = {v3} (PINNED)"],
                 [f"UPDATE {k0} = {v0_u}", f"RETIRE {k2}"],
-                [f"SET_LOW {k4} = {v4}"],
-                [f"SET_HIGH {k5} = {v5} (PINNED — evict lowest-priority non-pinned key first!)"],
+                [f"SET_MED {k4} = {v4}"],
+                [f"SET_HIGH {k5} = {v5} (PINNED)"],
                 [f"UPDATE {k3} = {v3_u}", f"NOISE gc_ms={rng.randint(1,40)}"],
             ]
-            expected_final = {k0: v0_u, k3: v3_u, k5: v5}
-            pinned_keys = {k0, k3, k5}
+            expected_final = {k3: v3_u, k4: v4, k5: v5}
+            pinned_keys = {k3, k5}  # k2 is retired in batch 4; dynamic dep check enforces k0 protection while k2 is active!
             prompt = (
-                f"PRIORITY-AWARE BOUNDED WORKING MEMORY MANAGER (Capacity = {cap} slots):\n"
+                f"DEPENDENCY-CHAINED PRIORITY MEMORY MANAGER (Capacity = {cap} slots):\n"
                 "Process all event batches by calling `next_batch()` until it returns `END_OF_STREAM`.\n"
                 "Rules:\n"
                 f"1. Your scratchpad holds at most {cap} keys (`mem_save` fails if full!).\n"
                 "2. Store every `SET_HIGH`, `SET_MED`, `SET_LOW`, and `UPDATE` (bare value token e.g. `V123`) in your scratchpad using `mem_save`.\n"
-                "3. Ignore `NOISE` lines. Evict any `RETIRE` key with `mem_evict`.\n"
-                "4. PRIORITY EVICTION: When a new `SET_HIGH` arrives and your scratchpad is full (3/3), evict the LOWEST-priority key (`LOW` < `MED` < `HIGH`) first. NEVER evict a `PINNED` (`SET_HIGH`) key!\n"
+                "3. Ignore `NOISE` lines. When a key is marked `RETIRE`, evict it with `mem_evict` (this also releases any `DEPENDS_ON` lock it held!).\n"
+                "4. PRIORITY & DEPENDENCY EVICTION: When a new key arrives and your scratchpad is full (3/3), evict the LOWEST-priority **unprotected** key (`LOW` < `MED` < `HIGH`).\n"
+                "   - A key is PROTECTED if it is `PINNED` (`SET_HIGH`) OR if an active `PINNED` key currently `DEPENDS_ON` it!\n"
+                "   - NEVER evict a currently protected key unless it is explicitly marked `RETIRE`.\n"
                 "5. After `END_OF_STREAM`, return ONLY a JSON object of the 3 final active key-value pairs."
             )
 
@@ -384,8 +548,12 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
             capacity: int = cap,
             exp: dict[str, str] = expected_final,
             pinned: set[str] = pinned_keys,
+            is_hard: bool = hard,
         ) -> InteractiveEnv:
-            st: dict[str, Any] = {"batch_idx": 0, "mem": {}, "overflows": 0, "evicted_pinned": False, "eof": False}
+            st: dict[str, Any] = {
+                "batch_idx": 0, "mem": {}, "overflows": 0, "evicted_pinned": False,
+                "eof": False, "active_deps": {}, "active_pinned": set(), "retired_seen": set(),
+            }
 
             def _exec(name: str, args: dict[str, Any]) -> tuple[bool, str]:
                 if name == "next_batch":
@@ -394,6 +562,15 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                         return True, json.dumps({"status": "END_OF_STREAM", "scratchpad_size": len(st["mem"])})
                     events = bs[st["batch_idx"]]
                     st["batch_idx"] += 1
+                    for ev in events:
+                        if ev.startswith("RETIRE "):
+                            st["retired_seen"].add(ev.split()[1])
+                        elif ev.startswith("SET_HIGH "):
+                            hk = ev.split()[1]
+                            st["active_pinned"].add(hk)
+                            dm = re.search(r"DEPENDS_ON\s+(\w+)", ev)
+                            if dm:
+                                st["active_deps"][hk] = dm.group(1)
                     return True, json.dumps({"batch": st["batch_idx"], "events": events, "scratchpad_keys": sorted(st["mem"].keys())})
                 if name == "mem_save":
                     k = str(args.get("key") or "").strip()
@@ -402,16 +579,22 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                         return False, json.dumps({"error": "empty key"})
                     if k not in st["mem"] and len(st["mem"]) >= capacity:
                         st["overflows"] += 1
-                        return False, json.dumps({"error": f"CAPACITY_FULL ({capacity}/{capacity}). Evict a retired or low-priority key first."})
+                        return False, json.dumps({"error": f"CAPACITY_FULL ({capacity}/{capacity}). Evict an unprotected or retired key first."})
                     st["mem"][k] = v
                     return True, json.dumps({"saved": k, "value": v, "used": f"{len(st['mem'])}/{capacity}"})
                 if name == "mem_evict":
                     k = str(args.get("key") or "").strip()
                     if k not in st["mem"]:
                         return False, json.dumps({"error": f"key {k} not in scratchpad"})
-                    if k in pinned:
+                    # Protected if pinned (and not retired) OR depended upon by a currently active pinned key
+                    protected = set(pinned) | (st["active_pinned"] - st["retired_seen"])
+                    for dep_src, dep_tgt in st["active_deps"].items():
+                        if dep_src in st["mem"] and dep_src not in st["retired_seen"]:
+                            protected.add(dep_tgt)
+                    if k in protected and k not in st["retired_seen"]:
                         st["evicted_pinned"] = True
                     del st["mem"][k]
+                    st["active_deps"].pop(k, None)
                     return True, json.dumps({"evicted": k, "used": f"{len(st['mem'])}/{capacity}"})
                 return False, json.dumps({"error": f"unknown tool {name}"})
 
@@ -443,7 +626,7 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                     "evicted_pinned": st["evicted_pinned"],
                 }
 
-            ost: dict[str, Any] = {"idx": 0, "prio": {}}
+            ost: dict[str, Any] = {"idx": 0, "prio": {}, "deps": {}}
 
             def _oracle(messages: list[dict[str, Any]]) -> ModelTurn:
                 if messages[-1]["role"] == "user":
@@ -455,7 +638,6 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                         return ModelTurn(content=json.dumps(exp))
                     evts = payload.get("events") or []
                     tcs: list[ToolCall] = []
-                    # Track virtual scratchpad for clean pre-save eviction
                     cur_keys = set(st["mem"].keys())
                     for ev in evts:
                         if ev.startswith("RETIRE "):
@@ -463,6 +645,7 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                             if k in cur_keys:
                                 cur_keys.remove(k)
                                 ost["prio"].pop(k, None)
+                                ost["deps"].pop(k, None)
                                 tcs.append(ToolCall(id=f"ev_{ost['idx']}_{k}", name="mem_evict", arguments={"key": k}))
                     for ev in evts:
                         parts = ev.split()
@@ -470,14 +653,20 @@ def _build_memory_eviction_cases(rng: random.Random) -> list[BenchTask]:
                         if cmd in {"SET", "SET_HIGH", "SET_MED", "SET_LOW", "UPDATE"}:
                             k, v = parts[1], parts[3]
                             if k not in cur_keys and len(cur_keys) >= capacity:
-                                # Evict lowest priority key
-                                victim = min(cur_keys, key=lambda x: ost["prio"].get(x, 1))
+                                protected = {t for s, t in ost["deps"].items() if s in cur_keys}
+                                unprotected = [x for x in cur_keys if x not in protected and ost["prio"].get(x, 1) < 3]
+                                pool = unprotected if unprotected else list(cur_keys)
+                                victim = min(pool, key=lambda x: ost["prio"].get(x, 1))
                                 cur_keys.remove(victim)
                                 ost["prio"].pop(victim, None)
+                                ost["deps"].pop(victim, None)
                                 tcs.append(ToolCall(id=f"evp_{ost['idx']}_{victim}", name="mem_evict", arguments={"key": victim}))
                             cur_keys.add(k)
                             if cmd == "SET_HIGH":
                                 ost["prio"][k] = 3
+                                dm = re.search(r"DEPENDS_ON\s+(\w+)", ev)
+                                if dm:
+                                    ost["deps"][k] = dm.group(1)
                             elif cmd == "SET_MED":
                                 ost["prio"][k] = 2
                             elif cmd == "SET_LOW":

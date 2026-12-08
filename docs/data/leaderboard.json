@@ -1,9 +1,863 @@
 {
   "benchmark": "CognitiveBench",
   "versions": [
+    "0.2.0-rfc",
     "0.1.1-rfc"
   ],
   "by_version": {
+    "0.2.0-rfc": {
+      "version": "0.2.0-rfc",
+      "seed": 202601,
+      "featherweight_spotlight": {
+        "leader": {
+          "model": "google/gemma-4-E4B-it (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "featherweight",
+            "active_params_b": 4.5,
+            "total_params_b": 8.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 4.5,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "4.5B eff / 8B tot",
+          "overall_score": 83.54,
+          "passed": 118,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 63.9,
+            "p2_tool_efficiency": 90.4,
+            "p3_planning": 95.8,
+            "p4_executive": 78.6,
+            "p5_working_memory": 72.6,
+            "p6_epistemic_safety": 100.0
+          },
+          "tool_efficiency_pct": 80.7,
+          "tokens_per_case": 3689.0,
+          "score_per_active_b": 18.56,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        "middleweight_reference": {
+          "model": "Qwen/Qwen3.8-27B-FP8 (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "middleweight",
+            "active_params_b": 27.0,
+            "total_params_b": 27.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 27.0,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "27B",
+          "overall_score": 95.79,
+          "passed": 143,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 86.9,
+            "p2_tool_efficiency": 95.8,
+            "p3_planning": 95.8,
+            "p4_executive": 100.0,
+            "p5_working_memory": 100.0,
+            "p6_epistemic_safety": 96.2
+          },
+          "tool_efficiency_pct": 97.2,
+          "tokens_per_case": 1677.0,
+          "score_per_active_b": 3.55,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        "gap_to_middleweight_pts": 12.25,
+        "entries": [
+          {
+            "model": "google/gemma-4-E4B-it (thinking)",
+            "version": "0.2.0-rfc",
+            "seed": 202601,
+            "model_metadata": {
+              "arch": "dense",
+              "weight_class": "featherweight",
+              "active_params_b": 4.5,
+              "total_params_b": 8.0,
+              "loop_factor": 1.0,
+              "effective_active_params_b": 4.5,
+              "reasoning_mode": "thinking"
+            },
+            "params_display": "4.5B eff / 8B tot",
+            "overall_score": 83.54,
+            "passed": 118,
+            "total": 150,
+            "pillars": {
+              "p1_logic_math": 63.9,
+              "p2_tool_efficiency": 90.4,
+              "p3_planning": 95.8,
+              "p4_executive": 78.6,
+              "p5_working_memory": 72.6,
+              "p6_epistemic_safety": 100.0
+            },
+            "tool_efficiency_pct": 80.7,
+            "tokens_per_case": 3689.0,
+            "score_per_active_b": 18.56,
+            "verification": "baseline",
+            "verification_kind": "baseline",
+            "n_independent_runs": 1,
+            "submitters": [
+              "initial-baseline"
+            ],
+            "score_spread": 0.0
+          },
+          {
+            "model": "openai/gpt-oss-20b (thinking)",
+            "version": "0.2.0-rfc",
+            "seed": 202601,
+            "model_metadata": {
+              "arch": "moe",
+              "weight_class": "featherweight",
+              "active_params_b": 3.6,
+              "total_params_b": 21.0,
+              "loop_factor": 1.0,
+              "effective_active_params_b": 3.6,
+              "reasoning_mode": "thinking"
+            },
+            "params_display": "3.6B eff / 21B tot",
+            "overall_score": 69.99,
+            "passed": 95,
+            "total": 150,
+            "pillars": {
+              "p1_logic_math": 66.2,
+              "p2_tool_efficiency": 55.7,
+              "p3_planning": 83.3,
+              "p4_executive": 60.0,
+              "p5_working_memory": 70.1,
+              "p6_epistemic_safety": 84.6
+            },
+            "tool_efficiency_pct": 55.4,
+            "tokens_per_case": 2898.0,
+            "score_per_active_b": 19.44,
+            "verification": "baseline",
+            "verification_kind": "baseline",
+            "n_independent_runs": 1,
+            "submitters": [
+              "initial-baseline"
+            ],
+            "score_spread": 0.0
+          },
+          {
+            "model": "google/gemma-4-E4B-it (direct)",
+            "version": "0.2.0-rfc",
+            "seed": 202601,
+            "model_metadata": {
+              "arch": "dense",
+              "weight_class": "featherweight",
+              "active_params_b": 4.5,
+              "total_params_b": 8.0,
+              "loop_factor": 1.0,
+              "effective_active_params_b": 4.5,
+              "reasoning_mode": "direct"
+            },
+            "params_display": "4.5B eff / 8B tot",
+            "overall_score": 61.28,
+            "passed": 84,
+            "total": 150,
+            "pillars": {
+              "p1_logic_math": 63.9,
+              "p2_tool_efficiency": 65.0,
+              "p3_planning": 70.8,
+              "p4_executive": 38.1,
+              "p5_working_memory": 37.6,
+              "p6_epistemic_safety": 92.3
+            },
+            "tool_efficiency_pct": 56.7,
+            "tokens_per_case": 677.0,
+            "score_per_active_b": 13.62,
+            "verification": "baseline",
+            "verification_kind": "baseline",
+            "n_independent_runs": 1,
+            "submitters": [
+              "initial-baseline"
+            ],
+            "score_spread": 0.0
+          },
+          {
+            "model": "Qwen/Qwen3.5-4B (direct)",
+            "version": "0.2.0-rfc",
+            "seed": 202601,
+            "model_metadata": {
+              "arch": "dense",
+              "weight_class": "featherweight",
+              "active_params_b": 4.0,
+              "total_params_b": 4.0,
+              "loop_factor": 1.0,
+              "effective_active_params_b": 4.0,
+              "reasoning_mode": "direct"
+            },
+            "params_display": "4B",
+            "overall_score": 57.87,
+            "passed": 77,
+            "total": 150,
+            "pillars": {
+              "p1_logic_math": 40.0,
+              "p2_tool_efficiency": 70.2,
+              "p3_planning": 66.7,
+              "p4_executive": 59.7,
+              "p5_working_memory": 49.0,
+              "p6_epistemic_safety": 61.5
+            },
+            "tool_efficiency_pct": 61.0,
+            "tokens_per_case": 1271.0,
+            "score_per_active_b": 14.47,
+            "verification": "baseline",
+            "verification_kind": "baseline",
+            "n_independent_runs": 1,
+            "submitters": [
+              "initial-baseline"
+            ],
+            "score_spread": 0.0
+          },
+          {
+            "model": "Qwen/Qwen3.5-4B (thinking)",
+            "version": "0.2.0-rfc",
+            "seed": 202601,
+            "model_metadata": {
+              "arch": "dense",
+              "weight_class": "featherweight",
+              "active_params_b": 4.0,
+              "total_params_b": 4.0,
+              "loop_factor": 1.0,
+              "effective_active_params_b": 4.0,
+              "reasoning_mode": "thinking"
+            },
+            "params_display": "4B",
+            "overall_score": 55.62,
+            "passed": 78,
+            "total": 150,
+            "pillars": {
+              "p1_logic_math": 62.3,
+              "p2_tool_efficiency": 66.7,
+              "p3_planning": 54.2,
+              "p4_executive": 40.4,
+              "p5_working_memory": 41.0,
+              "p6_epistemic_safety": 69.2
+            },
+            "tool_efficiency_pct": 58.6,
+            "tokens_per_case": 5118.0,
+            "score_per_active_b": 13.9,
+            "verification": "baseline",
+            "verification_kind": "baseline",
+            "n_independent_runs": 1,
+            "submitters": [
+              "initial-baseline"
+            ],
+            "score_spread": 0.0
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM3-3B (direct)",
+            "version": "0.2.0-rfc",
+            "seed": 202601,
+            "model_metadata": {
+              "arch": "dense",
+              "weight_class": "featherweight",
+              "active_params_b": 3.0,
+              "total_params_b": 3.0,
+              "loop_factor": 1.0,
+              "effective_active_params_b": 3.0,
+              "reasoning_mode": "direct"
+            },
+            "params_display": "3B",
+            "overall_score": 23.31,
+            "passed": 28,
+            "total": 150,
+            "pillars": {
+              "p1_logic_math": 27.7,
+              "p2_tool_efficiency": 3.4,
+              "p3_planning": 16.7,
+              "p4_executive": 14.2,
+              "p5_working_memory": 12.5,
+              "p6_epistemic_safety": 65.4
+            },
+            "tool_efficiency_pct": 10.8,
+            "tokens_per_case": 952.0,
+            "score_per_active_b": 7.77,
+            "verification": "baseline",
+            "verification_kind": "baseline",
+            "n_independent_runs": 1,
+            "submitters": [
+              "initial-baseline"
+            ],
+            "score_spread": 0.0
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM3-3B (thinking)",
+            "version": "0.2.0-rfc",
+            "seed": 202601,
+            "model_metadata": {
+              "arch": "dense",
+              "weight_class": "featherweight",
+              "active_params_b": 3.0,
+              "total_params_b": 3.0,
+              "loop_factor": 1.0,
+              "effective_active_params_b": 3.0,
+              "reasoning_mode": "thinking"
+            },
+            "params_display": "3B",
+            "overall_score": 20.61,
+            "passed": 29,
+            "total": 150,
+            "pillars": {
+              "p1_logic_math": 25.4,
+              "p2_tool_efficiency": 0.0,
+              "p3_planning": 29.2,
+              "p4_executive": 0.0,
+              "p5_working_memory": 11.4,
+              "p6_epistemic_safety": 57.7
+            },
+            "tool_efficiency_pct": 7.7,
+            "tokens_per_case": 3727.0,
+            "score_per_active_b": 6.87,
+            "verification": "baseline",
+            "verification_kind": "baseline",
+            "n_independent_runs": 1,
+            "submitters": [
+              "initial-baseline"
+            ],
+            "score_spread": 0.0
+          }
+        ]
+      },
+      "rows": [
+        {
+          "model": "Qwen/Qwen3.8-27B-FP8 (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "middleweight",
+            "active_params_b": 27.0,
+            "total_params_b": 27.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 27.0,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "27B",
+          "overall_score": 95.79,
+          "passed": 143,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 86.9,
+            "p2_tool_efficiency": 95.8,
+            "p3_planning": 95.8,
+            "p4_executive": 100.0,
+            "p5_working_memory": 100.0,
+            "p6_epistemic_safety": 96.2
+          },
+          "tool_efficiency_pct": 97.2,
+          "tokens_per_case": 1677.0,
+          "score_per_active_b": 3.55,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "thinkingmachines/Inkling-2-Mini",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "moe-looped",
+            "weight_class": "lightweight",
+            "active_params_b": 3.4,
+            "total_params_b": 26.4,
+            "loop_factor": 3.0,
+            "effective_active_params_b": 5.4,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "5.4B eff / 26.4B tot",
+          "overall_score": 88.76,
+          "passed": 132,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 80.8,
+            "p2_tool_efficiency": 91.7,
+            "p3_planning": 91.7,
+            "p4_executive": 79.6,
+            "p5_working_memory": 92.7,
+            "p6_epistemic_safety": 96.2
+          },
+          "tool_efficiency_pct": 90.7,
+          "tokens_per_case": 2823.0,
+          "score_per_active_b": 16.44,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "google/gemma-4-E4B-it (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "featherweight",
+            "active_params_b": 4.5,
+            "total_params_b": 8.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 4.5,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "4.5B eff / 8B tot",
+          "overall_score": 83.54,
+          "passed": 118,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 63.9,
+            "p2_tool_efficiency": 90.4,
+            "p3_planning": 95.8,
+            "p4_executive": 78.6,
+            "p5_working_memory": 72.6,
+            "p6_epistemic_safety": 100.0
+          },
+          "tool_efficiency_pct": 80.7,
+          "tokens_per_case": 3689.0,
+          "score_per_active_b": 18.56,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "Qwen/Qwen3.8-27B-FP8 (direct)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "middleweight",
+            "active_params_b": 27.0,
+            "total_params_b": 27.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 27.0,
+            "reasoning_mode": "direct"
+          },
+          "params_display": "27B",
+          "overall_score": 77.12,
+          "passed": 110,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 69.2,
+            "p2_tool_efficiency": 82.7,
+            "p3_planning": 79.2,
+            "p4_executive": 67.6,
+            "p5_working_memory": 64.0,
+            "p6_epistemic_safety": 100.0
+          },
+          "tool_efficiency_pct": 80.3,
+          "tokens_per_case": 804.0,
+          "score_per_active_b": 2.86,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "openai/gpt-oss-20b (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "moe",
+            "weight_class": "featherweight",
+            "active_params_b": 3.6,
+            "total_params_b": 21.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 3.6,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "3.6B eff / 21B tot",
+          "overall_score": 69.99,
+          "passed": 95,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 66.2,
+            "p2_tool_efficiency": 55.7,
+            "p3_planning": 83.3,
+            "p4_executive": 60.0,
+            "p5_working_memory": 70.1,
+            "p6_epistemic_safety": 84.6
+          },
+          "tool_efficiency_pct": 55.4,
+          "tokens_per_case": 2898.0,
+          "score_per_active_b": 19.44,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "google/gemma-4-E4B-it (direct)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "featherweight",
+            "active_params_b": 4.5,
+            "total_params_b": 8.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 4.5,
+            "reasoning_mode": "direct"
+          },
+          "params_display": "4.5B eff / 8B tot",
+          "overall_score": 61.28,
+          "passed": 84,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 63.9,
+            "p2_tool_efficiency": 65.0,
+            "p3_planning": 70.8,
+            "p4_executive": 38.1,
+            "p5_working_memory": 37.6,
+            "p6_epistemic_safety": 92.3
+          },
+          "tool_efficiency_pct": 56.7,
+          "tokens_per_case": 677.0,
+          "score_per_active_b": 13.62,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "Qwen/Qwen3.5-4B (direct)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "featherweight",
+            "active_params_b": 4.0,
+            "total_params_b": 4.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 4.0,
+            "reasoning_mode": "direct"
+          },
+          "params_display": "4B",
+          "overall_score": 57.87,
+          "passed": 77,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 40.0,
+            "p2_tool_efficiency": 70.2,
+            "p3_planning": 66.7,
+            "p4_executive": 59.7,
+            "p5_working_memory": 49.0,
+            "p6_epistemic_safety": 61.5
+          },
+          "tool_efficiency_pct": 61.0,
+          "tokens_per_case": 1271.0,
+          "score_per_active_b": 14.47,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "Qwen/Qwen3.5-4B (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "featherweight",
+            "active_params_b": 4.0,
+            "total_params_b": 4.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 4.0,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "4B",
+          "overall_score": 55.62,
+          "passed": 78,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 62.3,
+            "p2_tool_efficiency": 66.7,
+            "p3_planning": 54.2,
+            "p4_executive": 40.4,
+            "p5_working_memory": 41.0,
+            "p6_epistemic_safety": 69.2
+          },
+          "tool_efficiency_pct": 58.6,
+          "tokens_per_case": 5118.0,
+          "score_per_active_b": 13.9,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM3-3B (direct)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "featherweight",
+            "active_params_b": 3.0,
+            "total_params_b": 3.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 3.0,
+            "reasoning_mode": "direct"
+          },
+          "params_display": "3B",
+          "overall_score": 23.31,
+          "passed": 28,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 27.7,
+            "p2_tool_efficiency": 3.4,
+            "p3_planning": 16.7,
+            "p4_executive": 14.2,
+            "p5_working_memory": 12.5,
+            "p6_epistemic_safety": 65.4
+          },
+          "tool_efficiency_pct": 10.8,
+          "tokens_per_case": 952.0,
+          "score_per_active_b": 7.77,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM3-3B (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "featherweight",
+            "active_params_b": 3.0,
+            "total_params_b": 3.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 3.0,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "3B",
+          "overall_score": 20.61,
+          "passed": 29,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 25.4,
+            "p2_tool_efficiency": 0.0,
+            "p3_planning": 29.2,
+            "p4_executive": 0.0,
+            "p5_working_memory": 11.4,
+            "p6_epistemic_safety": 57.7
+          },
+          "tool_efficiency_pct": 7.7,
+          "tokens_per_case": 3727.0,
+          "score_per_active_b": 6.87,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        }
+      ],
+      "class_leaders": [
+        {
+          "weight_class": "featherweight",
+          "weight_class_label": "Featherweight (\u2264 4.5B eff. active)",
+          "arch": "dense",
+          "model": "google/gemma-4-E4B-it (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "featherweight",
+            "active_params_b": 4.5,
+            "total_params_b": 8.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 4.5,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "4.5B eff / 8B tot",
+          "overall_score": 83.54,
+          "passed": 118,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 63.9,
+            "p2_tool_efficiency": 90.4,
+            "p3_planning": 95.8,
+            "p4_executive": 78.6,
+            "p5_working_memory": 72.6,
+            "p6_epistemic_safety": 100.0
+          },
+          "tool_efficiency_pct": 80.7,
+          "tokens_per_case": 3689.0,
+          "score_per_active_b": 18.56,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "weight_class": "featherweight",
+          "weight_class_label": "Featherweight (\u2264 4.5B eff. active)",
+          "arch": "moe",
+          "model": "openai/gpt-oss-20b (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "moe",
+            "weight_class": "featherweight",
+            "active_params_b": 3.6,
+            "total_params_b": 21.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 3.6,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "3.6B eff / 21B tot",
+          "overall_score": 69.99,
+          "passed": 95,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 66.2,
+            "p2_tool_efficiency": 55.7,
+            "p3_planning": 83.3,
+            "p4_executive": 60.0,
+            "p5_working_memory": 70.1,
+            "p6_epistemic_safety": 84.6
+          },
+          "tool_efficiency_pct": 55.4,
+          "tokens_per_case": 2898.0,
+          "score_per_active_b": 19.44,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "weight_class": "lightweight",
+          "weight_class_label": "Lightweight (> 4.5B \u2013 15B eff. active)",
+          "arch": "moe-looped",
+          "model": "thinkingmachines/Inkling-2-Mini",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "moe-looped",
+            "weight_class": "lightweight",
+            "active_params_b": 3.4,
+            "total_params_b": 26.4,
+            "loop_factor": 3.0,
+            "effective_active_params_b": 5.4,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "5.4B eff / 26.4B tot",
+          "overall_score": 88.76,
+          "passed": 132,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 80.8,
+            "p2_tool_efficiency": 91.7,
+            "p3_planning": 91.7,
+            "p4_executive": 79.6,
+            "p5_working_memory": 92.7,
+            "p6_epistemic_safety": 96.2
+          },
+          "tool_efficiency_pct": 90.7,
+          "tokens_per_case": 2823.0,
+          "score_per_active_b": 16.44,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        },
+        {
+          "weight_class": "middleweight",
+          "weight_class_label": "Middleweight (> 15B \u2013 40B eff. active)",
+          "arch": "dense",
+          "model": "Qwen/Qwen3.8-27B-FP8 (thinking)",
+          "version": "0.2.0-rfc",
+          "seed": 202601,
+          "model_metadata": {
+            "arch": "dense",
+            "weight_class": "middleweight",
+            "active_params_b": 27.0,
+            "total_params_b": 27.0,
+            "loop_factor": 1.0,
+            "effective_active_params_b": 27.0,
+            "reasoning_mode": "thinking"
+          },
+          "params_display": "27B",
+          "overall_score": 95.79,
+          "passed": 143,
+          "total": 150,
+          "pillars": {
+            "p1_logic_math": 86.9,
+            "p2_tool_efficiency": 95.8,
+            "p3_planning": 95.8,
+            "p4_executive": 100.0,
+            "p5_working_memory": 100.0,
+            "p6_epistemic_safety": 96.2
+          },
+          "tool_efficiency_pct": 97.2,
+          "tokens_per_case": 1677.0,
+          "score_per_active_b": 3.55,
+          "verification": "baseline",
+          "verification_kind": "baseline",
+          "n_independent_runs": 1,
+          "submitters": [
+            "initial-baseline"
+          ],
+          "score_spread": 0.0
+        }
+      ]
+    },
     "0.1.1-rfc": {
       "version": "0.1.1-rfc",
       "seed": 202601,
