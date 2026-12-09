@@ -5,7 +5,7 @@
 >
 > **Interactive Project Page & Multi-Version Leaderboard:** **[johnrobinsn.github.io/cognitive-bench](https://johnrobinsn.github.io/cognitive-bench/)** · **Technical Spec:** [`docs/SPEC.md`](docs/SPEC.md) · **Limitations & RFC:** [`docs/LIMITATIONS_AND_RFC.md`](docs/LIMITATIONS_AND_RFC.md) · **Submit a PR:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
-**CognitiveBench** (`cognitive_bench`) is a **100% deterministic, zero-trivia, zero-LLM-judge** benchmark measuring **domain-general executive cognition and tool-use efficiency** — stratified by **active-parameter weight classes** (`dense`, `moe`, `looped`, `moe-looped`, `proprietary`) and **reasoning mode** (`direct` vs. `thinking`).
+**CognitiveBench** (`cognitive_bench`) is a **100% deterministic, zero-trivia, zero-LLM-judge** benchmark measuring **domain-general executive cognition and tool-use efficiency** — with **dual weight-class stratification** (**Footprint / Total Weights** default + **Compute / Effective Active FLOPs/tok** toggle on the [interactive dashboard](https://johnrobinsn.github.io/cognitive-bench/)) across `dense`, `moe`, `looped`, `moe-looped`, and `proprietary` architectures and `direct` vs. `thinking` reasoning modes.
 
 ---
 
@@ -26,48 +26,66 @@ CognitiveBench isolates the **knowledge-free executive core** with **zero trivia
 
 ---
 
-## Featherweight Spotlight — `≤ 4.5B` Effective Active (`v0.2.0-rfc`, `seed=202601`)
+## Why Dual Stratification? (Footprint vs. Compute)
 
-> **Cognitive Core Challenge:** Current Featherweight leader **google/gemma-4-E4B-it (thinking)** (**83.54**) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**95.79**) by **12.25 pts** at **6.0× fewer effective active parameters** (burning **2.2× more thinking tokens/case**).
+Modern "small" models optimize hardware budgets in **opposite directions**, so a single parameter number no longer tells the full story:
 
-| Rank | Model | Arch | Params (Eff/Tot) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/EffB | Status |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| #1 | **google/gemma-4-E4B-it (thinking)** | `dense` | 4.5B eff / 8B tot | `thinking` | **83.54** | 63.9 | 90.4 | 95.8 | 78.6 | 72.6 | 100.0 | 80.7% | 3689 | 18.56 | baseline |
-| #2 | **openai/gpt-oss-20b (thinking)** | `moe` | 3.6B eff / 21B tot | `thinking` | **69.99** | 66.2 | 55.7 | 83.3 | 60.0 | 70.1 | 84.6 | 55.4% | 2898 | 19.44 | baseline |
-| #3 | **google/gemma-4-E4B-it (direct)** | `dense` | 4.5B eff / 8B tot | `direct` | **61.28** | 63.9 | 65.0 | 70.8 | 38.1 | 37.6 | 92.3 | 56.7% | 677 | 13.62 | baseline |
-| #4 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
-| #5 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
-| #6 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
-| #7 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
+- **Sparse MoE (`Qwen4-35B-A3B`, `gpt-oss-20b`) & Per-Layer Embeddings (`Gemma-4-E4B`)** trade **extra RAM/storage** (`8B–56.8B` total weights) for **low decode FLOPs** (`3.6B–4.5B` active params/token).
+- **Looped Transformers (`Nanbeige4.3-3B`)** make the exact inverse trade: they fit inside a **tiny `4.17B` weight footprint** by running all 22 layers twice (`~7.32B` effective active params/token).
+- **Dense models (`Qwen3.5-4B`, `SmolLM3-3B`)** stay small on **both** axes simultaneously.
+
+CognitiveBench therefore records **both `total_params_b` and `effective_active_params_b`** on every scorecard and provides a one-click toggle on the [interactive dashboard](https://johnrobinsn.github.io/cognitive-bench/) using the same `≤ 4.5B` / `4.5–15B` / `15–40B` / `> 40B` cutoffs:
+
+- **Footprint (Total Weights — Default):** Answers *"What fits in a `≤ 4.5B` edge/local RAM budget?"* (Karpathy's *"bits on the von Neumann probe"* lens). Keeps `56.8B` MoE+PLE and `21B` MoE models out of Featherweight while still displaying looped compute (`Tot/Eff`) on every row.
+- **Compute (Active FLOPs/tok — Toggle):** Answers *"What runs at `≤ 4.5B` decode speed/compute per token?"* — spotlighting `Qwen4-35B-A3B` (`3.8B` active, `90.74`), `Gemma-4-E4B` (`4.5B` active, `83.54`), and `gpt-oss-20b` (`3.6B` active, `69.99`), while moving 2× looped models up to `Lightweight`.
 
 ---
 
-## Overall Open Board (`v0.2.0-rfc`, `seed=202601`)
+## Featherweight Spotlight — `≤ 4.5B` Total Weights (`v0.2.0-rfc`, `seed=202601`)
 
-| Model | Class | Arch | Params (Eff/Tot) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/EffB | Status |
+> **Cognitive Core Challenge (Footprint lens):** Current Featherweight leader **Nanbeige/Nanbeige4.3-3B (thinking)** (**84.50**, `4.17B` total / `7.32B` 2×-looped eff) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**95.79**) by **11.29 pts** at **6.5× fewer total parameters** (burning **2.2× more thinking tokens/case**). Switch to the **Compute lens** on the [interactive dashboard](https://johnrobinsn.github.io/cognitive-bench/) to compare by active FLOPs/token (`Qwen4-35B-A3B-FP8` leads at `90.74` with `3.8B` active / `56.8B` total).
+
+| Rank | Model | Arch | Params (Tot/Eff) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/TotB | Status |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| #1 | **Nanbeige/Nanbeige4.3-3B (thinking)** | `looped` | 4.17B tot / 7.32B eff | `thinking` | **84.50** | 65.4 | 92.9 | 87.5 | 77.1 | 91.8 | 92.3 | 86.2% | 3705 | 20.26 | baseline |
+| #2 | **Nanbeige/Nanbeige4.3-3B (direct)** | `looped` | 4.17B tot / 7.32B eff | `direct` | **68.49** | 40.8 | 74.8 | 62.5 | 87.2 | 53.4 | 92.3 | 76.6% | 954 | 16.42 | baseline |
+| #3 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
+| #4 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
+| #5 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
+| #6 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
+
+---
+
+## Overall Open Board — by Total Weights (`v0.2.0-rfc`, `seed=202601`)
+
+| Model | Class | Arch | Params (Tot/Eff) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/TotB | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `dense` | 27B | `thinking` | **95.79** | 86.9 | 95.8 | 95.8 | 100.0 | 100.0 | 96.2 | 97.2% | 1677 | 3.55 | baseline |
-| **thinkingmachines/Inkling-2-Mini** | lightweight | `moe-looped` | 5.4B eff / 26.4B tot | `thinking` | **88.76** | 80.8 | 91.7 | 91.7 | 79.6 | 92.7 | 96.2 | 90.7% | 2823 | 16.44 | baseline |
-| **Nanbeige/Nanbeige4.3-3B (thinking)** | lightweight | `looped` | 7.32B eff / 4.17B tot | `thinking` | **84.50** | 65.4 | 92.9 | 87.5 | 77.1 | 91.8 | 92.3 | 86.2% | 3705 | 11.54 | baseline |
-| **google/gemma-4-E4B-it (thinking)** | featherweight | `dense` | 4.5B eff / 8B tot | `thinking` | **83.54** | 63.9 | 90.4 | 95.8 | 78.6 | 72.6 | 100.0 | 80.7% | 3689 | 18.56 | baseline |
+| **Qwen/Qwen4-35B-A3B-FP8 (thinking)** | heavyweight | `moe` | 56.8B tot / 3.8B eff | `thinking` | **90.74** | 84.6 | 91.7 | 100.0 | 70.2 | 97.9 | 100.0 | 85.4% | 1169 | 1.60 | baseline |
+| **thinkingmachines/Inkling-2-Mini** | middleweight | `moe-looped` | 26.4B tot / 5.4B eff | `thinking` | **88.76** | 80.8 | 91.7 | 91.7 | 79.6 | 92.7 | 96.2 | 90.7% | 2823 | 3.36 | baseline |
+| **Nanbeige/Nanbeige4.3-3B (thinking)** | featherweight | `looped` | 4.17B tot / 7.32B eff | `thinking` | **84.50** | 65.4 | 92.9 | 87.5 | 77.1 | 91.8 | 92.3 | 86.2% | 3705 | 20.26 | baseline |
+| **google/gemma-4-E4B-it (thinking)** | lightweight | `dense` | 8B tot / 4.5B eff | `thinking` | **83.54** | 63.9 | 90.4 | 95.8 | 78.6 | 72.6 | 100.0 | 80.7% | 3689 | 10.44 | baseline |
+| **Qwen/Qwen4-35B-A3B-FP8 (direct)** | heavyweight | `moe` | 56.8B tot / 3.8B eff | `direct` | **79.18** | 48.5 | 95.5 | 83.3 | 82.5 | 65.3 | 100.0 | 86.8% | 643 | 1.39 | baseline |
 | **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `dense` | 27B | `direct` | **77.12** | 69.2 | 82.7 | 79.2 | 67.6 | 64.0 | 100.0 | 80.3% | 804 | 2.86 | baseline |
-| **openai/gpt-oss-20b (thinking)** | featherweight | `moe` | 3.6B eff / 21B tot | `thinking` | **69.99** | 66.2 | 55.7 | 83.3 | 60.0 | 70.1 | 84.6 | 55.4% | 2898 | 19.44 | baseline |
-| **Nanbeige/Nanbeige4.3-3B (direct)** | lightweight | `looped` | 7.32B eff / 4.17B tot | `direct` | **68.49** | 40.8 | 74.8 | 62.5 | 87.2 | 53.4 | 92.3 | 76.6% | 954 | 9.36 | baseline |
-| **google/gemma-4-E4B-it (direct)** | featherweight | `dense` | 4.5B eff / 8B tot | `direct` | **61.28** | 63.9 | 65.0 | 70.8 | 38.1 | 37.6 | 92.3 | 56.7% | 677 | 13.62 | baseline |
+| **openai/gpt-oss-20b (thinking)** | middleweight | `moe` | 21B tot / 3.6B eff | `thinking` | **69.99** | 66.2 | 55.7 | 83.3 | 60.0 | 70.1 | 84.6 | 55.4% | 2898 | 3.33 | baseline |
+| **Nanbeige/Nanbeige4.3-3B (direct)** | featherweight | `looped` | 4.17B tot / 7.32B eff | `direct` | **68.49** | 40.8 | 74.8 | 62.5 | 87.2 | 53.4 | 92.3 | 76.6% | 954 | 16.42 | baseline |
+| **google/gemma-4-E4B-it (direct)** | lightweight | `dense` | 8B tot / 4.5B eff | `direct` | **61.28** | 63.9 | 65.0 | 70.8 | 38.1 | 37.6 | 92.3 | 56.7% | 677 | 7.66 | baseline |
 | **Qwen/Qwen3.5-4B (direct)** | featherweight | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
 | **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
 | **HuggingFaceTB/SmolLM3-3B (direct)** | featherweight | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
 | **HuggingFaceTB/SmolLM3-3B (thinking)** | featherweight | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
 
-### Weight-Class × Architecture Leaders
+### Weight-Class × Architecture Leaders (by Total Weights)
 
-| Weight Class | Architecture Track | Class Leader | Overall | Mode | Params (Eff/Tot) | Score/EffB | Tok/Case | Status |
+| Weight Class | Architecture Track | Class Leader | Overall | Mode | Params (Tot/Eff) | Score/TotB | Tok/Case | Status |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Featherweight (≤ 4.5B eff. active) | `dense` | **google/gemma-4-E4B-it (thinking)** | **83.54** | `thinking` | 4.5B eff / 8B tot | 18.56 | 3689 | baseline |
-| Featherweight (≤ 4.5B eff. active) | `moe` | **openai/gpt-oss-20b (thinking)** | **69.99** | `thinking` | 3.6B eff / 21B tot | 19.44 | 2898 | baseline |
-| Lightweight (> 4.5B – 15B eff. active) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **88.76** | `thinking` | 5.4B eff / 26.4B tot | 16.44 | 2823 | baseline |
-| Lightweight (> 4.5B – 15B eff. active) | `looped` | **Nanbeige/Nanbeige4.3-3B (thinking)** | **84.50** | `thinking` | 7.32B eff / 4.17B tot | 11.54 | 3705 | baseline |
-| Middleweight (> 15B – 40B eff. active) | `dense` | **Qwen/Qwen3.8-27B-FP8 (thinking)** | **95.79** | `thinking` | 27B | 3.55 | 1677 | baseline |
+| Featherweight (≤ 4.5B total weights) | `looped` | **Nanbeige/Nanbeige4.3-3B (thinking)** | **84.50** | `thinking` | 4.17B tot / 7.32B eff | 20.26 | 3705 | baseline |
+| Featherweight (≤ 4.5B total weights) | `dense` | **Qwen/Qwen3.5-4B (direct)** | **57.87** | `direct` | 4B | 14.47 | 1271 | baseline |
+| Lightweight (> 4.5B – 15B total weights) | `dense` | **google/gemma-4-E4B-it (thinking)** | **83.54** | `thinking` | 8B tot / 4.5B eff | 10.44 | 3689 | baseline |
+| Middleweight (> 15B – 40B total weights) | `dense` | **Qwen/Qwen3.8-27B-FP8 (thinking)** | **95.79** | `thinking` | 27B | 3.55 | 1677 | baseline |
+| Middleweight (> 15B – 40B total weights) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **88.76** | `thinking` | 26.4B tot / 5.4B eff | 3.36 | 2823 | baseline |
+| Middleweight (> 15B – 40B total weights) | `moe` | **openai/gpt-oss-20b (thinking)** | **69.99** | `thinking` | 21B tot / 3.6B eff | 3.33 | 2898 | baseline |
+| Heavyweight (> 40B / Proprietary) | `moe` | **Qwen/Qwen4-35B-A3B-FP8 (thinking)** | **90.74** | `thinking` | 56.8B tot / 3.8B eff | 1.60 | 1169 | baseline |
 
 ---
 

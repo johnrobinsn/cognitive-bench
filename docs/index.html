@@ -57,8 +57,22 @@
       border: 1px solid rgba(56,189,248,0.35);
       border-radius: 16px; padding: 20px 22px; margin-bottom: 24px;
     }
-    .spotlight-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .spotlight-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
     .spotlight-head h2 { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+    .lens-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(11,15,23,0.75); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px;
+    }
+    .lens-btn {
+      border: 0; background: transparent; color: var(--muted);
+      font-family: var(--sans); font-size: 0.78rem; font-weight: 600;
+      padding: 6px 11px; border-radius: 7px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .lens-btn:hover { color: var(--text); }
+    .lens-btn.active { background: rgba(56,189,248,0.18); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45); }
+    .lens-note { font-size: 0.81rem; color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
+    .lens-note strong { color: var(--text); font-weight: 600; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .kpi {
       background: rgba(11,15,23,0.68); border: 1px solid var(--border);
@@ -139,9 +153,16 @@
 
     <section class="spotlight" id="spotlight-box">
       <div class="spotlight-head">
-        <h2>⚡ Featherweight Spotlight <span class="pill featherweight">≤ 4.5B eff. active</span></h2>
-        <span style="font-size:0.82rem;color:var(--muted)">Tracking how close local cognitive cores come to Middleweight (15B–40B) cognition</span>
+        <h2>⚡ Featherweight Spotlight <span class="pill featherweight" id="spot-pill">≤ 4.5B total weights</span></h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);">Stratify by:</span>
+          <div class="lens-toggle" role="group" aria-label="Weight class stratification lens">
+            <button type="button" class="lens-btn active" id="lens-footprint" data-lens="footprint">Footprint (Total Weights)</button>
+            <button type="button" class="lens-btn" id="lens-compute" data-lens="compute">Compute (Active FLOPs/tok)</button>
+          </div>
+        </div>
       </div>
+      <p class="lens-note" id="lens-note"></p>
       <div class="kpis" id="spotlight-kpis"></div>
     </section>
 
@@ -206,7 +227,7 @@
           <tr>
             <th data-sort="model">Model</th>
             <th data-sort="weight_class">Class / Arch</th>
-            <th data-sort="eff_b">Params (Eff/Tot)</th>
+            <th data-sort="params_primary" id="th-params">Params (Tot/Eff)</th>
             <th data-sort="mode">Mode</th>
             <th data-sort="overall_score">Overall ▼</th>
             <th data-sort="p1_logic_math">P1</th>
@@ -217,7 +238,7 @@
             <th data-sort="p6_epistemic_safety">P6</th>
             <th data-sort="tool_efficiency_pct">Tool Eff</th>
             <th data-sort="tokens_per_case">Tok/Case</th>
-            <th data-sort="score_per_active_b">Score/EffB</th>
+            <th data-sort="score_per_b" id="th-spb">Score/TotB</th>
             <th data-sort="verification">Status</th>
           </tr>
         </thead>
@@ -249,13 +270,36 @@
   <script>
     let DATA = null;
     let currentVersion = null;
+    let currentLens = "footprint";
     let sortKey = "overall_score";
     let sortDir = -1;
 
+    function rowClass(r) {
+      return currentLens === "footprint"
+        ? (r.footprint_class || r.model_metadata.weight_class || "unclassified")
+        : (r.compute_class || r.model_metadata.weight_class || "unclassified");
+    }
+
+    function rowParamsDisplay(r) {
+      return currentLens === "footprint"
+        ? (r.params_display_footprint || r.params_display)
+        : r.params_display;
+    }
+
+    function rowScorePerB(r) {
+      return currentLens === "footprint" ? r.score_per_total_b : r.score_per_active_b;
+    }
+
     function getSortVal(r, k) {
       if (k === "model") return r.model.toLowerCase();
-      if (k === "weight_class") return (r.model_metadata.weight_class || "") + "/" + (r.model_metadata.arch || "");
-      if (k === "eff_b") return r.model_metadata.effective_active_params_b ?? 9999;
+      if (k === "weight_class") return rowClass(r) + "/" + (r.model_metadata.arch || "");
+      if (k === "params_primary") {
+        const m = r.model_metadata;
+        return currentLens === "footprint"
+          ? (m.total_params_b ?? m.effective_active_params_b ?? 9999)
+          : (m.effective_active_params_b ?? m.active_params_b ?? 9999);
+      }
+      if (k === "score_per_b") return rowScorePerB(r) ?? -1;
       if (k === "mode") return r.model_metadata.reasoning_mode || "";
       if (k === "verification") return r.verification || "";
       if (k.startsWith("p")) return r.pillars[k] ?? -1;
@@ -265,41 +309,57 @@
     function render() {
       if (!DATA || !currentVersion) return;
       const vdata = DATA.by_version[currentVersion];
+      const isFP = currentLens === "footprint";
+      const view = (vdata.lenses && vdata.lenses[currentLens]) ? vdata.lenses[currentLens] : {
+        featherweight_spotlight: vdata.featherweight_spotlight,
+        class_leaders: vdata.class_leaders,
+      };
       document.getElementById("ver-badge").textContent = "v" + currentVersion;
       document.getElementById("seed-info").textContent = "Public seed: " + vdata.seed + " · " + vdata.rows.length + " entries";
 
+      // Update lens UI & explanatory note
+      document.getElementById("lens-footprint").classList.toggle("active", isFP);
+      document.getElementById("lens-compute").classList.toggle("active", !isFP);
+      document.getElementById("spot-pill").textContent = isFP ? "≤ 4.5B total weights" : "≤ 4.5B eff. active";
+      document.getElementById("th-params").textContent = isFP ? "Params (Tot/Eff)" : "Params (Eff/Tot)";
+      document.getElementById("th-spb").textContent = isFP ? "Score/TotB" : "Score/EffB";
+      document.getElementById("lens-note").innerHTML = isFP
+        ? "<strong>Footprint lens (default):</strong> Groups models by <em>total stored parameters</em> (VRAM / edge-device memory budget — Karpathy's \"bits on the probe\" framing). Sparse MoE &amp; PLE models sit by total weight; looped models still show their looped per-token compute."
+        : "<strong>Compute lens:</strong> Groups models by <em>effective active parameters per token</em> (decode FLOPs / latency budget). Sparse MoE &amp; PLE models drop to their active compute class, while looped transformers move up by their loop factor.";
+
       // Spotlight KPIs
-      const spot = vdata.featherweight_spotlight;
+      const spot = view.featherweight_spotlight;
       const kpis = document.getElementById("spotlight-kpis");
       const fl = spot.leader;
       const ml = spot.middleweight_reference;
       const gap = spot.gap_to_middleweight_pts;
+      const flSpb = fl ? rowScorePerB(fl) : null;
       kpis.innerHTML = `
         <div class="kpi">
-          <div class="k-label">Featherweight Leader (≤4.5B)</div>
+          <div class="k-label">Featherweight Leader (${isFP ? '≤4.5B tot' : '≤4.5B eff'})</div>
           <div class="k-val" style="color:var(--accent)">${fl ? fl.overall_score.toFixed(2) : "—"}</div>
-          <div class="k-sub">${fl ? `${fl.model} (${fl.params_display})` : "No featherweight entries yet"}</div>
+          <div class="k-sub">${fl ? `${fl.model} (${rowParamsDisplay(fl)})` : "No featherweight entries yet"}</div>
         </div>
         <div class="kpi">
           <div class="k-label">Middleweight Reference (15–40B)</div>
           <div class="k-val" style="color:var(--green)">${ml ? ml.overall_score.toFixed(2) : "—"}</div>
-          <div class="k-sub">${ml ? `${ml.model} (${ml.params_display})` : "No middleweight entries yet"}</div>
+          <div class="k-sub">${ml ? `${ml.model} (${rowParamsDisplay(ml)})` : "No middleweight entries yet"}</div>
         </div>
         <div class="kpi">
           <div class="k-label">Gap to Middleweight</div>
           <div class="k-val" style="color:${gap !== null && gap <= 5 ? 'var(--green)' : 'var(--amber)'}">${gap !== null ? (gap > 0 ? '-' + gap.toFixed(2) : '+' + Math.abs(gap).toFixed(2)) + ' pts' : "—"}</div>
-          <div class="k-sub">Goal: close the gap at ≤4.5B active params</div>
+          <div class="k-sub">Goal: close the gap at ≤4.5B ${isFP ? 'total weights' : 'active compute'}</div>
         </div>
         <div class="kpi">
-          <div class="k-label">Best Featherweight Score / EffB</div>
-          <div class="k-val" style="color:var(--accent-2)">${fl && fl.score_per_active_b ? fl.score_per_active_b.toFixed(2) : "—"}</div>
+          <div class="k-label">Best Featherweight ${isFP ? 'Score / TotB' : 'Score / EffB'}</div>
+          <div class="k-val" style="color:var(--accent-2)">${flSpb !== null && flSpb !== undefined ? flSpb.toFixed(2) : "—"}</div>
           <div class="k-sub">${fl ? `Tool Eff ${fl.tool_efficiency_pct ?? '—'}% · ${Math.round(fl.tokens_per_case)} tok/case` : ""}</div>
         </div>
       `;
 
       // Class Leaders
       const lg = document.getElementById("leaders-grid");
-      lg.innerHTML = vdata.class_leaders.map(cl => `
+      lg.innerHTML = view.class_leaders.map(cl => `
         <div class="leader-card">
           <div class="lc-top">
             <span class="pill ${cl.weight_class}">${cl.weight_class}</span>
@@ -307,7 +367,7 @@
           </div>
           <div class="lc-model">${cl.model}</div>
           <div class="lc-score">${cl.overall_score.toFixed(2)} <span style="font-size:0.78rem;color:var(--muted);font-weight:500">/ 100</span></div>
-          <div class="lc-meta">${cl.params_display} · ${cl.model_metadata.reasoning_mode} · ${Math.round(cl.tokens_per_case)} tok/case · ${cl.verification}</div>
+          <div class="lc-meta">${rowParamsDisplay(cl)} · ${cl.model_metadata.reasoning_mode} · ${Math.round(cl.tokens_per_case)} tok/case · ${cl.verification}</div>
         </div>
       `).join("");
 
@@ -320,7 +380,8 @@
 
       const filtered = vdata.rows.filter(r => {
         const m = r.model_metadata;
-        if (fc !== "all" && m.weight_class !== fc) return false;
+        const wc = rowClass(r);
+        if (fc !== "all" && wc !== fc) return false;
         if (fa !== "all" && m.arch !== fa) return false;
         if (fm !== "all" && m.reasoning_mode !== fm) return false;
         if (fs !== "all" && r.verification_kind !== fs) return false;
@@ -340,12 +401,14 @@
       tbody.innerHTML = filtered.map(r => {
         const m = r.model_metadata;
         const p = r.pillars;
+        const wc = rowClass(r);
+        const spb = rowScorePerB(r);
         const vcls = r.verification_kind === "verified" ? "verified" : (r.verification_kind === "disputed" ? "disputed" : "");
         return `
-          <tr class="${m.weight_class === 'featherweight' ? 'is-feather' : ''}">
+          <tr class="${wc === 'featherweight' ? 'is-feather' : ''}">
             <td><strong>${r.model}</strong></td>
-            <td><span class="pill ${m.weight_class}">${m.weight_class}</span> <span class="pill">${m.arch}</span></td>
-            <td class="num">${r.params_display}</td>
+            <td><span class="pill ${wc}">${wc}</span> <span class="pill">${m.arch}</span></td>
+            <td class="num">${rowParamsDisplay(r)}</td>
             <td><span class="pill">${m.reasoning_mode}</span></td>
             <td class="score-main">${r.overall_score.toFixed(2)}</td>
             <td class="num">${(p.p1_logic_math ?? 0).toFixed(1)}</td>
@@ -356,7 +419,7 @@
             <td class="num">${(p.p6_epistemic_safety ?? 0).toFixed(1)}</td>
             <td class="num">${r.tool_efficiency_pct !== null ? r.tool_efficiency_pct.toFixed(1) + '%' : '—'}</td>
             <td class="num">${Math.round(r.tokens_per_case)}</td>
-            <td class="num">${r.score_per_active_b !== null ? r.score_per_active_b.toFixed(2) : '—'}</td>
+            <td class="num">${spb !== null && spb !== undefined ? spb.toFixed(2) : '—'}</td>
             <td><span class="pill ${vcls}">${r.verification}</span></td>
           </tr>
         `;
@@ -370,6 +433,12 @@
       sel.innerHTML = DATA.versions.map(v => `<option value="${v}">v${v}</option>`).join("");
       currentVersion = DATA.versions[0] || null;
       sel.addEventListener("change", () => { currentVersion = sel.value; render(); });
+      document.querySelectorAll(".lens-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentLens = btn.dataset.lens;
+          render();
+        });
+      });
       ["f-class", "f-arch", "f-mode", "f-status", "f-search"].forEach(id => {
         document.getElementById(id).addEventListener("input", render);
       });

@@ -64,24 +64,34 @@ Every task in CognitiveBench obeys five strict invariants enforced by CI (`pytes
 
 ---
 
-## 5. Weight-Class & Architecture Stratification
+## 5. Dual Weight-Class & Architecture Stratification (Footprint vs. Compute)
 
-Total parameter count alone breaks down across dense models, sparse MoEs, Per-Layer Embeddings (PLE), and recurrent/looped transformers. Every CognitiveBench submission therefore records:
+Modern compact models trade **memory footprint** and **per-token compute** in opposite directions:
+- **Sparse MoE & Per-Layer Embeddings (PLE)** (e.g., `Qwen4-35B-A3B` at `56.8B` total / `3.8B` active, `Gemma-4-E4B` at `8B` total / `4.5B` active, `gpt-oss-20b` at `21B` total / `3.6B` active) spend extra stored weights/RAM to keep decode FLOPs low.
+- **Looped Transformers** (e.g., `Nanbeige4.3-3B` at `4.17B` total / `7.32B` 2×-looped effective compute) do the exact inverse — staying inside a compact weight footprint by reusing decoder layers multiple times per token.
+- **Dense models** (`Qwen3.5-4B`, `SmolLM3-3B`) stay small on **both** axes simultaneously.
+
+Every CognitiveBench submission therefore records both axes:
 
 - **`arch`:** `dense` | `moe` | `looped` | `moe-looped` | `proprietary`
 - **`active_params_b`:** Nominal active parameters per token (billions)
 - **`total_params_b`:** Total parameters stored in memory (billions)
 - **`loop_factor`:** Recurrent depth multiplier (`1.0` for non-looped models)
-- **`effective_active_params_b`:** Effective compute parameters per token (`active_params_b × loop_factor`, or explicit override for partial-core looped architectures such as `Inkling-2-Mini` where 12 of 24 layers run 3 passes → `5.4B` eff. active / `26.4B` total)
+- **`effective_active_params_b`:** Effective compute parameters per token (`active_params_b × loop_factor`, or explicit override for partial-core looped architectures such as `Inkling-2-Mini` where 12 of 24 layers run 3 passes → `5.4B` eff. active / `26.4B` total, or `Nanbeige4.3-3B` where 22 layers loop 2× → `7.32B` eff. active / `4.17B` total)
 - **`reasoning_mode`:** `direct` | `thinking` | `auto`
 
-### Weight Classes (by `effective_active_params_b`)
-| Weight Class | Effective Active Params | Typical Models |
-| :--- | :---: | :--- |
-| **Featherweight** *(Headline Challenge)* | `≤ 4.5B` | `Qwen3.5-4B`, `Gemma-4-E4B-it` (`4.5B` eff / `8B` tot), `30B-A3B` MoE (`moe` track) |
-| **Lightweight** | `> 4.5B – 15B` | `8B–14B` dense, `Inkling-2-Mini` (`5.4B` eff / `26.4B` tot `moe-looped`) |
-| **Middleweight** | `> 15B – 40B` | `Qwen3.8-27B`, `Gemma-4-31B`, `32B` dense |
-| **Heavyweight / Open Class** | `> 40B` or `proprietary` | `70B+` open models & closed-weight APIs |
+### Weight Classes (`≤ 4.5B` / `4.5–15B` / `15–40B` / `> 40B`)
+
+The interactive leaderboard provides a one-click toggle between both lenses using the same class cutoffs:
+
+| Weight Class | Parameter Range | By **Footprint (`total_params_b`, Default)** | By **Compute (`effective_active_params_b`)** |
+| :--- | :---: | :--- | :--- |
+| **Featherweight** *(Headline Challenge)* | `≤ 4.5B` | `Nanbeige4.3-3B` (`4.17B` tot), `Qwen3.5-4B` (`4B`), `SmolLM3-3B` (`3B`) | `Qwen4-35B-A3B` (`3.8B` eff), `Gemma-4-E4B` (`4.5B` eff), `gpt-oss-20b` (`3.6B` eff), `Qwen3.5-4B` (`4B`) |
+| **Lightweight** | `> 4.5B – 15B` | `Gemma-4-E4B` (`8B` tot), `7B–14B` dense | `Inkling-2-Mini` (`5.4B` eff), `Nanbeige4.3-3B` (`7.32B` eff), `7B–14B` dense |
+| **Middleweight** | `> 15B – 40B` | `Qwen3.8-27B` (`27B`), `Inkling-2-Mini` (`26.4B` tot), `gpt-oss-20b` (`21B` tot) | `Qwen3.8-27B` (`27B`), `Gemma-4-31B`, `32B` dense |
+| **Heavyweight / Open Class** | `> 40B` or `proprietary` | `Qwen4-35B-A3B` (`56.8B` tot), `70B+` open & closed APIs | `70B+` dense & closed-weight APIs |
+
+**Why Footprint is the default:** Placing a `56.8B`-parameter model requiring ~60 GB RAM in "Featherweight" violates practical edge/local expectations and Karpathy's original "bits on the von Neumann probe" compression framing. Defaulting to **Footprint (Total Weights)** while keeping `Tot/Eff` visible on every row and offering **Compute (Active FLOPs/tok)** one click away makes both architectural tradeoffs immediately transparent.
 
 ---
 
