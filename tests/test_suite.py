@@ -177,6 +177,144 @@ def test_memory_eviction_parenthetical_annotations_and_adversarial_rejection() -
             msgs_bad.append({"role": "tool", "name": tc.name, "content": out})
 
 
+def test_parsing_resilience_formats() -> None:
+    import fractions
+    from cognitive_bench.parsing import (
+        extract_final_answer,
+        extract_json_list,
+        extract_json_object,
+        parse_number,
+    )
+
+    # Markdown bold / code / LaTeX wrappers around FINAL_ANSWER
+    assert extract_final_answer("Done.\n**FINAL_ANSWER: route_b1**") == "route_b1"
+    assert extract_final_answer("Done.\n**FINAL_ANSWER: route_b2** 🚀") == "route_b2"
+    assert extract_final_answer("FINAL_ANSWER: ✅ **S7** 🎯") == "S7"
+    assert extract_final_answer("**FINAL_ANSWER**: **S7**") == "S7"
+    assert extract_final_answer("FINAL_ANSWER: `S8`.") == "S8"
+    assert extract_final_answer("FINAL_ANSWER:\n**route_d5**") == "route_d5"
+    assert extract_final_answer("FINAL_ANSWER: **COMMITTED:cl-101**.") == "COMMITTED:cl-101"
+    assert extract_final_answer(r"FINAL_ANSWER: $\boxed{\text{CLEAN}}$") == "CLEAN"
+    assert extract_final_answer(r"FINAL_ANSWER: $\boxed{\frac{1}{72}}$") == r"\frac{1}{72}"
+
+    # Numeric + LaTeX fraction + scientific notation parsing
+    assert parse_number(r"\frac{1}{72}") == fractions.Fraction(1, 72)
+    assert parse_number(r"$\boxed{\dfrac{9}{28}}$") == fractions.Fraction(9, 28)
+    assert parse_number(r"-\tfrac{3}{4}") == fractions.Fraction(-3, 4)
+    assert parse_number("\u22121,250.5") == fractions.Fraction(-2501, 2)
+    assert parse_number(r"3.5 \times 10^{2}") == fractions.Fraction(350)
+    assert parse_number("1e-2") == fractions.Fraction(1, 100)
+    assert parse_number(r"\frac{1}{0}") is None
+    assert parse_number("no number here") is None
+
+    # JSON extraction: case-insensitive fence + harmless trailing comma fallback
+    assert extract_json_object('```JSON\n{"a": 1, "b": [2, 3,],}\n```') == {"a": 1, "b": [2, 3]}
+    assert extract_json_list('```JSON\n[1, 2, 3,]\n```') == [1, 2, 3]
+
+
+def test_formatting_perturbed_oracle_scores_100() -> None:
+    """Formatting-Perturbed Oracle invariant: harmless LLM formatting skins MUST NOT break any of the 150 tasks."""
+    import re
+    from cognitive_bench.pillars.base import BenchTask, InteractiveEnv, run_task
+    from cognitive_bench.types import ModelTurn
+
+    def _perturb_content(content: str, variant: int) -> str:
+        # Perturb FINAL_ANSWER lines
+        m = re.search(r"(FINAL_ANSWER\s*:\s*)([^\n]+)", content, flags=re.IGNORECASE)
+        if m:
+            val = m.group(2).strip()
+            prefix = content[: m.start()]
+            # Convert exact fractions to LaTeX \frac{a}{b} for LaTeX variant
+            fm = re.fullmatch(r"(-?)(\d+)\s*/\s*(\d+)", val)
+            latex_val = f"{fm.group(1)}\\frac{{{fm.group(2)}}}{{{fm.group(3)}}}" if fm else val
+            skins = [
+                f"**FINAL_ANSWER: {val}**",
+                f"**FINAL_ANSWER**: **{val}**",
+                f"FINAL_ANSWER: `{val}`.",
+                f"FINAL_ANSWER: $\\boxed{{{latex_val}}}$",
+                f"FINAL_ANSWER:\n**{val}**",
+                f"FINAL_ANSWER: **{val}**;",
+                f"**FINAL_ANSWER: {val}** 🚀",
+            ]
+            return prefix + skins[variant % len(skins)]
+
+        # Perturb JSON outputs (uppercase fence + trailing comma before last closing brace/bracket)
+        stripped = content.strip()
+        if stripped.startswith("{") and stripped.endswith("}"):
+            if variant % 2 == 0:
+                return f"Here is the JSON result:\n```JSON\n{stripped[:-1]},}}\n```\n"
+            return f"```json\n{stripped}\n```"
+        if stripped.startswith("[") and stripped.endswith("]"):
+            if variant % 2 == 0:
+                return f"```JSON\n{stripped[:-1]},]\n```"
+        return content
+
+    _, tasks = build_benchmark_tasks(seed=DEFAULT_PUBLIC_SEED)
+
+    async def _run_all() -> list[tuple[str, int, float, bool, dict]]:
+        bad: list[tuple[str, int, float, bool, dict]] = []
+        for variant in range(7):
+            for t in tasks:
+                if t.env_factory is not None:
+                    orig_factory = t.env_factory
+
+                    def _wrapped_factory(f=orig_factory, v=variant) -> InteractiveEnv:
+                        env = f()
+                        orig_oracle = env.oracle_fn
+                        assert orig_oracle is not None
+
+                        def _wrapped_oracle(msgs):
+                            turn = orig_oracle(msgs)
+                            if not turn.tool_calls and turn.content:
+                                return ModelTurn(content=_perturb_content(turn.content, v))
+                            return turn
+
+                        return InteractiveEnv(
+                            tools=env.tools,
+                            execute_fn=env.execute_fn,
+                            grade_fn=env.grade_fn,
+                            max_turns=env.max_turns,
+                            oracle_fn=_wrapped_oracle,
+                        )
+
+                    ptask = BenchTask(
+                        case_id=t.case_id,
+                        pillar=t.pillar,
+                        subtask=t.subtask,
+                        system_prompt=t.system_prompt,
+                        user_prompt=t.user_prompt,
+                        env_factory=_wrapped_factory,
+                        max_tokens=t.max_tokens,
+                    )
+                else:
+                    orig_single = t.oracle_single
+                    assert orig_single is not None
+
+                    def _wrapped_single(fn=orig_single, v=variant) -> ModelTurn:
+                        turn = fn()
+                        if not turn.tool_calls and turn.content:
+                            return ModelTurn(content=_perturb_content(turn.content, v))
+                        return turn
+
+                    ptask = BenchTask(
+                        case_id=t.case_id,
+                        pillar=t.pillar,
+                        subtask=t.subtask,
+                        system_prompt=t.system_prompt,
+                        user_prompt=t.user_prompt,
+                        grade_single=t.grade_single,
+                        oracle_single=_wrapped_single,
+                        max_tokens=t.max_tokens,
+                    )
+                res = await run_task(ptask, DummyClient(), oracle=True)
+                if not res.passed or res.score < 1.0:
+                    bad.append((res.case_id, variant, res.score, res.passed, res.details))
+        return bad
+
+    failures = asyncio.run(_run_all())
+    assert not failures, f"Formatting-perturbed Oracle failed {len(failures)} cases: {failures[:8]}"
+
+
 def test_committed_results_validate_cleanly() -> None:
     from pathlib import Path
     from cognitive_bench.validate import validate_scorecard

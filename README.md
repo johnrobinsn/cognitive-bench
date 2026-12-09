@@ -48,9 +48,11 @@ CognitiveBench isolates the **knowledge-free executive core** with **zero trivia
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `dense` | 27B | `thinking` | **95.79** | 86.9 | 95.8 | 95.8 | 100.0 | 100.0 | 96.2 | 97.2% | 1677 | 3.55 | baseline |
 | **thinkingmachines/Inkling-2-Mini** | lightweight | `moe-looped` | 5.4B eff / 26.4B tot | `thinking` | **88.76** | 80.8 | 91.7 | 91.7 | 79.6 | 92.7 | 96.2 | 90.7% | 2823 | 16.44 | baseline |
+| **Nanbeige/Nanbeige4.3-3B (thinking)** | lightweight | `looped` | 7.32B eff / 4.17B tot | `thinking` | **84.50** | 65.4 | 92.9 | 87.5 | 77.1 | 91.8 | 92.3 | 86.2% | 3705 | 11.54 | baseline |
 | **google/gemma-4-E4B-it (thinking)** | featherweight | `dense` | 4.5B eff / 8B tot | `thinking` | **83.54** | 63.9 | 90.4 | 95.8 | 78.6 | 72.6 | 100.0 | 80.7% | 3689 | 18.56 | baseline |
 | **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `dense` | 27B | `direct` | **77.12** | 69.2 | 82.7 | 79.2 | 67.6 | 64.0 | 100.0 | 80.3% | 804 | 2.86 | baseline |
 | **openai/gpt-oss-20b (thinking)** | featherweight | `moe` | 3.6B eff / 21B tot | `thinking` | **69.99** | 66.2 | 55.7 | 83.3 | 60.0 | 70.1 | 84.6 | 55.4% | 2898 | 19.44 | baseline |
+| **Nanbeige/Nanbeige4.3-3B (direct)** | lightweight | `looped` | 7.32B eff / 4.17B tot | `direct` | **68.49** | 40.8 | 74.8 | 62.5 | 87.2 | 53.4 | 92.3 | 76.6% | 954 | 9.36 | baseline |
 | **google/gemma-4-E4B-it (direct)** | featherweight | `dense` | 4.5B eff / 8B tot | `direct` | **61.28** | 63.9 | 65.0 | 70.8 | 38.1 | 37.6 | 92.3 | 56.7% | 677 | 13.62 | baseline |
 | **Qwen/Qwen3.5-4B (direct)** | featherweight | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
 | **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
@@ -64,6 +66,7 @@ CognitiveBench isolates the **knowledge-free executive core** with **zero trivia
 | Featherweight (≤ 4.5B eff. active) | `dense` | **google/gemma-4-E4B-it (thinking)** | **83.54** | `thinking` | 4.5B eff / 8B tot | 18.56 | 3689 | baseline |
 | Featherweight (≤ 4.5B eff. active) | `moe` | **openai/gpt-oss-20b (thinking)** | **69.99** | `thinking` | 3.6B eff / 21B tot | 19.44 | 2898 | baseline |
 | Lightweight (> 4.5B – 15B eff. active) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **88.76** | `thinking` | 5.4B eff / 26.4B tot | 16.44 | 2823 | baseline |
+| Lightweight (> 4.5B – 15B eff. active) | `looped` | **Nanbeige/Nanbeige4.3-3B (thinking)** | **84.50** | `thinking` | 7.32B eff / 4.17B tot | 11.54 | 3705 | baseline |
 | Middleweight (> 15B – 40B eff. active) | `dense` | **Qwen/Qwen3.8-27B-FP8 (thinking)** | **95.79** | `thinking` | 27B | 3.55 | 1677 | baseline |
 
 ---
