@@ -73,6 +73,70 @@
     .lens-btn.active { background: rgba(56,189,248,0.18); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45); }
     .lens-note { font-size: 0.81rem; color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
     .lens-note strong { color: var(--text); font-weight: 600; }
+
+    .pareto-card {
+      background: linear-gradient(180deg, rgba(18,24,38,0.96), rgba(11,15,23,0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px 16px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pareto-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px;
+    }
+    .pareto-head h2 { margin: 0; font-size: 1.12rem; display: flex; align-items: center; gap: 8px; }
+    .pareto-sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+    .pareto-wrap { position: relative; width: 100%; }
+    .pareto-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .pareto-legend {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(36,48,71,0.7);
+      font-size: 0.76rem; color: var(--muted);
+    }
+    .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .leg-dot.hollow { background: transparent !important; border: 2px solid var(--text); }
+    .leg-line { width: 18px; height: 2px; background: var(--accent); display: inline-block; box-shadow: 0 0 8px rgba(56,189,248,0.8); }
+    .pareto-tooltip {
+      position: absolute; pointer-events: none; z-index: 20;
+      background: rgba(11,15,23,0.95); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56,189,248,0.45); border-radius: 10px;
+      padding: 10px 12px; min-width: 220px; max-width: 290px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.55);
+      font-size: 0.78rem; color: var(--text); opacity: 0; transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    .pareto-tooltip.show { opacity: 1; transform: translateY(0); }
+    .pareto-tooltip .tt-name { font-weight: 700; font-size: 0.84rem; margin-bottom: 4px; color: #fff; }
+    .pareto-tooltip .tt-frontier {
+      display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent); background: rgba(56,189,248,0.14);
+      border: 1px solid rgba(56,189,248,0.4); border-radius: 999px; padding: 1px 7px; margin-bottom: 6px;
+    }
+    .pareto-tooltip .tt-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; color: var(--muted); }
+    .pareto-tooltip .tt-grid strong { color: var(--text); font-family: var(--mono); text-align: right; }
+    .pareto-tooltip .tt-pillars {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(36,48,71,0.85);
+      font-family: var(--mono); font-size: 0.71rem;
+    }
+    .pareto-tooltip .tt-p {
+      background: rgba(24,33,51,0.9); border: 1px solid rgba(36,48,71,0.9);
+      border-radius: 5px; padding: 2px 5px; display: flex; justify-content: space-between; gap: 4px;
+    }
+    .pareto-tooltip .tt-p span { color: var(--muted); }
+    .pt-group { cursor: pointer; }
+    .pt-group .pt-dot { transition: r 0.14s ease, stroke-width 0.14s ease; }
+    .pt-group:hover .pt-dot { stroke-width: 3; }
+    .pt-group:hover .pt-hover-ring { opacity: 0.9; }
+    .pt-hover-ring { opacity: 0; transition: opacity 0.14s ease; pointer-events: none; }
+    .pt-label {
+      font-family: var(--sans); pointer-events: none; user-select: none;
+      paint-order: stroke; stroke: #0b0f17; stroke-width: 4px; stroke-linejoin: round;
+    }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .kpi {
       background: rgba(11,15,23,0.68); border: 1px solid var(--border);
@@ -164,6 +228,35 @@
       </div>
       <p class="lens-note" id="lens-note"></p>
       <div class="kpis" id="spotlight-kpis"></div>
+    </section>
+
+    <section class="pareto-card" id="pareto-section">
+      <div class="pareto-head">
+        <h2>📈 Pareto Efficiency Frontier <span class="pill featherweight" id="pareto-axis-pill">Score vs. Total Weights</span></h2>
+        <div class="lens-toggle" role="group" aria-label="Pareto chart X-axis">
+          <button type="button" class="lens-btn active" id="px-footprint" data-px="footprint">Total Weights (B)</button>
+          <button type="button" class="lens-btn" id="px-compute" data-px="compute">Active Compute (B)</button>
+          <button type="button" class="lens-btn" id="px-tokens" data-px="tokens">Tokens / Case</button>
+        </div>
+      </div>
+      <p class="pareto-sub" id="pareto-sub">Undominated models connected along the upper-left frontier — hover any point for full pillar &amp; efficiency details.</p>
+      <div class="pareto-wrap" id="pareto-wrap">
+        <svg id="pareto-svg" class="pareto-svg" viewBox="0 0 1120 400" role="img" aria-label="CognitiveBench Pareto Frontier Scatter Plot"></svg>
+        <div id="pareto-tooltip" class="pareto-tooltip"></div>
+      </div>
+      <div class="pareto-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="leg-line"></span>Pareto frontier</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#38bdf8"></span>dense</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#fbbf24"></span>moe</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#a78bfa"></span>looped</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#34d399"></span>moe-looped</span>
+        </div>
+        <div class="legend-items">
+          <span class="legend-item"><span class="leg-dot" style="background:#e6edf7"></span>filled = thinking</span>
+          <span class="legend-item"><span class="leg-dot hollow"></span>ring = direct</span>
+        </div>
+      </div>
     </section>
 
     <div class="section-title">
@@ -271,8 +364,423 @@
     let DATA = null;
     let currentVersion = null;
     let currentLens = "footprint";
+    let paretoAxis = "footprint";
     let sortKey = "overall_score";
     let sortDir = -1;
+
+    const ARCH_COLORS = {
+      dense: "#38bdf8",
+      moe: "#fbbf24",
+      looped: "#a78bfa",
+      "moe-looped": "#34d399",
+      proprietary: "#fb7185",
+    };
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function shortModelName(fullName, mode) {
+      let base = fullName.replace(/\s*\((thinking|direct)\)\s*$/i, "");
+      if (base.includes("/")) base = base.split("/").pop();
+      base = base
+        .replace(/-FP8$/i, "")
+        .replace(/-it$/i, "")
+        .replace(/-Instruct$/i, "");
+      const suffix = mode === "direct" ? " (D)" : "";
+      return base + suffix;
+    }
+
+    function baseModelKey(fullName) {
+      return fullName.replace(/\s*\((thinking|direct)\)\s*$/i, "").trim().toLowerCase();
+    }
+
+    function renderPareto(vdata) {
+      const svg = document.getElementById("pareto-svg");
+      const wrap = document.getElementById("pareto-wrap");
+      const tip = document.getElementById("pareto-tooltip");
+      if (!svg || !vdata) return;
+
+      // Sync axis buttons & pill copy
+      document.querySelectorAll("[data-px]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.px === paretoAxis);
+      });
+      const axisMeta = {
+        footprint: {
+          pill: "Score vs. Total Weights",
+          xLabel: "Total Parameters (Billions, log scale) — lower is smaller VRAM footprint",
+          unit: "B",
+          isParams: true,
+        },
+        compute: {
+          pill: "Score vs. Active Compute",
+          xLabel: "Effective Active Parameters / Token (Billions, log scale) — lower is faster decode",
+          unit: "B",
+          isParams: true,
+        },
+        tokens: {
+          pill: "Score vs. Tokens / Case",
+          xLabel: "Mean Output Tokens / Case (log scale) — lower is cheaper test-time compute",
+          unit: " tok",
+          isParams: false,
+        },
+      }[paretoAxis];
+
+      document.getElementById("pareto-axis-pill").textContent = axisMeta.pill;
+
+      // Build plottable points
+      const pts = [];
+      for (const r of vdata.rows) {
+        const m = r.model_metadata || {};
+        let xVal = null;
+        if (paretoAxis === "footprint") {
+          xVal = m.total_params_b ?? m.effective_active_params_b ?? null;
+        } else if (paretoAxis === "compute") {
+          xVal = m.effective_active_params_b ?? m.active_params_b ?? m.total_params_b ?? null;
+        } else {
+          xVal = r.tokens_per_case ?? null;
+        }
+        const yVal = r.overall_score;
+        if (xVal === null || !(xVal > 0) || yVal === null || yVal === undefined) continue;
+        pts.push({
+          r,
+          xVal: Number(xVal),
+          yVal: Number(yVal),
+          arch: m.arch || "dense",
+          mode: m.reasoning_mode || "direct",
+          color: ARCH_COLORS[m.arch] || "#38bdf8",
+          baseKey: baseModelKey(r.model),
+          shortName: shortModelName(r.model, m.reasoning_mode || "direct"),
+          isFrontier: false,
+        });
+      }
+
+      if (!pts.length) {
+        svg.innerHTML = `<text x="560" y="200" text-anchor="middle" fill="#93a4bd" font-size="14">No plottable entries for this axis yet.</text>`;
+        return;
+      }
+
+      // Compute exact Pareto frontier (minimize xVal, maximize yVal)
+      const sorted = [...pts].sort((a, b) => (a.xVal - b.xVal) || (b.yVal - a.yVal));
+      const frontier = [];
+      let bestY = -Infinity;
+      for (const p of sorted) {
+        if (p.yVal > bestY + 1e-9) {
+          p.isFrontier = true;
+          frontier.push(p);
+          bestY = p.yVal;
+        }
+      }
+
+      const omitted = vdata.rows.length - pts.length;
+      const subEl = document.getElementById("pareto-sub");
+      if (subEl) {
+        const frontierNames = frontier.map(p => shortModelName(p.r.model, p.mode)).join(" → ");
+        subEl.textContent = `${frontier.length} Pareto-optimal ${frontier.length === 1 ? "model" : "models"} (${frontierNames})${omitted > 0 ? ` · ${omitted} hidden (missing axis value)` : ""} — hover any point for full details.`;
+      }
+
+      // Geometry
+      const VW = 1120, VH = 400;
+      const padL = 62, padR = 46, padT = 28, padB = 50;
+      const plotW = VW - padL - padR;
+      const plotH = VH - padT - padB;
+
+      // X domain (log10) with comfortable margin
+      const rawMinX = Math.min(...pts.map(p => p.xVal));
+      const rawMaxX = Math.max(...pts.map(p => p.xVal));
+      let logMin = Math.log10(rawMinX) - 0.14;
+      let logMax = Math.log10(rawMaxX) + 0.15;
+      if (axisMeta.isParams) {
+        // Ensure Featherweight 4.5B boundary is comfortably framed when near data
+        if (rawMinX <= 6 && logMax < Math.log10(6)) logMax = Math.log10(6.5);
+      }
+      if (logMax - logMin < 0.4) {
+        const mid = (logMin + logMax) / 2;
+        logMin = mid - 0.25;
+        logMax = mid + 0.25;
+      }
+
+      // Y domain (0 to 100 honest scale with 5-pt top breathing room for high-90s labels)
+      const yMin = 0;
+      const yMax = 105;
+
+      const xPos = v => padL + ((Math.log10(v) - logMin) / (logMax - logMin)) * plotW;
+      const yPos = v => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+      for (const p of pts) {
+        p.px = xPos(p.xVal);
+        p.py = yPos(p.yVal);
+      }
+
+      // Tick lists
+      const xCandidates = axisMeta.isParams
+        ? [0.5, 1, 1.5, 2, 3, 4.5, 8, 15, 30, 60, 120, 250]
+        : [200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 8000, 12000];
+      const minDom = Math.pow(10, logMin);
+      const maxDom = Math.pow(10, logMax);
+      const xTicks = xCandidates.filter(t => t >= minDom * 1.02 && t <= maxDom * 0.98);
+      const yTicks = [0, 20, 40, 60, 80, 100];
+
+      const fmtTick = t => {
+        if (axisMeta.isParams) return `${t}B`;
+        return t >= 1000 ? `${(t / 1000).toFixed(t % 1000 === 0 ? 0 : 1)}k` : `${t}`;
+      };
+
+      let out = [];
+      out.push(`
+        <defs>
+          <filter id="pareto-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="pareto-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="55%" stop-color="#a78bfa" />
+            <stop offset="100%" stop-color="#34d399" />
+          </linearGradient>
+          <linearGradient id="pareto-area" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16" />
+            <stop offset="65%" stop-color="#a78bfa" stop-opacity="0.04" />
+            <stop offset="100%" stop-color="#0b0f17" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="feather-band" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.015" />
+          </linearGradient>
+          <clipPath id="plot-clip">
+            <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="4" />
+          </clipPath>
+        </defs>
+      `);
+
+      // Plot frame background
+      out.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="6" fill="rgba(11,15,23,0.45)" stroke="rgba(36,48,71,0.85)" stroke-width="1" />`);
+
+      // Shaded Featherweight zone (<= 4.5B) on param axes
+      const reservedBoxes = [];
+      if (axisMeta.isParams && 4.5 > minDom) {
+        const fwX = Math.min(padL + plotW, Math.max(padL, xPos(4.5)));
+        const fwW = fwX - padL;
+        if (fwW > 12) {
+          out.push(`<rect x="${padL}" y="${padT}" width="${fwW.toFixed(1)}" height="${plotH}" fill="url(#feather-band)" clip-path="url(#plot-clip)" />`);
+          if (4.5 < maxDom) {
+            out.push(`<line x1="${fwX.toFixed(1)}" y1="${padT}" x2="${fwX.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(56,189,248,0.42)" stroke-width="1.2" stroke-dasharray="4 4" />`);
+            out.push(`<text x="${(fwX - 8).toFixed(1)}" y="${padT + 16}" text-anchor="end" fill="#38bdf8" font-size="10.5" font-weight="600" letter-spacing="0.04em" opacity="0.9">FEATHERWEIGHT ≤4.5B</text>`);
+            reservedBoxes.push({ x1: fwX - 148, y1: padT + 2, x2: fwX - 4, y2: padT + 22 });
+          }
+        }
+      }
+
+      // Horizontal Y gridlines & labels
+      for (const yt of yTicks) {
+        const y = yPos(yt);
+        out.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="${yt === 0 ? 'rgba(36,48,71,0.95)' : 'rgba(36,48,71,0.55)'}" stroke-width="1" ${yt === 100 ? 'stroke-dasharray="3 4"' : ''} />`);
+        out.push(`<text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#93a4bd" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${yt}</text>`);
+      }
+
+      // Vertical X gridlines & labels
+      for (const xt of xTicks) {
+        const x = xPos(xt);
+        const isCutoff = axisMeta.isParams && Math.abs(xt - 4.5) < 0.01;
+        if (!isCutoff) {
+          out.push(`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(36,48,71,0.45)" stroke-width="1" />`);
+        }
+        out.push(`<text x="${x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" fill="${isCutoff ? '#38bdf8' : '#93a4bd'}" font-size="11" font-weight="${isCutoff ? '700' : '400'}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${fmtTick(xt)}</text>`);
+      }
+
+      // Axis titles
+      out.push(`<text x="${(padL + plotW / 2).toFixed(1)}" y="${VH - 8}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500">${axisMeta.xLabel}</text>`);
+      out.push(`<text x="16" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500" transform="rotate(-90 16 ${(padT + plotH / 2).toFixed(1)})">Overall Score (0–100)</text>`);
+
+      // Subtle vertical connectors between direct & thinking of the same model on param axes
+      if (axisMeta.isParams) {
+        const byBase = new Map();
+        for (const p of pts) {
+          if (!byBase.has(p.baseKey)) byBase.set(p.baseKey, []);
+          byBase.get(p.baseKey).push(p);
+        }
+        for (const group of byBase.values()) {
+          if (group.length === 2 && Math.abs(group[0].px - group[1].px) < 1.5) {
+            const [a, b] = group;
+            out.push(`<line x1="${a.px.toFixed(1)}" y1="${a.py.toFixed(1)}" x2="${b.px.toFixed(1)}" y2="${b.py.toFixed(1)}" stroke="rgba(147,164,189,0.24)" stroke-width="1.2" stroke-dasharray="2 3" />`);
+          }
+        }
+      }
+
+      // Pareto frontier shaded area + glowing curve + ceiling tail
+      if (frontier.length >= 2) {
+        const baseLineY = yPos(0);
+        const lineD = frontier.map((p, i) => `${i === 0 ? "M" : "L"}${p.px.toFixed(1)},${p.py.toFixed(1)}`).join(" ");
+        const lastF = frontier[frontier.length - 1];
+        const rightEdge = padL + plotW;
+        const areaD = `${lineD} L${rightEdge.toFixed(1)},${lastF.py.toFixed(1)} L${rightEdge.toFixed(1)},${baseLineY.toFixed(1)} L${frontier[0].px.toFixed(1)},${baseLineY.toFixed(1)} Z`;
+
+        out.push(`<path d="${areaD}" fill="url(#pareto-area)" clip-path="url(#plot-clip)" />`);
+        out.push(`<path d="${lineD}" fill="none" stroke="url(#pareto-stroke)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" filter="url(#pareto-glow)" />`);
+        out.push(`<path d="${lineD}" fill="none" stroke="url(#pareto-stroke)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />`);
+        if (rightEdge - lastF.px > 8) {
+          out.push(`<line x1="${lastF.px.toFixed(1)}" y1="${lastF.py.toFixed(1)}" x2="${rightEdge.toFixed(1)}" y2="${lastF.py.toFixed(1)}" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 5" opacity="0.45" />`);
+        }
+      }
+
+      // Non-overlapping label placement (place frontier points first, then highest-scoring non-frontier)
+      const labelOrder = [...pts].sort((a, b) => (Number(b.isFrontier) - Number(a.isFrontier)) || (b.yVal - a.yVal));
+      const placedBoxes = [...reservedBoxes];
+      // Reserve dot circles so labels don't sit on top of dots
+      for (const p of pts) {
+        placedBoxes.push({ x1: p.px - 10, y1: p.py - 10, x2: p.px + 10, y2: p.py + 10 });
+      }
+      const overlaps = (b) => {
+        if (b.x1 < padL + 4 || b.x2 > padL + plotW - 4 || b.y1 < padT + 3 || b.y2 > padT + plotH - 4) return true;
+        for (const o of placedBoxes) {
+          if (!(b.x2 < o.x1 || b.x1 > o.x2 || b.y2 < o.y1 || b.y1 > o.y2)) return true;
+        }
+        return false;
+      };
+
+      const labelSvg = [];
+      for (const p of labelOrder) {
+        const text = p.isFrontier
+          ? `${p.shortName} · ${p.yVal.toFixed(1)}`
+          : p.shortName;
+        const charW = p.isFrontier ? 6.4 : 5.9;
+        const w = text.length * charW + 8;
+        const h = 14;
+        const candidates = [
+          { dx: 13, dy: 4, anchor: "start" },
+          { dx: -13, dy: 4, anchor: "end" },
+          { dx: 12, dy: -9, anchor: "start" },
+          { dx: -12, dy: -9, anchor: "end" },
+          { dx: 0, dy: -14, anchor: "middle" },
+          { dx: 12, dy: 16, anchor: "start" },
+          { dx: -12, dy: 16, anchor: "end" },
+          { dx: 0, dy: 20, anchor: "middle" },
+          { dx: 16, dy: -19, anchor: "start" },
+          { dx: -16, dy: -19, anchor: "end" },
+          { dx: 16, dy: 24, anchor: "start" },
+          { dx: -16, dy: 24, anchor: "end" },
+        ];
+        let chosen = null;
+        for (const c of candidates) {
+          const lx = p.px + c.dx;
+          const ly = p.py + c.dy;
+          let x1, x2;
+          if (c.anchor === "start") { x1 = lx; x2 = lx + w; }
+          else if (c.anchor === "end") { x1 = lx - w; x2 = lx; }
+          else { x1 = lx - w / 2; x2 = lx + w / 2; }
+          const box = { x1: x1 - 2, y1: ly - h + 2, x2: x2 + 2, y2: ly + 3 };
+          if (!overlaps(box)) {
+            chosen = { lx, ly, anchor: c.anchor, box, dist: Math.hypot(c.dx, c.dy) };
+            break;
+          }
+        }
+        // Always ensure frontier labels appear even in tight quarters
+        if (!chosen && p.isFrontier) {
+          const anchor = p.px > padL + plotW * 0.72 ? "end" : "start";
+          const lx = p.px + (anchor === "end" ? -11 : 11);
+          const ly = Math.max(padT + 16, p.py - 11);
+          chosen = { lx, ly, anchor, box: { x1: lx - 4, y1: ly - 12, x2: lx + 4, y2: ly + 2 }, dist: 14 };
+        }
+        if (chosen) {
+          placedBoxes.push(chosen.box);
+          if (chosen.dist > 20) {
+            labelSvg.push(`<line x1="${p.px.toFixed(1)}" y1="${p.py.toFixed(1)}" x2="${chosen.lx.toFixed(1)}" y2="${(chosen.ly - 4).toFixed(1)}" stroke="rgba(147,164,189,0.32)" stroke-width="0.9" />`);
+          }
+          labelSvg.push(
+            `<text class="pt-label" x="${chosen.lx.toFixed(1)}" y="${chosen.ly.toFixed(1)}" text-anchor="${chosen.anchor}" fill="${p.isFrontier ? '#f1f5f9' : '#94a3b8'}" font-size="${p.isFrontier ? '11.5' : '10.5'}" font-weight="${p.isFrontier ? '600' : '500'}">${escapeHtml(text)}</text>`
+          );
+        }
+      }
+
+      // Render labels underneath dots/hit-targets so hover stays effortless
+      out.push(`<g class="pareto-labels">${labelSvg.join("")}</g>`);
+
+      // Render points (non-frontier first, frontier on top)
+      const drawOrder = [...pts].sort((a, b) => Number(a.isFrontier) - Number(b.isFrontier));
+      const dotsSvg = drawOrder.map((p, idx) => {
+        const isThinking = p.mode === "thinking";
+        const r = p.isFrontier ? (isThinking ? 6.6 : 6.0) : (isThinking ? 5.2 : 4.7);
+        const fill = isThinking ? p.color : "#0b0f17";
+        const stroke = isThinking ? "#0b0f17" : p.color;
+        const sw = isThinking ? 1.8 : 2.3;
+        const halo = p.isFrontier
+          ? `<circle cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${(r + 4.8).toFixed(1)}" fill="${p.color}" fill-opacity="0.14" stroke="${p.color}" stroke-opacity="0.55" stroke-width="1.2" />`
+          : "";
+        return `
+          <g class="pt-group" data-pt-idx="${idx}">
+            ${halo}
+            <circle class="pt-hover-ring" cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${(r + 7).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.8" />
+            <circle class="pt-dot" cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />
+            <circle cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="13" fill="transparent" />
+          </g>
+        `;
+      }).join("");
+      out.push(`<g class="pareto-points">${dotsSvg}</g>`);
+
+      svg.innerHTML = out.join("");
+
+      // Wire interactive glassmorphic tooltips
+      const positionTip = (evt) => {
+        const rect = wrap.getBoundingClientRect();
+        const mx = evt.clientX - rect.left;
+        const my = evt.clientY - rect.top;
+        const tw = tip.offsetWidth || 250;
+        const th = tip.offsetHeight || 180;
+        let left = mx + 16;
+        if (left + tw > rect.width - 8) left = mx - tw - 16;
+        left = Math.max(8, left);
+        let top = my - th / 2;
+        if (top + th > rect.height - 8) top = rect.height - th - 8;
+        top = Math.max(8, top);
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+      };
+
+      svg.querySelectorAll(".pt-group").forEach(g => {
+        const p = drawOrder[Number(g.dataset.ptIdx)];
+        const r = p.r;
+        const m = r.model_metadata || {};
+        const pil = r.pillars || {};
+        const spb = rowScorePerB(r);
+        const spbLabel = currentLens === "footprint" ? "Score / TotB" : "Score / EffB";
+        g.addEventListener("mouseenter", (evt) => {
+          tip.innerHTML = `
+            <div class="tt-name">${escapeHtml(r.model)}</div>
+            ${p.isFrontier ? `<div class="tt-frontier">★ Pareto Frontier</div>` : ""}
+            <div class="tt-grid">
+              <span>Overall Score</span><strong>${r.overall_score.toFixed(2)} / 100</strong>
+              <span>Class · Arch</span><strong>${escapeHtml(rowClass(r))} · ${escapeHtml(m.arch || "—")}</strong>
+              <span>Params</span><strong>${escapeHtml(rowParamsDisplay(r))}</strong>
+              <span>Mode</span><strong>${escapeHtml(m.reasoning_mode || "—")}</strong>
+              <span>Tool Eff</span><strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong>
+              <span>Tok / Case</span><strong>${Math.round(r.tokens_per_case)}</strong>
+              <span>${spbLabel}</span><strong>${spb !== null && spb !== undefined ? spb.toFixed(2) : "—"}</strong>
+            </div>
+            <div class="tt-pillars">
+              <div class="tt-p"><span>P1</span>${(pil.p1_logic_math ?? 0).toFixed(1)}</div>
+              <div class="tt-p"><span>P2</span>${(pil.p2_tool_efficiency ?? 0).toFixed(1)}</div>
+              <div class="tt-p"><span>P3</span>${(pil.p3_planning ?? 0).toFixed(1)}</div>
+              <div class="tt-p"><span>P4</span>${(pil.p4_executive ?? 0).toFixed(1)}</div>
+              <div class="tt-p"><span>P5</span>${(pil.p5_working_memory ?? 0).toFixed(1)}</div>
+              <div class="tt-p"><span>P6</span>${(pil.p6_epistemic_safety ?? 0).toFixed(1)}</div>
+            </div>
+          `;
+          tip.classList.add("show");
+          positionTip(evt);
+        });
+        g.addEventListener("mousemove", positionTip);
+        g.addEventListener("mouseleave", () => {
+          tip.classList.remove("show");
+        });
+      });
+    }
 
     function rowClass(r) {
       return currentLens === "footprint"
@@ -357,6 +865,9 @@
         </div>
       `;
 
+      // Pareto Efficiency Frontier
+      renderPareto(vdata);
+
       // Class Leaders
       const lg = document.getElementById("leaders-grid");
       lg.innerHTML = view.class_leaders.map(cl => `
@@ -433,9 +944,19 @@
       sel.innerHTML = DATA.versions.map(v => `<option value="${v}">v${v}</option>`).join("");
       currentVersion = DATA.versions[0] || null;
       sel.addEventListener("change", () => { currentVersion = sel.value; render(); });
-      document.querySelectorAll(".lens-btn").forEach(btn => {
+      document.querySelectorAll("[data-lens]").forEach(btn => {
         btn.addEventListener("click", () => {
           currentLens = btn.dataset.lens;
+          paretoAxis = currentLens;
+          render();
+        });
+      });
+      document.querySelectorAll("[data-px]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          paretoAxis = btn.dataset.px;
+          if (paretoAxis === "footprint" || paretoAxis === "compute") {
+            currentLens = paretoAxis;
+          }
           render();
         });
       });
@@ -450,6 +971,17 @@
           render();
         });
       });
+      const params = new URLSearchParams(window.location.search);
+      const qLens = params.get("lens");
+      if (qLens === "footprint" || qLens === "compute") {
+        currentLens = qLens;
+        paretoAxis = qLens;
+      }
+      const qPx = params.get("px");
+      if (qPx === "footprint" || qPx === "compute" || qPx === "tokens") {
+        paretoAxis = qPx;
+        if (qPx === "footprint" || qPx === "compute") currentLens = qPx;
+      }
       render();
     }
     init().catch(err => {
