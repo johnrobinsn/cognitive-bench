@@ -53,6 +53,8 @@ CognitiveBench therefore records **both `total_params_b` and `effective_active_p
 | #4 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
 | #5 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
 | #6 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
+| #7 | **Rhine-AI/basil-1b (thinking)** | `looped` | 1B tot / 1.78B eff | `thinking` | **13.48** | 39.2 | 0.0 | 0.0 | 3.9 | 7.1 | 30.8 | 3.9% | 941 | 13.48 | baseline |
+| #8 | **Rhine-AI/basil-1b (direct)** | `looped` | 1B tot / 1.78B eff | `direct` | **6.55** | 11.5 | 0.0 | 0.0 | 0.0 | 0.8 | 26.9 | 0.0% | 275 | 6.55 | baseline |
 
 ---
 
@@ -74,6 +76,8 @@ CognitiveBench therefore records **both `total_params_b` and `effective_active_p
 | **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
 | **HuggingFaceTB/SmolLM3-3B (direct)** | featherweight | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
 | **HuggingFaceTB/SmolLM3-3B (thinking)** | featherweight | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
+| **Rhine-AI/basil-1b (thinking)** | featherweight | `looped` | 1B tot / 1.78B eff | `thinking` | **13.48** | 39.2 | 0.0 | 0.0 | 3.9 | 7.1 | 30.8 | 3.9% | 941 | 13.48 | baseline |
+| **Rhine-AI/basil-1b (direct)** | featherweight | `looped` | 1B tot / 1.78B eff | `direct` | **6.55** | 11.5 | 0.0 | 0.0 | 0.0 | 0.8 | 26.9 | 0.0% | 275 | 6.55 | baseline |
 
 ### Weight-Class × Architecture Leaders (by Total Weights)
 
