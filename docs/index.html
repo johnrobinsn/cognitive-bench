@@ -182,7 +182,7 @@
     .pill.heavyweight { color: var(--amber); border-color: rgba(251,191,36,0.4); }
     .pill.verified { color: var(--green); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.1); }
     .pill.disputed { color: var(--rose); border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.1); }
-    .origin-flag { display: inline-block; margin-right: 6px; font-size: 0.95em; vertical-align: -1px; cursor: help; }
+    .origin-flag { display: inline-block; margin-left: 6px; font-size: 0.95em; vertical-align: -1px; cursor: help; }
     .num { font-family: var(--mono); }
     .score-main { font-family: var(--mono); font-weight: 700; font-size: 0.94rem; color: #fff; }
     .pillars-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 24px; }
@@ -833,7 +833,7 @@
         const spbLabel = currentLens === "footprint" ? "Score / TotB" : "Score / EffB";
         g.addEventListener("mouseenter", (evt) => {
           tip.innerHTML = `
-            <div class="tt-name">${originFlagHtml(r.model)}${escapeHtml(r.model)}</div>
+            <div class="tt-name">${escapeHtml(r.model)}${originFlagHtml(r.model)}</div>
             ${p.isFrontier ? `<div class="tt-frontier">★ Pareto Frontier</div>` : ""}
             <div class="tt-grid">
               <span>Overall Score</span><strong>${r.overall_score.toFixed(2)} / 100</strong>
@@ -927,12 +927,12 @@
         <div class="kpi">
           <div class="k-label">Featherweight Leader (${isFP ? '≤4.5B tot' : '≤4.5B eff'})</div>
           <div class="k-val" style="color:var(--accent)">${fl ? fl.overall_score.toFixed(2) : "—"}</div>
-          <div class="k-sub">${fl ? `${originFlagHtml(fl.model)}${fl.model} (${rowParamsDisplay(fl)})` : "No featherweight entries yet"}</div>
+          <div class="k-sub">${fl ? `${fl.model}${originFlagHtml(fl.model)} (${rowParamsDisplay(fl)})` : "No featherweight entries yet"}</div>
         </div>
         <div class="kpi">
           <div class="k-label">Middleweight Reference (15–40B)</div>
           <div class="k-val" style="color:var(--green)">${ml ? ml.overall_score.toFixed(2) : "—"}</div>
-          <div class="k-sub">${ml ? `${originFlagHtml(ml.model)}${ml.model} (${rowParamsDisplay(ml)})` : "No middleweight entries yet"}</div>
+          <div class="k-sub">${ml ? `${ml.model}${originFlagHtml(ml.model)} (${rowParamsDisplay(ml)})` : "No middleweight entries yet"}</div>
         </div>
         <div class="kpi">
           <div class="k-label">Gap to Middleweight</div>
@@ -957,7 +957,7 @@
             <span class="pill ${cl.weight_class}">${cl.weight_class}</span>
             <span class="pill">${cl.arch}</span>
           </div>
-          <div class="lc-model">${originFlagHtml(cl.model)}${cl.model}</div>
+          <div class="lc-model">${cl.model}${originFlagHtml(cl.model)}</div>
           <div class="lc-score">${cl.overall_score.toFixed(2)} <span style="font-size:0.78rem;color:var(--muted);font-weight:500">/ 100</span></div>
           <div class="lc-meta">${rowParamsDisplay(cl)} · ${cl.model_metadata.reasoning_mode} · ${Math.round(cl.tokens_per_case)} tok/case · ${cl.verification}</div>
         </div>
@@ -1000,7 +1000,7 @@
         const vcls = r.verification_kind === "verified" ? "verified" : (r.verification_kind === "disputed" ? "disputed" : "");
         return `
           <tr class="${wc === 'featherweight' ? 'is-feather' : ''}">
-            <td>${originFlagHtml(r.model)}<strong>${r.model}</strong></td>
+            <td><strong>${r.model}</strong>${originFlagHtml(r.model)}</td>
             <td><span class="pill ${wc}">${wc}</span> <span class="pill">${m.arch}</span></td>
             <td class="num">${rowParamsDisplay(r)}</td>
             <td><span class="pill">${m.reasoning_mode}</span></td>
