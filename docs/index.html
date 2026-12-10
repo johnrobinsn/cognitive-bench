@@ -182,6 +182,7 @@
     .pill.heavyweight { color: var(--amber); border-color: rgba(251,191,36,0.4); }
     .pill.verified { color: var(--green); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.1); }
     .pill.disputed { color: var(--rose); border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.1); }
+    .origin-flag { display: inline-block; margin-right: 6px; font-size: 0.95em; vertical-align: -1px; cursor: help; }
     .num { font-family: var(--mono); }
     .score-main { font-family: var(--mono); font-weight: 700; font-size: 0.94rem; color: #fff; }
     .pillars-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 24px; }
@@ -301,6 +302,16 @@
         </select>
       </div>
       <div class="f-group">
+        <span>Origin:</span>
+        <select id="f-origin">
+          <option value="all">All Origins</option>
+          <option value="US">🇺🇸 United States</option>
+          <option value="CN">🇨🇳 China</option>
+          <option value="CH">🇨🇭 Switzerland</option>
+          <option value="FR">🇫🇷 France</option>
+        </select>
+      </div>
+      <div class="f-group">
         <span>Status:</span>
         <select id="f-status">
           <option value="all">All Statuses</option>
@@ -375,6 +386,39 @@
       "moe-looped": "#34d399",
       proprietary: "#fb7185",
     };
+
+    const ORIGIN_BY_ORG = {
+      "google": { code: "US", flag: "🇺🇸", label: "United States (Google)" },
+      "openai": { code: "US", flag: "🇺🇸", label: "United States (OpenAI)" },
+      "thinkingmachines": { code: "US", flag: "🇺🇸", label: "United States (Thinking Machines Lab)" },
+      "microsoft": { code: "US", flag: "🇺🇸", label: "United States (Microsoft)" },
+      "allenai": { code: "US", flag: "🇺🇸", label: "United States (Allen Institute for AI)" },
+      "meta-llama": { code: "US", flag: "🇺🇸", label: "United States (Meta)" },
+      "nvidia": { code: "US", flag: "🇺🇸", label: "United States (NVIDIA)" },
+      "anthropic": { code: "US", flag: "🇺🇸", label: "United States (Anthropic)" },
+      "huggingfacetb": { code: "US", flag: "🇺🇸", label: "United States / France (Hugging Face)" },
+      "qwen": { code: "CN", flag: "🇨🇳", label: "China (Alibaba / Qwen)" },
+      "nanbeige": { code: "CN", flag: "🇨🇳", label: "China (Nanbeige / BOSS Zhipin)" },
+      "deepseek-ai": { code: "CN", flag: "🇨🇳", label: "China (DeepSeek)" },
+      "thudm": { code: "CN", flag: "🇨🇳", label: "China (Zhipu AI)" },
+      "zai-org": { code: "CN", flag: "🇨🇳", label: "China (Z.ai)" },
+      "moonshotai": { code: "CN", flag: "🇨🇳", label: "China (Moonshot AI)" },
+      "minimaxai": { code: "CN", flag: "🇨🇳", label: "China (MiniMax)" },
+      "openbmb": { code: "CN", flag: "🇨🇳", label: "China (OpenBMB)" },
+      "rhine-ai": { code: "CH", flag: "🇨🇭", label: "Switzerland (Rhine AI Lab, Univ. of Basel)" },
+      "mistralai": { code: "FR", flag: "🇫🇷", label: "France (Mistral AI)" },
+      "cohereforai": { code: "CA", flag: "🇨🇦", label: "Canada (Cohere)" },
+    };
+
+    function modelOrigin(modelName) {
+      const org = String(modelName || "").split("/")[0].trim().toLowerCase();
+      return ORIGIN_BY_ORG[org] || { code: "OTHER", flag: "🌐", label: "Origin unspecified" };
+    }
+
+    function originFlagHtml(modelName) {
+      const o = modelOrigin(modelName);
+      return `<span class="origin-flag" title="${escapeHtml(o.label)}">${o.flag}</span>`;
+    }
 
     function escapeHtml(s) {
       return String(s)
@@ -752,7 +796,7 @@
         const spbLabel = currentLens === "footprint" ? "Score / TotB" : "Score / EffB";
         g.addEventListener("mouseenter", (evt) => {
           tip.innerHTML = `
-            <div class="tt-name">${escapeHtml(r.model)}</div>
+            <div class="tt-name">${originFlagHtml(r.model)}${escapeHtml(r.model)}</div>
             ${p.isFrontier ? `<div class="tt-frontier">★ Pareto Frontier</div>` : ""}
             <div class="tt-grid">
               <span>Overall Score</span><strong>${r.overall_score.toFixed(2)} / 100</strong>
@@ -846,12 +890,12 @@
         <div class="kpi">
           <div class="k-label">Featherweight Leader (${isFP ? '≤4.5B tot' : '≤4.5B eff'})</div>
           <div class="k-val" style="color:var(--accent)">${fl ? fl.overall_score.toFixed(2) : "—"}</div>
-          <div class="k-sub">${fl ? `${fl.model} (${rowParamsDisplay(fl)})` : "No featherweight entries yet"}</div>
+          <div class="k-sub">${fl ? `${originFlagHtml(fl.model)}${fl.model} (${rowParamsDisplay(fl)})` : "No featherweight entries yet"}</div>
         </div>
         <div class="kpi">
           <div class="k-label">Middleweight Reference (15–40B)</div>
           <div class="k-val" style="color:var(--green)">${ml ? ml.overall_score.toFixed(2) : "—"}</div>
-          <div class="k-sub">${ml ? `${ml.model} (${rowParamsDisplay(ml)})` : "No middleweight entries yet"}</div>
+          <div class="k-sub">${ml ? `${originFlagHtml(ml.model)}${ml.model} (${rowParamsDisplay(ml)})` : "No middleweight entries yet"}</div>
         </div>
         <div class="kpi">
           <div class="k-label">Gap to Middleweight</div>
@@ -876,7 +920,7 @@
             <span class="pill ${cl.weight_class}">${cl.weight_class}</span>
             <span class="pill">${cl.arch}</span>
           </div>
-          <div class="lc-model">${cl.model}</div>
+          <div class="lc-model">${originFlagHtml(cl.model)}${cl.model}</div>
           <div class="lc-score">${cl.overall_score.toFixed(2)} <span style="font-size:0.78rem;color:var(--muted);font-weight:500">/ 100</span></div>
           <div class="lc-meta">${rowParamsDisplay(cl)} · ${cl.model_metadata.reasoning_mode} · ${Math.round(cl.tokens_per_case)} tok/case · ${cl.verification}</div>
         </div>
@@ -886,6 +930,7 @@
       const fc = document.getElementById("f-class").value;
       const fa = document.getElementById("f-arch").value;
       const fm = document.getElementById("f-mode").value;
+      const fo = document.getElementById("f-origin").value;
       const fs = document.getElementById("f-status").value;
       const fq = document.getElementById("f-search").value.trim().toLowerCase();
 
@@ -895,6 +940,7 @@
         if (fc !== "all" && wc !== fc) return false;
         if (fa !== "all" && m.arch !== fa) return false;
         if (fm !== "all" && m.reasoning_mode !== fm) return false;
+        if (fo !== "all" && modelOrigin(r.model).code !== fo) return false;
         if (fs !== "all" && r.verification_kind !== fs) return false;
         if (fq && !r.model.toLowerCase().includes(fq)) return false;
         return true;
@@ -917,7 +963,7 @@
         const vcls = r.verification_kind === "verified" ? "verified" : (r.verification_kind === "disputed" ? "disputed" : "");
         return `
           <tr class="${wc === 'featherweight' ? 'is-feather' : ''}">
-            <td><strong>${r.model}</strong></td>
+            <td>${originFlagHtml(r.model)}<strong>${r.model}</strong></td>
             <td><span class="pill ${wc}">${wc}</span> <span class="pill">${m.arch}</span></td>
             <td class="num">${rowParamsDisplay(r)}</td>
             <td><span class="pill">${m.reasoning_mode}</span></td>
@@ -960,7 +1006,7 @@
           render();
         });
       });
-      ["f-class", "f-arch", "f-mode", "f-status", "f-search"].forEach(id => {
+      ["f-class", "f-arch", "f-mode", "f-origin", "f-status", "f-search"].forEach(id => {
         document.getElementById(id).addEventListener("input", render);
       });
       document.querySelectorAll("th[data-sort]").forEach(th => {
