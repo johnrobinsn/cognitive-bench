@@ -679,10 +679,11 @@
       const placedBoxes = [...reservedBoxes];
       // Reserve dot circles so labels don't sit on top of dots
       for (const p of pts) {
-        placedBoxes.push({ x1: p.px - 10, y1: p.py - 10, x2: p.px + 10, y2: p.py + 10 });
+        const pad = p.isFrontier ? 9.5 : 7.5;
+        placedBoxes.push({ x1: p.px - pad, y1: p.py - pad, x2: p.px + pad, y2: p.py + pad });
       }
       const overlaps = (b) => {
-        if (b.x1 < padL + 4 || b.x2 > padL + plotW - 4 || b.y1 < padT + 3 || b.y2 > padT + plotH - 4) return true;
+        if (b.x1 < padL + 3 || b.x2 > padL + plotW - 3 || b.y1 < padT + 2 || b.y2 > padT + plotH - 1) return true;
         for (const o of placedBoxes) {
           if (!(b.x2 < o.x1 || b.x1 > o.x2 || b.y2 < o.y1 || b.y1 > o.y2)) return true;
         }
@@ -694,17 +695,20 @@
         const text = p.isFrontier
           ? `${p.shortName} · ${p.yVal.toFixed(1)}`
           : p.shortName;
-        const charW = p.isFrontier ? 6.4 : 5.9;
-        const w = text.length * charW + 8;
-        const h = 14;
+        const charW = p.isFrontier ? 6.4 : 5.7;
+        const w = text.length * charW + 6;
+        const h = 13;
         const candidates = [
-          { dx: 13, dy: 4, anchor: "start" },
-          { dx: -13, dy: 4, anchor: "end" },
-          { dx: 12, dy: -9, anchor: "start" },
-          { dx: -12, dy: -9, anchor: "end" },
-          { dx: 0, dy: -14, anchor: "middle" },
-          { dx: 12, dy: 16, anchor: "start" },
-          { dx: -12, dy: 16, anchor: "end" },
+          { dx: 12, dy: 4, anchor: "start" },
+          { dx: -12, dy: 4, anchor: "end" },
+          { dx: 11, dy: -9, anchor: "start" },
+          { dx: -11, dy: -9, anchor: "end" },
+          { dx: 0, dy: -13, anchor: "middle" },
+          { dx: 11, dy: 13, anchor: "start" },
+          { dx: -11, dy: 13, anchor: "end" },
+          { dx: 0, dy: 16, anchor: "middle" },
+          { dx: 12, dy: 17, anchor: "start" },
+          { dx: -12, dy: 17, anchor: "end" },
           { dx: 0, dy: 20, anchor: "middle" },
           { dx: 16, dy: -19, anchor: "start" },
           { dx: -16, dy: -19, anchor: "end" },
@@ -718,6 +722,10 @@
           { dx: -6, dy: -38, anchor: "end" },
           { dx: 28, dy: 16, anchor: "start" },
           { dx: -28, dy: 16, anchor: "end" },
+          { dx: -30, dy: -8, anchor: "end" },
+          { dx: 30, dy: -8, anchor: "start" },
+          { dx: -30, dy: 14, anchor: "end" },
+          { dx: 30, dy: 14, anchor: "start" },
         ];
         const makeBox = (c) => {
           const lx = p.px + c.dx;
