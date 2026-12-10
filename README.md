@@ -51,10 +51,13 @@ CognitiveBench therefore records **both `total_params_b` and `effective_active_p
 | #2 | **Nanbeige/Nanbeige4.3-3B (direct)** | `looped` | 4.17B tot / 7.32B eff | `direct` | **68.49** | 40.8 | 74.8 | 62.5 | 87.2 | 53.4 | 92.3 | 76.6% | 954 | 16.42 | baseline |
 | #3 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
 | #4 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
-| #5 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
-| #6 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
-| #7 | **Rhine-AI/basil-1b (thinking)** | `looped` | 1B tot / 1.78B eff | `thinking` | **13.48** | 39.2 | 0.0 | 0.0 | 3.9 | 7.1 | 30.8 | 3.9% | 941 | 13.48 | baseline |
-| #8 | **Rhine-AI/basil-1b (direct)** | `looped` | 1B tot / 1.78B eff | `direct` | **6.55** | 11.5 | 0.0 | 0.0 | 0.0 | 0.8 | 26.9 | 0.0% | 275 | 6.55 | baseline |
+| #5 | **microsoft/Phi-4-mini-reasoning (thinking)** | `dense` | 3.84B | `thinking` | **29.04** | 35.4 | 0.0 | 41.7 | 15.4 | 31.8 | 50.0 | 9.0% | 5060 | 7.56 | baseline |
+| #6 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
+| #7 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
+| #8 | **microsoft/Phi-4-mini-instruct (direct)** | `dense` | 3.84B | `direct` | **19.35** | 23.1 | 0.0 | 25.0 | 0.0 | 21.9 | 46.1 | 6.4% | 346 | 5.04 | baseline |
+| #9 | **Rhine-AI/basil-1b (thinking)** | `looped` | 1B tot / 1.78B eff | `thinking` | **13.48** | 39.2 | 0.0 | 0.0 | 3.9 | 7.1 | 30.8 | 3.9% | 941 | 13.48 | baseline |
+| #10 | **allenai/OLMo-2-0425-1B-Instruct (direct)** | `dense` | 1.48B | `direct` | **9.16** | 15.4 | 0.0 | 0.0 | 0.0 | 5.0 | 34.6 | 3.9% | 294 | 6.19 | baseline |
+| #11 | **Rhine-AI/basil-1b (direct)** | `looped` | 1B tot / 1.78B eff | `direct` | **6.55** | 11.5 | 0.0 | 0.0 | 0.0 | 0.8 | 26.9 | 0.0% | 275 | 6.55 | baseline |
 
 ---
 
@@ -69,14 +72,19 @@ CognitiveBench therefore records **both `total_params_b` and `effective_active_p
 | **google/gemma-4-E4B-it (thinking)** | lightweight | `dense` | 8B tot / 4.5B eff | `thinking` | **83.54** | 63.9 | 90.4 | 95.8 | 78.6 | 72.6 | 100.0 | 80.7% | 3689 | 10.44 | baseline |
 | **Qwen/Qwen4-35B-A3B-FP8 (direct)** | heavyweight | `moe` | 56.8B tot / 3.8B eff | `direct` | **79.18** | 48.5 | 95.5 | 83.3 | 82.5 | 65.3 | 100.0 | 86.8% | 643 | 1.39 | baseline |
 | **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `dense` | 27B | `direct` | **77.12** | 69.2 | 82.7 | 79.2 | 67.6 | 64.0 | 100.0 | 80.3% | 804 | 2.86 | baseline |
+| **google/gemma-4-E2B-it (thinking)** | lightweight | `dense` | 5.12B tot / 2.33B eff | `thinking` | **73.48** | 69.2 | 75.0 | 83.3 | 54.3 | 59.0 | 100.0 | 64.4% | 4522 | 14.35 | baseline |
 | **openai/gpt-oss-20b (thinking)** | middleweight | `moe` | 21B tot / 3.6B eff | `thinking` | **69.99** | 66.2 | 55.7 | 83.3 | 60.0 | 70.1 | 84.6 | 55.4% | 2898 | 3.33 | baseline |
 | **Nanbeige/Nanbeige4.3-3B (direct)** | featherweight | `looped` | 4.17B tot / 7.32B eff | `direct` | **68.49** | 40.8 | 74.8 | 62.5 | 87.2 | 53.4 | 92.3 | 76.6% | 954 | 16.42 | baseline |
 | **google/gemma-4-E4B-it (direct)** | lightweight | `dense` | 8B tot / 4.5B eff | `direct` | **61.28** | 63.9 | 65.0 | 70.8 | 38.1 | 37.6 | 92.3 | 56.7% | 677 | 7.66 | baseline |
 | **Qwen/Qwen3.5-4B (direct)** | featherweight | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
 | **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
+| **google/gemma-4-E2B-it (direct)** | lightweight | `dense` | 5.12B tot / 2.33B eff | `direct` | **55.59** | 54.6 | 61.2 | 54.2 | 42.1 | 29.1 | 92.3 | 47.8% | 730 | 10.86 | baseline |
+| **microsoft/Phi-4-mini-reasoning (thinking)** | featherweight | `dense` | 3.84B | `thinking` | **29.04** | 35.4 | 0.0 | 41.7 | 15.4 | 31.8 | 50.0 | 9.0% | 5060 | 7.56 | baseline |
 | **HuggingFaceTB/SmolLM3-3B (direct)** | featherweight | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
 | **HuggingFaceTB/SmolLM3-3B (thinking)** | featherweight | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
+| **microsoft/Phi-4-mini-instruct (direct)** | featherweight | `dense` | 3.84B | `direct` | **19.35** | 23.1 | 0.0 | 25.0 | 0.0 | 21.9 | 46.1 | 6.4% | 346 | 5.04 | baseline |
 | **Rhine-AI/basil-1b (thinking)** | featherweight | `looped` | 1B tot / 1.78B eff | `thinking` | **13.48** | 39.2 | 0.0 | 0.0 | 3.9 | 7.1 | 30.8 | 3.9% | 941 | 13.48 | baseline |
+| **allenai/OLMo-2-0425-1B-Instruct (direct)** | featherweight | `dense` | 1.48B | `direct` | **9.16** | 15.4 | 0.0 | 0.0 | 0.0 | 5.0 | 34.6 | 3.9% | 294 | 6.19 | baseline |
 | **Rhine-AI/basil-1b (direct)** | featherweight | `looped` | 1B tot / 1.78B eff | `direct` | **6.55** | 11.5 | 0.0 | 0.0 | 0.0 | 0.8 | 26.9 | 0.0% | 275 | 6.55 | baseline |
 
 ### Weight-Class × Architecture Leaders (by Total Weights)

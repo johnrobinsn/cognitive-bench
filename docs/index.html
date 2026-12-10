@@ -710,27 +710,64 @@
           { dx: -16, dy: -19, anchor: "end" },
           { dx: 16, dy: 24, anchor: "start" },
           { dx: -16, dy: 24, anchor: "end" },
+          { dx: 6, dy: -28, anchor: "start" },
+          { dx: -6, dy: -28, anchor: "end" },
+          { dx: 24, dy: -26, anchor: "start" },
+          { dx: -24, dy: -26, anchor: "end" },
+          { dx: 6, dy: -38, anchor: "start" },
+          { dx: -6, dy: -38, anchor: "end" },
+          { dx: 28, dy: 16, anchor: "start" },
+          { dx: -28, dy: 16, anchor: "end" },
         ];
-        let chosen = null;
-        for (const c of candidates) {
+        const makeBox = (c) => {
           const lx = p.px + c.dx;
           const ly = p.py + c.dy;
           let x1, x2;
           if (c.anchor === "start") { x1 = lx; x2 = lx + w; }
           else if (c.anchor === "end") { x1 = lx - w; x2 = lx; }
           else { x1 = lx - w / 2; x2 = lx + w / 2; }
-          const box = { x1: x1 - 2, y1: ly - h + 2, x2: x2 + 2, y2: ly + 3 };
-          if (!overlaps(box)) {
-            chosen = { lx, ly, anchor: c.anchor, box, dist: Math.hypot(c.dx, c.dy) };
+          return { lx, ly, anchor: c.anchor, box: { x1: x1 - 2, y1: ly - h + 2, x2: x2 + 2, y2: ly + 3 }, dist: Math.hypot(c.dx, c.dy) };
+        };
+        let chosen = null;
+        for (const c of candidates) {
+          const cand = makeBox(c);
+          if (!overlaps(cand.box)) {
+            chosen = cand;
             break;
           }
         }
-        // Always ensure frontier labels appear even in tight quarters
+        // Always ensure frontier labels appear even in tight quarters (pick lowest-overlap in-bounds slot)
         if (!chosen && p.isFrontier) {
-          const anchor = p.px > padL + plotW * 0.72 ? "end" : "start";
-          const lx = p.px + (anchor === "end" ? -11 : 11);
-          const ly = Math.max(padT + 16, p.py - 11);
-          chosen = { lx, ly, anchor, box: { x1: lx - 4, y1: ly - 12, x2: lx + 4, y2: ly + 2 }, dist: 14 };
+          const overlapArea = (b) => {
+            if (b.x1 < padL + 4 || b.x2 > padL + plotW - 4 || b.y1 < padT + 3 || b.y2 > padT + plotH - 4) return Infinity;
+            let area = 0;
+            for (const o of placedBoxes) {
+              const ox = Math.max(0, Math.min(b.x2, o.x2) - Math.max(b.x1, o.x1));
+              const oy = Math.max(0, Math.min(b.y2, o.y2) - Math.max(b.y1, o.y1));
+              area += ox * oy;
+            }
+            return area;
+          };
+          let best = null;
+          let bestScore = Infinity;
+          for (const c of candidates) {
+            const cand = makeBox(c);
+            const score = overlapArea(cand.box);
+            if (score < bestScore) {
+              bestScore = score;
+              best = cand;
+            }
+          }
+          if (best && Number.isFinite(bestScore)) {
+            chosen = best;
+          } else {
+            const anchor = p.px > padL + plotW * 0.72 ? "end" : "start";
+            const lx = p.px + (anchor === "end" ? -11 : 11);
+            const ly = Math.max(padT + 16, p.py - 28);
+            const x1 = anchor === "start" ? lx : lx - w;
+            const x2 = anchor === "start" ? lx + w : lx;
+            chosen = { lx, ly, anchor, box: { x1: x1 - 2, y1: ly - h + 2, x2: x2 + 2, y2: ly + 3 }, dist: 28 };
+          }
         }
         if (chosen) {
           placedBoxes.push(chosen.box);
