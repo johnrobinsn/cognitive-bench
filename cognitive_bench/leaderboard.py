@@ -71,9 +71,22 @@ def _fmt_params(meta: dict[str, Any], *, primary: str = "compute") -> str:
     return f"{t_val:g}B"
 
 
+def _median_of_seed_medians(grp: list[dict[str, Any]], extractor: Any) -> float | None:
+    """Compute per-seed median first, then median across seeds (equal weight per seed; exact mean for 2 seeds)."""
+    by_seed: dict[int, list[float]] = defaultdict(list)
+    for x in grp:
+        val = extractor(x)
+        if val is not None:
+            by_seed[int(x.get("seed", 0))].append(float(val))
+    if not by_seed:
+        return None
+    seed_meds = [float(statistics.median(vals)) for _, vals in sorted(by_seed.items())]
+    return float(statistics.median(seed_meds))
+
+
 def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None = None) -> list[dict[str, Any]]:
-    """Group multi-submission runs by (model, reasoning_mode, seed, version) and compute consensus."""
-    groups: dict[tuple[str, str, int, str], list[dict[str, Any]]] = defaultdict(list)
+    """Group multi-submission & multi-seed runs by (model, reasoning_mode, version) and compute median consensus."""
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for r in records:
         if r.get("benchmark") != "CognitiveBench" or r.get("oracle_mode"):
             continue
@@ -81,42 +94,67 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
         if version is not None and ver != version:
             continue
         meta = r.get("model_metadata") or {}
-        key = (str(r["model"]), str(meta.get("reasoning_mode", "auto")), int(r.get("seed", 0)), ver)
+        key = (str(r["model"]), str(meta.get("reasoning_mode", "auto")), ver)
         groups[key].append(r)
 
     aggregated: list[dict[str, Any]] = []
-    for (_, _, _, ver), grp in groups.items():
+    for (_, _, ver), grp in groups.items():
         grp_sorted = sorted(grp, key=lambda x: x["summary"]["overall_score"])
         rep = grp_sorted[len(grp_sorted) // 2]
-        scores = [x["summary"]["overall_score"] for x in grp]
+        scores = [float(x["summary"]["overall_score"]) for x in grp]
         spread = round(max(scores) - min(scores), 2)
+        seeds = sorted({int(x.get("seed", 0)) for x in grp})
+        n_seeds = len(seeds)
+        n_runs = len(grp)
         submitters = sorted({str(x.get("submitted_by") or "anonymous").strip().lower() for x in grp})
         n_indep = len(submitters)
 
+        # Same-seed divergence check for independent verification (different seeds naturally vary by ~2-3 pts)
+        by_seed_runs: dict[int, list[dict[str, Any]]] = defaultdict(list)
+        for x in grp:
+            by_seed_runs[int(x.get("seed", 0))].append(x)
+        same_seed_disputed = False
+        max_same_seed_spread = 0.0
+        for s_grp in by_seed_runs.values():
+            s_subs = {str(x.get("submitted_by") or "anonymous").strip().lower() for x in s_grp}
+            if len(s_subs) >= 2:
+                s_scores = [float(x["summary"]["overall_score"]) for x in s_grp]
+                s_sp = round(max(s_scores) - min(s_scores), 2)
+                max_same_seed_spread = max(max_same_seed_spread, s_sp)
+                if s_sp > VERIFY_TOLERANCE_PTS:
+                    same_seed_disputed = True
+
+        seed_sfx = f" · {n_seeds} seeds" if n_seeds >= 2 else ""
         if n_indep >= 2:
-            if spread <= VERIFY_TOLERANCE_PTS:
-                status = f"✓ verified ({n_indep}×)"
+            if not same_seed_disputed:
+                status = f"✓ verified ({n_indep}×{seed_sfx})"
                 status_kind = "verified"
             else:
-                status = f"⚠ disputed ({n_indep}×, Δ{spread:.1f})"
+                status = f"⚠ disputed ({n_indep}×, Δ{max_same_seed_spread:.1f})"
                 status_kind = "disputed"
-        elif rep.get("verified_baseline"):
-            status = "baseline"
+        elif any(x.get("verified_baseline") for x in grp):
+            status = f"baseline ({n_seeds} seeds)" if n_seeds >= 2 else "baseline"
             status_kind = "baseline"
         else:
-            status = "self-reported"
+            status = f"self-reported ({n_seeds} seeds)" if n_seeds >= 2 else "self-reported"
             status_kind = "self-reported"
 
-        med_overall = round(float(statistics.median(scores)), 2)
-        pillar_vals: dict[str, list[float]] = defaultdict(list)
-        for x in grp:
-            for p in x["pillars"]:
-                pillar_vals[p["pillar"]].append(p["score"])
-        med_pillars = {pid: round(float(statistics.median(vs)), 1) for pid, vs in pillar_vals.items()}
-        effs = [x["summary"]["tool_efficiency_pct"] for x in grp if x["summary"].get("tool_efficiency_pct") is not None]
-        toks = [x["summary"]["tokens_per_case"] for x in grp]
-        passes = [x["summary"].get("passed", 0) for x in grp]
-        totals = [x["summary"].get("total", 0) for x in grp]
+        med_overall = round(float(_median_of_seed_medians(grp, lambda x: x["summary"]["overall_score"]) or 0.0), 2)
+        all_pids = sorted({p["pillar"] for x in grp for p in x["pillars"]})
+        med_pillars: dict[str, float] = {}
+        for pid in all_pids:
+            val = _median_of_seed_medians(
+                grp,
+                lambda x, _pid=pid: next((p["score"] for p in x["pillars"] if p["pillar"] == _pid), None),
+            )
+            if val is not None:
+                med_pillars[pid] = round(val, 1)
+
+        med_eff = _median_of_seed_medians(grp, lambda x: x["summary"].get("tool_efficiency_pct"))
+        med_tok = _median_of_seed_medians(grp, lambda x: x["summary"].get("tokens_per_case")) or 0.0
+        med_pass = _median_of_seed_medians(grp, lambda x: x["summary"].get("passed", 0)) or 0.0
+        med_total = _median_of_seed_medians(grp, lambda x: x["summary"].get("total", 0)) or 0.0
+
         meta = rep.get("model_metadata") or {}
         arch = str(meta.get("arch", "unknown"))
         eff_b = meta.get("effective_active_params_b") or meta.get("active_params_b")
@@ -126,22 +164,52 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
         compute_cls = meta.get("weight_class") or _classify_params_b(eff_b, arch)
         footprint_cls = _classify_params_b(tot_b, arch)
 
+        submissions_log = []
+        for x in sorted(grp, key=lambda r: (str(r.get("timestamp_utc") or ""), int(r.get("seed", 0))), reverse=True):
+            xs = x["summary"]
+            submissions_log.append(
+                {
+                    "file": str(x.get("_source_file") or ""),
+                    "seed": int(x.get("seed", 0)),
+                    "timestamp_utc": str(x.get("timestamp_utc") or ""),
+                    "submitted_by": str(x.get("submitted_by") or "anonymous"),
+                    "verified_baseline": bool(x.get("verified_baseline", False)),
+                    "overall_score": round(float(xs["overall_score"]), 2),
+                    "passed": int(xs.get("passed", 0)),
+                    "total": int(xs.get("total", 0)),
+                    "pass_rate_pct": round(float(xs.get("pass_rate_pct", 0.0)), 1),
+                    "pillars": {p["pillar"]: round(float(p["score"]), 1) for p in x.get("pillars", [])},
+                    "tool_efficiency_pct": round(float(xs["tool_efficiency_pct"]), 1)
+                    if xs.get("tool_efficiency_pct") is not None
+                    else None,
+                    "tokens_per_case": round(float(xs.get("tokens_per_case", 0.0)), 0),
+                    "integrity_failures": int(xs.get("integrity_failures", 0)),
+                    "wall_seconds": round(float(xs.get("wall_seconds", 0.0)), 1),
+                    "eval_config": x.get("eval_config") or {},
+                }
+            )
+
         aggregated.append(
             {
                 "model": rep["model"],
                 "version": ver,
-                "seed": rep["seed"],
+                "seed": seeds[0] if seeds else 202601,
+                "seeds": seeds,
+                "n_seeds": n_seeds,
+                "n_runs": n_runs,
                 "model_metadata": meta,
                 "footprint_class": footprint_cls,
                 "compute_class": compute_cls,
                 "params_display": _fmt_params(meta, primary="compute"),
                 "params_display_footprint": _fmt_params(meta, primary="footprint"),
                 "overall_score": med_overall,
-                "passed": int(statistics.median(passes)),
-                "total": int(statistics.median(totals)),
+                "score_min": round(min(scores), 2),
+                "score_max": round(max(scores), 2),
+                "passed": int(round(med_pass)),
+                "total": int(round(med_total)),
                 "pillars": med_pillars,
-                "tool_efficiency_pct": round(float(statistics.median(effs)), 1) if effs else None,
-                "tokens_per_case": round(float(statistics.median(toks)), 0),
+                "tool_efficiency_pct": round(med_eff, 1) if med_eff is not None else None,
+                "tokens_per_case": round(med_tok, 0),
                 "score_per_active_b": spb_eff,
                 "score_per_total_b": spb_tot,
                 "verification": status,
@@ -149,6 +217,7 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                 "n_independent_runs": n_indep,
                 "submitters": submitters,
                 "score_spread": spread,
+                "submissions": submissions_log,
             }
         )
 
@@ -198,7 +267,18 @@ def _build_lens_view(rows: list[dict[str, Any]], lens: str) -> dict[str, Any]:
 
 
 def build_leaderboard_payload(results_dir: Path) -> dict[str, Any]:
-    raw_records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(results_dir.rglob("*.json"))]
+    raw_records: list[dict[str, Any]] = []
+    repo_root = results_dir.resolve().parent if results_dir.name == "results" else results_dir.resolve()
+    for p in sorted(results_dir.rglob("*.json")):
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        try:
+            rel = p.resolve().relative_to(repo_root).as_posix()
+        except ValueError:
+            rel = p.name
+        if not rel.startswith("results/") and results_dir.name.startswith("v"):
+            rel = f"results/{results_dir.name}/{p.name}"
+        rec["_source_file"] = rel
+        raw_records.append(rec)
     versions = sorted(
         {str(r.get("version") or "0.1.0-rfc") for r in raw_records if r.get("benchmark") == "CognitiveBench" and not r.get("oracle_mode")},
         reverse=True,
@@ -208,9 +288,12 @@ def build_leaderboard_payload(results_dir: Path) -> dict[str, Any]:
         rows = aggregate_submissions(raw_records, version=ver)
         fp_view = _build_lens_view(rows, "footprint")
         cp_view = _build_lens_view(rows, "compute")
+        all_seeds = sorted({s for r in rows for s in (r.get("seeds") or [r.get("seed", 202601)])})
         by_version[ver] = {
             "version": ver,
-            "seed": rows[0]["seed"] if rows else 202601,
+            "seed": all_seeds[0] if all_seeds else 202601,
+            "seeds": all_seeds,
+            "aggregation": "median_of_seed_medians",
             "default_lens": "footprint",
             "lenses": {
                 "footprint": fp_view,

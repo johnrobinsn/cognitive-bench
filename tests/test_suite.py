@@ -327,3 +327,59 @@ def test_committed_results_validate_cleanly() -> None:
         assert not errs, f"Scorecard validation failed for {f}: {errs}"
 
 
+def test_multiseed_median_and_submissions_log() -> None:
+    from cognitive_bench.leaderboard import aggregate_submissions
+
+    def _mk(seed: int, score: float, ts: str, sub: str = "anonymous", baseline: bool = True, fname: str = "a.json") -> dict:
+        return {
+            "benchmark": "CognitiveBench",
+            "version": "0.2.0-rfc",
+            "seed": seed,
+            "timestamp_utc": ts,
+            "model": "test/model-4b (thinking)",
+            "oracle_mode": False,
+            "submitted_by": sub,
+            "verified_baseline": baseline,
+            "_source_file": f"results/v0.2.0-rfc/{fname}",
+            "model_metadata": {
+                "arch": "dense",
+                "weight_class": "featherweight",
+                "active_params_b": 4.0,
+                "total_params_b": 4.0,
+                "effective_active_params_b": 4.0,
+                "reasoning_mode": "thinking",
+            },
+            "summary": {
+                "overall_score": score,
+                "passed": 120,
+                "total": 150,
+                "pass_rate_pct": 80.0,
+                "tool_efficiency_pct": 90.0,
+                "tokens_per_case": 1000.0,
+                "integrity_failures": 0,
+                "wall_seconds": 60.0,
+            },
+            "pillars": [{"pillar": f"p{i}", "score": score} for i in range(1, 7)],
+        }
+
+    # 3 runs on seed 202601 (with 1 botched outlier 40.0 -> seed median = 80.0) + 1 run on seed 202602 (84.0)
+    # Median of per-seed medians = median(80.0, 84.0) = 82.0 (immune to outlier & unequal seed counts!)
+    recs = [
+        _mk(202601, 80.0, "2026-12-10T10:00:00+00:00", sub="alice", fname="r1.json"),
+        _mk(202601, 80.2, "2026-12-10T11:00:00+00:00", sub="alice", fname="r2.json"),
+        _mk(202601, 40.0, "2026-12-10T12:00:00+00:00", sub="alice", fname="r3.json"),
+        _mk(202602, 84.0, "2026-12-11T10:00:00+00:00", sub="alice", fname="r4.json"),
+    ]
+    rows = aggregate_submissions(recs, version="0.2.0-rfc")
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["overall_score"] == 82.0
+    assert row["seeds"] == [202601, 202602]
+    assert row["n_seeds"] == 2
+    assert row["n_runs"] == 4
+    assert len(row["submissions"]) == 4
+    assert row["submissions"][0]["timestamp_utc"] == "2026-12-11T10:00:00+00:00"
+    assert row["submissions"][0]["file"] == "results/v0.2.0-rfc/r4.json"
+
+
+

@@ -335,6 +335,61 @@
     footer { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    .model-link {
+      background: none; border: none; padding: 0; margin: 0; color: #fff; font: inherit;
+      font-weight: 700; cursor: pointer; text-align: left; display: inline;
+      border-bottom: 1px dotted rgba(56,189,248,0.45); transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .model-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    .runs-badge {
+      display: inline-block; margin-left: 6px; font-size: 0.69rem; font-family: var(--mono);
+      color: var(--muted); background: rgba(24,33,51,0.9); border: 1px solid var(--border);
+      border-radius: 5px; padding: 1px 5px; vertical-align: 1px;
+    }
+    .leader-card.is-clickable { cursor: pointer; transition: border-color 0.14s ease, transform 0.14s ease; }
+    .leader-card.is-clickable:hover { border-color: rgba(56,189,248,0.6); transform: translateY(-1px); }
+
+    /* Model Submission Log Modal */
+    .sublog-overlay {
+      display: none; position: fixed; inset: 0; z-index: 10050;
+      background: rgba(5,8,15,0.78); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .sublog-overlay.open { display: flex; }
+    .sublog-modal {
+      background: #101624; border: 1px solid rgba(56,189,248,0.38);
+      border-radius: 16px; width: min(1140px, 100%); max-height: 88vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+    }
+    .sublog-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding: 16px 20px 12px; border-bottom: 1px solid var(--border); background: rgba(18,24,38,0.95);
+    }
+    .sublog-title { margin: 0; font-size: 1.08rem; color: #fff; }
+    .sublog-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; font-size: 0.78rem; color: var(--muted); align-items: center; }
+    .sublog-close {
+      background: rgba(251,113,133,0.14); color: #fff; border: 1px solid rgba(251,113,133,0.5);
+      border-radius: 9px; width: 34px; height: 34px; font-size: 1.1rem; line-height: 1;
+      cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .sublog-close:hover { background: rgba(251,113,133,0.28); border-color: var(--rose); }
+    .sublog-kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+      padding: 12px 20px; border-bottom: 1px solid rgba(36,48,71,0.7); background: rgba(11,15,23,0.55);
+    }
+    .sublog-kpi { background: rgba(18,24,38,0.85); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; }
+    .sublog-kpi .sk-l { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .sublog-kpi .sk-v { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; color: #fff; margin-top: 2px; }
+    .sublog-body { padding: 14px 20px 18px; overflow: auto; }
+    .sublog-note { font-size: 0.78rem; color: var(--muted); margin: 0 0 10px; }
+    .sublog-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: rgba(11,15,23,0.6); }
+    .sublog-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .sublog-table th, .sublog-table td { padding: 7px 7px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: right; }
+    .sublog-table th:first-child, .sublog-table td:first-child,
+    .sublog-table th:nth-child(2), .sublog-table td:nth-child(2),
+    .sublog-table th:nth-last-child(2), .sublog-table td:nth-last-child(2) { text-align: left; }
+    .sublog-table th { background: var(--surface-2); color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; cursor: default; }
   </style>
 </head>
 <body>
@@ -423,7 +478,7 @@
 
     <div class="section-title">
       <span>Full Stratified Leaderboard</span>
-      <span style="font-size:0.8rem;color:var(--muted)">Click any column header to sort · Independent Verification upgrades at ≥2 matching PR runs</span>
+      <span style="font-size:0.8rem;color:var(--muted)">Median across seeds (mean for 2 runs) · Click any model for full run log · Click column headers to sort</span>
     </div>
 
     <div class="filters">
@@ -524,6 +579,46 @@
         <a href="https://github.com/johnrobinsn/cognitive-bench/blob/main/CONTRIBUTING.md">Submit a Result (PR)</a>
       </div>
     </footer>
+  </div>
+
+  <div class="sublog-overlay" id="sublog-overlay" role="dialog" aria-modal="true" aria-labelledby="sublog-title">
+    <div class="sublog-modal">
+      <div class="sublog-head">
+        <div>
+          <h3 class="sublog-title" id="sublog-title">Model Submissions</h3>
+          <div class="sublog-meta" id="sublog-meta"></div>
+        </div>
+        <button type="button" class="sublog-close" id="sublog-close-btn" aria-label="Close submission log">✕</button>
+      </div>
+      <div class="sublog-kpis" id="sublog-kpis"></div>
+      <div class="sublog-body">
+        <p class="sublog-note" id="sublog-note"></p>
+        <div class="sublog-table-wrap">
+          <table class="sublog-table">
+            <thead>
+              <tr>
+                <th>Date / Time (UTC)</th>
+                <th>Seed</th>
+                <th>Overall</th>
+                <th>Pass</th>
+                <th>P1</th>
+                <th>P2</th>
+                <th>P3</th>
+                <th>P4</th>
+                <th>P5</th>
+                <th>P6</th>
+                <th>Tool Eff</th>
+                <th>Tok/Case</th>
+                <th>IntF</th>
+                <th>Submitter</th>
+                <th>JSON</th>
+              </tr>
+            </thead>
+            <tbody id="sublog-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1104,7 +1199,7 @@
       bar.innerHTML = `
         <div class="pdb-head">
           <div class="pdb-title">
-            <span>${escapeHtml(r.model)}${originFlagHtml(r.model)}</span>
+            <button type="button" class="model-link" id="pdb-open-log">${escapeHtml(r.model)}</button>${originFlagHtml(r.model)}
             ${selectedPt.isFrontier ? `<span class="tt-frontier" style="margin:0">★ Pareto Frontier</span>` : ""}
           </div>
           <button type="button" class="pdb-clear" id="pdb-clear-btn" aria-label="Clear selected model">✕</button>
@@ -1133,6 +1228,87 @@
           updateParetoSelection();
         });
       }
+      const openLogBtn = document.getElementById("pdb-open-log");
+      if (openLogBtn) {
+        openLogBtn.addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          openSubmissionLog(r);
+        });
+      }
+    }
+
+    function fmtUtcShort(ts) {
+      if (!ts) return "—";
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return String(ts).slice(0, 19).replace("T", " ");
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+    }
+
+    function openSubmissionLog(r) {
+      if (!r) return;
+      const overlay = document.getElementById("sublog-overlay");
+      const m = r.model_metadata || {};
+      const subs = Array.isArray(r.submissions) ? r.submissions : [];
+      const nSeeds = r.n_seeds || (r.seeds ? r.seeds.length : 1);
+      const nRuns = r.n_runs || subs.length || 1;
+      const isProp = m.arch === "proprietary";
+      const wc = rowClass(r);
+      document.getElementById("sublog-title").innerHTML = `${escapeHtml(r.model)}${originFlagHtml(r.model)}`;
+      document.getElementById("sublog-meta").innerHTML = `
+        <span class="pill ${isProp ? 'frontier' : wc}">${isProp ? '★ frontier' : escapeHtml(wc)}</span>
+        <span class="pill">${escapeHtml(m.arch || 'unknown')}</span>
+        <span class="pill">${escapeHtml(m.reasoning_mode || 'auto')}</span>
+        <span>Params: <strong>${isProp ? 'closed' : escapeHtml(rowParamsDisplay(r))}</strong></span>
+        <span>Status: <strong>${escapeHtml(r.verification || 'baseline')}</strong></span>
+      `;
+      const rangeStr = (r.score_min !== undefined && r.score_max !== undefined && nRuns > 1)
+        ? `${r.score_min.toFixed(2)} – ${r.score_max.toFixed(2)}`
+        : "single run";
+      document.getElementById("sublog-kpis").innerHTML = `
+        <div class="sublog-kpi"><div class="sk-l">Displayed Median</div><div class="sk-v" style="color:var(--accent)">${r.overall_score.toFixed(2)} / 100</div></div>
+        <div class="sublog-kpi"><div class="sk-l">Submissions</div><div class="sk-v">${nRuns} ${nRuns === 1 ? 'run' : 'runs'} · ${nSeeds} ${nSeeds === 1 ? 'seed' : 'seeds'}</div></div>
+        <div class="sublog-kpi"><div class="sk-l">Score Range</div><div class="sk-v">${rangeStr}</div></div>
+        <div class="sublog-kpi"><div class="sk-l">Median Tool Eff</div><div class="sk-v">${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + '%' : '—'}</div></div>
+        <div class="sublog-kpi"><div class="sk-l">Median Tok / Case</div><div class="sk-v">${Math.round(r.tokens_per_case)}</div></div>
+      `;
+      document.getElementById("sublog-note").textContent =
+        "Leaderboard scores aggregate via median of per-seed medians (exact mean for 2 seeds, outlier-resistant for 3+ runs). All individual verified runs are logged below, newest first:";
+      const tbody = document.getElementById("sublog-body");
+      tbody.innerHTML = subs.map(s => {
+        const p = s.pillars || {};
+        const ghLink = s.file
+          ? `<a href="https://github.com/johnrobinsn/cognitive-bench/blob/main/${encodeURI(s.file)}" target="_blank" rel="noopener">raw ↗</a>`
+          : "—";
+        const subLbl = s.verified_baseline && (!s.submitted_by || s.submitted_by === "anonymous")
+          ? "baseline"
+          : escapeHtml(s.submitted_by || "anonymous");
+        return `
+          <tr>
+            <td class="num">${escapeHtml(fmtUtcShort(s.timestamp_utc))}</td>
+            <td class="num"><span class="pill">${s.seed}</span></td>
+            <td class="score-main">${Number(s.overall_score).toFixed(2)}</td>
+            <td class="num">${s.passed}/${s.total}</td>
+            <td class="num">${(p.p1_logic_math ?? 0).toFixed(1)}</td>
+            <td class="num">${(p.p2_tool_efficiency ?? 0).toFixed(1)}</td>
+            <td class="num">${(p.p3_planning ?? 0).toFixed(1)}</td>
+            <td class="num">${(p.p4_executive ?? 0).toFixed(1)}</td>
+            <td class="num">${(p.p5_working_memory ?? 0).toFixed(1)}</td>
+            <td class="num">${(p.p6_epistemic_safety ?? 0).toFixed(1)}</td>
+            <td class="num">${s.tool_efficiency_pct !== null && s.tool_efficiency_pct !== undefined ? Number(s.tool_efficiency_pct).toFixed(1) + '%' : '—'}</td>
+            <td class="num">${Math.round(s.tokens_per_case || 0)}</td>
+            <td class="num">${s.integrity_failures ?? 0}</td>
+            <td>${subLbl}</td>
+            <td>${ghLink}</td>
+          </tr>
+        `;
+      }).join("");
+      overlay.classList.add("open");
+    }
+
+    function closeSubmissionLog() {
+      const overlay = document.getElementById("sublog-overlay");
+      if (overlay) overlay.classList.remove("open");
     }
 
     function applyParetoFullscreenSize(recenter) {
@@ -1249,7 +1425,8 @@
         class_leaders: vdata.class_leaders,
       };
       document.getElementById("ver-badge").textContent = "v" + currentVersion;
-      document.getElementById("seed-info").textContent = "Public seed: " + vdata.seed + " · " + vdata.rows.length + " entries";
+      const seedList = (vdata.seeds && vdata.seeds.length) ? vdata.seeds.join(", ") : String(vdata.seed);
+      document.getElementById("seed-info").textContent = "Seeds: " + seedList + " · " + vdata.rows.length + " entries (median)";
 
       // Update lens UI & explanatory note
       document.getElementById("lens-footprint").classList.toggle("active", isFP);
@@ -1306,10 +1483,10 @@
 
       // Class Leaders
       const lg = document.getElementById("leaders-grid");
-      lg.innerHTML = view.class_leaders.map(cl => {
+      lg.innerHTML = view.class_leaders.map((cl, idx) => {
         const isProp = cl.arch === "proprietary";
         return `
-        <div class="leader-card ${isProp ? 'is-frontier' : ''}">
+        <div class="leader-card is-clickable ${isProp ? 'is-frontier' : ''}" data-leader-idx="${idx}" title="Click to view submission log & per-seed scores">
           <div class="lc-top">
             <span class="pill ${isProp ? 'frontier' : cl.weight_class}">${isProp ? '★ frontier' : cl.weight_class}</span>
             <span class="pill">${cl.arch}</span>
@@ -1320,6 +1497,13 @@
         </div>
       `;
       }).join("");
+      lg.querySelectorAll("[data-leader-idx]").forEach(card => {
+        card.addEventListener("click", () => {
+          const cl = view.class_leaders[Number(card.dataset.leaderIdx)];
+          const match = vdata.rows.find(x => x.model === cl.model && x.model_metadata.reasoning_mode === cl.model_metadata.reasoning_mode) || cl;
+          openSubmissionLog(match);
+        });
+      });
 
       // Filtered table
       const fc = document.getElementById("f-class").value;
@@ -1350,7 +1534,7 @@
       });
 
       const tbody = document.getElementById("board-body");
-      tbody.innerHTML = filtered.map(r => {
+      tbody.innerHTML = filtered.map((r, idx) => {
         const m = r.model_metadata;
         const p = r.pillars;
         const wc = rowClass(r);
@@ -1358,9 +1542,10 @@
         const vcls = r.verification_kind === "verified" ? "verified" : (r.verification_kind === "disputed" ? "disputed" : "");
         const isProp = m.arch === "proprietary";
         const rowCls = isProp ? "is-frontier" : (wc === "featherweight" ? "is-feather" : "");
+        const runsBadge = (r.n_runs && r.n_runs > 1) ? `<span class="runs-badge">${r.n_runs}×</span>` : "";
         return `
           <tr class="${rowCls}">
-            <td><strong>${r.model}</strong>${originFlagHtml(r.model)}</td>
+            <td><button type="button" class="model-link" data-row-idx="${idx}" title="Click to inspect submission log & per-seed scores">${escapeHtml(r.model)}</button>${originFlagHtml(r.model)}${runsBadge}</td>
             <td><span class="pill ${isProp ? 'frontier' : wc}">${isProp ? '★ frontier' : wc}</span> <span class="pill">${m.arch}</span></td>
             <td class="num">${isProp ? 'closed' : rowParamsDisplay(r)}</td>
             <td><span class="pill">${m.reasoning_mode}</span></td>
@@ -1378,6 +1563,9 @@
           </tr>
         `;
       }).join("");
+      tbody.querySelectorAll("[data-row-idx]").forEach(btn => {
+        btn.addEventListener("click", () => openSubmissionLog(filtered[Number(btn.dataset.rowIdx)]));
+      });
     }
 
     async function init() {
@@ -1420,8 +1608,19 @@
           updateParetoSelection();
         }
       });
+      document.getElementById("sublog-close-btn").addEventListener("click", closeSubmissionLog);
+      document.getElementById("sublog-overlay").addEventListener("click", (evt) => {
+        if (evt.target === evt.currentTarget) closeSubmissionLog();
+      });
       document.addEventListener("keydown", (evt) => {
-        if (evt.key === "Escape" && paretoFullscreen) closeParetoFullscreen();
+        if (evt.key === "Escape") {
+          const ov = document.getElementById("sublog-overlay");
+          if (ov && ov.classList.contains("open")) {
+            closeSubmissionLog();
+            return;
+          }
+          if (paretoFullscreen) closeParetoFullscreen();
+        }
       });
       window.addEventListener("resize", () => {
         if (paretoFullscreen) applyParetoFullscreenSize(false);
