@@ -202,30 +202,54 @@
     }
     .pdb-p span { color: var(--muted); }
 
-    /* Fullscreen zoom modal state */
-    .pareto-card.is-fullscreen {
-      position: fixed; inset: 0; z-index: 1000; margin: 0; border-radius: 0; border: none;
-      background: #0b0f17; display: flex; flex-direction: column; overflow: hidden;
-      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    /* Fullscreen zoom modal state — true full-viewport takeover */
+    html.pareto-fs-open, body.pareto-fs-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      height: 100%;
+      background: #0b0f17 !important;
     }
-    .pareto-card.is-fullscreen .pareto-head { margin-bottom: 8px; flex-shrink: 0; }
+    body.pareto-fs-open .wrap {
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    body.pareto-fs-open .wrap > :not(#pareto-section) {
+      display: none !important;
+    }
+    .pareto-card.is-fullscreen {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw; height: 100vh; height: 100dvh;
+      z-index: 9999; margin: 0; border-radius: 0; border: none;
+      background: #0b0f17; display: flex; flex-direction: column; overflow: hidden;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+    .pareto-card.is-fullscreen .pareto-head {
+      margin-bottom: 6px; flex-shrink: 0; gap: 8px;
+      align-items: center;
+    }
+    .pareto-card.is-fullscreen .pareto-head h2 { font-size: 0.96rem; }
     .pareto-card.is-fullscreen .pareto-sub { display: none; }
     .pareto-card.is-fullscreen .pareto-expand-btn { display: none; }
     .pareto-card.is-fullscreen .pareto-mobile-hint { display: none !important; }
     .pareto-card.is-fullscreen .pareto-zoom-controls { display: inline-flex; }
     .pareto-card.is-fullscreen .pareto-close-btn { display: inline-flex; }
     .pareto-card.is-fullscreen .pareto-wrap {
-      flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto; min-height: 0; width: 100%;
+      overflow: auto; -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y pinch-zoom;
-      background: rgba(18,24,38,0.48); border: 1px solid rgba(36,48,71,0.8);
-      border-radius: 12px; padding: 8px;
-      display: flex; align-items: center;
+      background: rgba(18,24,38,0.36); border: 1px solid rgba(36,48,71,0.65);
+      border-radius: 10px; padding: 6px;
+      display: flex; align-items: safe center; justify-content: safe center;
     }
     .pareto-card.is-fullscreen .pareto-svg {
-      width: var(--pareto-fs-w, 100%); max-width: none; height: auto; flex: 0 0 auto;
+      width: var(--pareto-fs-w, 100%); max-width: none; height: auto; flex: 0 0 auto; margin: auto 0;
     }
-    .pareto-card.is-fullscreen .pareto-detail-bar { display: block; flex-shrink: 0; margin-top: 8px; }
-    .pareto-card.is-fullscreen .pareto-legend { flex-shrink: 0; margin-top: 8px; padding-top: 8px; font-size: 0.72rem; gap: 8px; }
+    .pareto-card.is-fullscreen .pareto-detail-bar { flex-shrink: 0; margin-top: 6px; }
+    .pareto-card.is-fullscreen .pareto-detail-bar.is-empty {
+      font-size: 0.72rem; padding: 5px 10px;
+    }
+    .pareto-card.is-fullscreen .pareto-legend { flex-shrink: 0; margin-top: 6px; padding-top: 6px; font-size: 0.72rem; gap: 8px; }
 
     @media (max-width: 768px), (pointer: coarse) {
       .pareto-card:not(.is-fullscreen) .pareto-wrap { cursor: zoom-in; }
@@ -240,9 +264,13 @@
       .lens-toggle { flex-wrap: wrap; }
       .lens-btn { padding: 5px 9px; font-size: 0.74rem; }
       .pdb-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .pareto-card.is-fullscreen .pareto-head h2 .pill { display: none; }
-      .pareto-card.is-fullscreen .pareto-legend { gap: 6px; }
-      .pareto-card.is-fullscreen .legend-items { gap: 9px; }
+    }
+    @media (max-width: 720px), (max-height: 540px) {
+      .pareto-card.is-fullscreen .pareto-head h2 { display: none; }
+      .pareto-card.is-fullscreen .pareto-actions { width: 100%; justify-content: space-between; }
+      .pareto-card.is-fullscreen .pareto-legend { display: none; }
+      .pareto-card.is-fullscreen .pareto-detail-bar.is-empty { display: none; }
+      .pareto-card.is-fullscreen .pareto-wrap { border: none; border-radius: 6px; padding: 2px; background: transparent; }
     }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .kpi {
@@ -508,6 +536,7 @@
     let paretoFullscreen = false;
     let paretoZoom = 1.0;
     let paretoSelectedModel = null;
+    let paretoSavedScrollY = 0;
     let lastParetoPts = [];
 
     const ARCH_COLORS = {
@@ -1115,7 +1144,15 @@
         svg.style.removeProperty("--pareto-fs-w");
         return;
       }
-      const baseW = Math.max(wrap.clientWidth - 16, 860);
+      // In landscape, fit the entire 1120x400 chart cleanly inside the viewport at 100%;
+      // in portrait, give it generous horizontal width (~920px+) so labels stay crisp while panning.
+      const availW = Math.max(0, wrap.clientWidth - 12);
+      const availH = Math.max(0, wrap.clientHeight - 12);
+      const fitByHeight = Math.round(availH * (1120 / 400));
+      const isLandscape = availW > availH;
+      const baseW = isLandscape
+        ? Math.max(Math.min(availW, fitByHeight), Math.min(availW, 720))
+        : Math.max(availW, Math.min(fitByHeight, 1380), 920);
       const targetW = Math.round(baseW * paretoZoom);
       svg.style.setProperty("--pareto-fs-w", `${targetW}px`);
       if (lbl) lbl.textContent = `${Math.round(paretoZoom * 100)}%`;
@@ -1130,13 +1167,16 @@
       const sec = document.getElementById("pareto-section");
       const tip = document.getElementById("pareto-tooltip");
       if (!sec || paretoFullscreen) return;
+      paretoSavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
       paretoFullscreen = true;
       paretoZoom = 1.0;
+      document.documentElement.classList.add("pareto-fs-open");
+      document.body.classList.add("pareto-fs-open");
       sec.classList.add("is-fullscreen");
-      document.body.style.overflow = "hidden";
+      window.scrollTo(0, 0);
       if (tip) tip.classList.remove("show");
       updateParetoSelection();
-      applyParetoFullscreenSize(true);
+      requestAnimationFrame(() => applyParetoFullscreenSize(true));
     }
 
     function closeParetoFullscreen() {
@@ -1146,10 +1186,12 @@
       paretoFullscreen = false;
       paretoZoom = 1.0;
       sec.classList.remove("is-fullscreen");
-      document.body.style.overflow = "";
+      document.documentElement.classList.remove("pareto-fs-open");
+      document.body.classList.remove("pareto-fs-open");
       if (tip) tip.classList.remove("show");
       applyParetoFullscreenSize(false);
       updateParetoSelection();
+      requestAnimationFrame(() => window.scrollTo(0, paretoSavedScrollY));
     }
 
     function setParetoZoom(nextZoom) {
