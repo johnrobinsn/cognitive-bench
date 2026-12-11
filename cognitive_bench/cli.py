@@ -13,7 +13,7 @@ from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeEl
 from rich.table import Table
 
 from cognitive_bench import __version__
-from cognitive_bench.client import DummyClient, OpenAICompatClient
+from cognitive_bench.client import AnthropicClient, DummyClient, OpenAICompatClient
 from cognitive_bench.runner import (
     DEFAULT_PUBLIC_SEED,
     VALID_ARCHS,
@@ -72,7 +72,8 @@ def main(argv: list[str] | None = None) -> int:
         prog="cognitive-bench",
         description=f"CognitiveBench v{__version__} — Deterministic, knowledge-free evaluation of executive cognition & tool-use efficiency.",
     )
-    parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1", help="OpenAI-compatible API base URL")
+    parser.add_argument("--provider", choices=("openai", "anthropic"), default="openai", help="API protocol: openai (default) or anthropic (/v1/messages)")
+    parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1", help="API base URL")
     parser.add_argument("--model", default="", help="Model name/ID for the endpoint")
     parser.add_argument("--model-label", default=None, help="Display label in scorecard (defaults to --model)")
     parser.add_argument("--api-key", default="EMPTY", help="API key (default: EMPTY for local vLLM/Ollama)")
@@ -109,13 +110,24 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if not args.model:
             parser.error("--model is required unless --oracle or --dummy is specified.")
-        client = OpenAICompatClient(
-            args.base_url,
-            args.model,
-            api_key=args.api_key,
-            extra_body=extra_body,
-            timeout_s=args.timeout,
-        )
+        use_anthropic = args.provider == "anthropic" or "anthropic.com" in args.base_url.lower()
+        if use_anthropic:
+            base = args.base_url if "anthropic.com" in args.base_url.lower() else "https://api.anthropic.com"
+            client = AnthropicClient(
+                args.model,
+                api_key=args.api_key,
+                base_url=base,
+                extra_body=extra_body,
+                timeout_s=args.timeout,
+            )
+        else:
+            client = OpenAICompatClient(
+                args.base_url,
+                args.model,
+                api_key=args.api_key,
+                extra_body=extra_body,
+                timeout_s=args.timeout,
+            )
 
     console = Console()
     _, tasks = build_benchmark_tasks(seed=args.seed, pillars=args.pillars)

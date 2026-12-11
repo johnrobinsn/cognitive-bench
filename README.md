@@ -65,6 +65,8 @@ CognitiveBench therefore records **both `total_params_b` and `effective_active_p
 
 | Model | Class | Arch | Params (Tot/Eff) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/TotB | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **anthropic/claude-opus-4-6 (thinking)** | ★ frontier | `proprietary` | closed | `thinking` | **97.06** | 90.4 | 95.8 | 100.0 | 96.2 | 100.0 | 100.0 | 98.7% | 1512 | — | baseline |
+| **anthropic/claude-opus-4-6 (direct)** | ★ frontier | `proprietary` | closed | `direct` | **96.05** | 80.8 | 99.4 | 100.0 | 96.2 | 100.0 | 100.0 | 99.6% | 709 | — | baseline |
 | **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `dense` | 27B | `thinking` | **95.79** | 86.9 | 95.8 | 95.8 | 100.0 | 100.0 | 96.2 | 97.2% | 1677 | 3.55 | baseline |
 | **Qwen/Qwen4-35B-A3B-FP8 (thinking)** | heavyweight | `moe` | 56.8B tot / 3.8B eff | `thinking` | **90.74** | 84.6 | 91.7 | 100.0 | 70.2 | 97.9 | 100.0 | 85.4% | 1169 | 1.60 | baseline |
 | **thinkingmachines/Inkling-2-Mini** | middleweight | `moe-looped` | 26.4B tot / 5.4B eff | `thinking` | **88.76** | 80.8 | 91.7 | 91.7 | 79.6 | 92.7 | 96.2 | 90.7% | 2823 | 3.36 | baseline |
@@ -98,6 +100,7 @@ CognitiveBench therefore records **both `total_params_b` and `effective_active_p
 | Middleweight (> 15B – 40B total weights) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **88.76** | `thinking` | 26.4B tot / 5.4B eff | 3.36 | 2823 | baseline |
 | Middleweight (> 15B – 40B total weights) | `moe` | **openai/gpt-oss-20b (thinking)** | **69.99** | `thinking` | 21B tot / 3.6B eff | 3.33 | 2898 | baseline |
 | Heavyweight (> 40B / Proprietary) | `moe` | **Qwen/Qwen4-35B-A3B-FP8 (thinking)** | **90.74** | `thinking` | 56.8B tot / 3.8B eff | 1.60 | 1169 | baseline |
+| ★ Frontier Reference (Closed) | `proprietary` | **anthropic/claude-opus-4-6 (thinking)** | **97.06** | `thinking` | closed | — | 1512 | baseline |
 
 ---
 

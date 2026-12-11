@@ -100,6 +100,7 @@
     .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
     .leg-dot.hollow { background: transparent !important; border: 2px solid var(--text); }
     .leg-line { width: 18px; height: 2px; background: var(--accent); display: inline-block; box-shadow: 0 0 8px rgba(56,189,248,0.8); }
+    .leg-frontier { width: 18px; height: 0; border-top: 2px dashed var(--rose); display: inline-block; }
     .pareto-tooltip {
       position: absolute; pointer-events: none; z-index: 20;
       background: rgba(11,15,23,0.95); backdrop-filter: blur(10px);
@@ -151,6 +152,11 @@
     .leader-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
     }
+    .leader-card.is-frontier {
+      border-color: rgba(251,113,133,0.45);
+      background: linear-gradient(135deg, rgba(251,113,133,0.09), rgba(18,24,38,0.96));
+    }
+    .leader-card.is-frontier .lc-score { color: var(--rose); }
     .leader-card .lc-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
     .leader-card .lc-model { font-weight: 700; font-size: 0.98rem; margin: 6px 0 4px; }
     .leader-card .lc-score { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; color: var(--accent); }
@@ -172,6 +178,8 @@
     th:hover { color: var(--text); }
     tr:hover td { background: rgba(56,189,248,0.05); }
     tr.is-feather td:first-child { border-left: 3px solid var(--accent); }
+    tr.is-frontier td:first-child { border-left: 3px solid var(--rose); }
+    tr.is-frontier td { background: rgba(251,113,133,0.035); }
     .pill {
       display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.73rem;
       font-family: var(--mono); background: var(--surface-2); border: 1px solid var(--border);
@@ -180,6 +188,7 @@
     .pill.lightweight { color: var(--accent-2); border-color: rgba(167,139,250,0.4); }
     .pill.middleweight { color: var(--green); border-color: rgba(52,211,153,0.4); }
     .pill.heavyweight { color: var(--amber); border-color: rgba(251,191,36,0.4); }
+    .pill.frontier { color: var(--rose); border-color: rgba(251,113,133,0.5); background: rgba(251,113,133,0.12); font-weight: 600; }
     .pill.verified { color: var(--green); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.1); }
     .pill.disputed { color: var(--rose); border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.1); }
     .origin-flag { display: inline-block; margin-left: 6px; font-size: 0.95em; vertical-align: -1px; cursor: help; }
@@ -252,6 +261,7 @@
           <span class="legend-item"><span class="leg-dot" style="background:#fbbf24"></span>moe</span>
           <span class="legend-item"><span class="leg-dot" style="background:#a78bfa"></span>looped</span>
           <span class="legend-item"><span class="leg-dot" style="background:#34d399"></span>moe-looped</span>
+          <span class="legend-item"><span class="leg-frontier"></span><span class="leg-dot" style="background:#fb7185"></span>frontier (closed)</span>
         </div>
         <div class="legend-items">
           <span class="legend-item"><span class="leg-dot" style="background:#e6edf7"></span>filled = thinking</span>
@@ -520,11 +530,19 @@
         }
       }
 
-      const omitted = vdata.rows.length - pts.length;
+      const frontierRefs = vdata.rows
+        .filter(r => (r.model_metadata && r.model_metadata.arch === "proprietary") && r.overall_score !== null && r.overall_score !== undefined)
+        .sort((a, b) => b.overall_score - a.overall_score);
+      const topFrontierRef = frontierRefs[0] || null;
+      const hiddenNonProp = vdata.rows.filter(r => !(r.model_metadata && r.model_metadata.arch === "proprietary")).length - pts.filter(p => p.arch !== "proprietary").length;
       const subEl = document.getElementById("pareto-sub");
       if (subEl) {
         const frontierNames = frontier.map(p => shortModelName(p.r.model, p.mode)).join(" → ");
-        subEl.textContent = `${frontier.length} Pareto-optimal ${frontier.length === 1 ? "model" : "models"} (${frontierNames})${omitted > 0 ? ` · ${omitted} hidden (missing axis value)` : ""} — hover any point for full details.`;
+        const refNote = (axisMeta.isParams && topFrontierRef)
+          ? ` · Frontier ref line: ${shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode)} (${topFrontierRef.overall_score.toFixed(1)})`
+          : "";
+        const omitNote = hiddenNonProp > 0 ? ` · ${hiddenNonProp} hidden (missing axis value)` : "";
+        subEl.textContent = `${frontier.length} Pareto-optimal ${frontier.length === 1 ? "model" : "models"} (${frontierNames})${refNote}${omitNote} — hover any point for full details.`;
       }
 
       // Geometry
@@ -642,6 +660,16 @@
       // Axis titles
       out.push(`<text x="${(padL + plotW / 2).toFixed(1)}" y="${VH - 8}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500">${axisMeta.xLabel}</text>`);
       out.push(`<text x="16" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500" transform="rotate(-90 16 ${(padT + plotH / 2).toFixed(1)})">Overall Score (0–100)</text>`);
+
+      // Frontier proprietary ceiling reference line on param axes (undisclosed param counts)
+      if (axisMeta.isParams && topFrontierRef) {
+        const fy = yPos(topFrontierRef.overall_score);
+        const fShort = shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode);
+        const fLabel = `★ FRONTIER REF: ${fShort} · ${topFrontierRef.overall_score.toFixed(1)}`;
+        out.push(`<line x1="${padL}" y1="${fy.toFixed(1)}" x2="${padL + plotW}" y2="${fy.toFixed(1)}" stroke="rgba(251,113,133,0.62)" stroke-width="1.4" stroke-dasharray="6 5" />`);
+        out.push(`<text class="pt-label" x="${(padL + 10).toFixed(1)}" y="${(fy - 6).toFixed(1)}" text-anchor="start" fill="#fb7185" font-size="10.5" font-weight="700" letter-spacing="0.03em">${escapeHtml(fLabel)}</text>`);
+        reservedBoxes.push({ x1: padL + 6, y1: fy - 18, x2: padL + 10 + fLabel.length * 6.5, y2: fy + 2 });
+      }
 
       // Subtle vertical connectors between direct & thinking of the same model on param axes
       if (axisMeta.isParams) {
@@ -929,8 +957,17 @@
       const kpis = document.getElementById("spotlight-kpis");
       const fl = spot.leader;
       const ml = spot.middleweight_reference;
+      const frontierRef = vdata.rows
+        .filter(r => r.model_metadata && r.model_metadata.arch === "proprietary")
+        .sort((a, b) => b.overall_score - a.overall_score)[0] || null;
       const gap = spot.gap_to_middleweight_pts;
       const flSpb = fl ? rowScorePerB(fl) : null;
+      const frontierKpiHtml = frontierRef ? `
+        <div class="kpi" style="border-color:rgba(251,113,133,0.4);background:linear-gradient(135deg,rgba(251,113,133,0.08),rgba(11,15,23,0.72));">
+          <div class="k-label" style="color:var(--rose)">★ Frontier Reference (Closed)</div>
+          <div class="k-val" style="color:var(--rose)">${frontierRef.overall_score.toFixed(2)}</div>
+          <div class="k-sub">${frontierRef.model}${originFlagHtml(frontierRef.model)} (${Math.round(frontierRef.tokens_per_case)} tok/case)</div>
+        </div>` : "";
       kpis.innerHTML = `
         <div class="kpi">
           <div class="k-label">Featherweight Leader (${isFP ? '≤4.5B tot' : '≤4.5B eff'})</div>
@@ -942,6 +979,7 @@
           <div class="k-val" style="color:var(--green)">${ml ? ml.overall_score.toFixed(2) : "—"}</div>
           <div class="k-sub">${ml ? `${ml.model}${originFlagHtml(ml.model)} (${rowParamsDisplay(ml)})` : "No middleweight entries yet"}</div>
         </div>
+        ${frontierKpiHtml}
         <div class="kpi">
           <div class="k-label">Gap to Middleweight</div>
           <div class="k-val" style="color:${gap !== null && gap <= 5 ? 'var(--green)' : 'var(--amber)'}">${gap !== null ? (gap > 0 ? '-' + gap.toFixed(2) : '+' + Math.abs(gap).toFixed(2)) + ' pts' : "—"}</div>
@@ -959,17 +997,20 @@
 
       // Class Leaders
       const lg = document.getElementById("leaders-grid");
-      lg.innerHTML = view.class_leaders.map(cl => `
-        <div class="leader-card">
+      lg.innerHTML = view.class_leaders.map(cl => {
+        const isProp = cl.arch === "proprietary";
+        return `
+        <div class="leader-card ${isProp ? 'is-frontier' : ''}">
           <div class="lc-top">
-            <span class="pill ${cl.weight_class}">${cl.weight_class}</span>
+            <span class="pill ${isProp ? 'frontier' : cl.weight_class}">${isProp ? '★ frontier' : cl.weight_class}</span>
             <span class="pill">${cl.arch}</span>
           </div>
           <div class="lc-model">${cl.model}${originFlagHtml(cl.model)}</div>
           <div class="lc-score">${cl.overall_score.toFixed(2)} <span style="font-size:0.78rem;color:var(--muted);font-weight:500">/ 100</span></div>
-          <div class="lc-meta">${rowParamsDisplay(cl)} · ${cl.model_metadata.reasoning_mode} · ${Math.round(cl.tokens_per_case)} tok/case · ${cl.verification}</div>
+          <div class="lc-meta">${isProp ? 'closed weights' : rowParamsDisplay(cl)} · ${cl.model_metadata.reasoning_mode} · ${Math.round(cl.tokens_per_case)} tok/case · ${cl.verification}</div>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       // Filtered table
       const fc = document.getElementById("f-class").value;
@@ -1006,11 +1047,13 @@
         const wc = rowClass(r);
         const spb = rowScorePerB(r);
         const vcls = r.verification_kind === "verified" ? "verified" : (r.verification_kind === "disputed" ? "disputed" : "");
+        const isProp = m.arch === "proprietary";
+        const rowCls = isProp ? "is-frontier" : (wc === "featherweight" ? "is-feather" : "");
         return `
-          <tr class="${wc === 'featherweight' ? 'is-feather' : ''}">
+          <tr class="${rowCls}">
             <td><strong>${r.model}</strong>${originFlagHtml(r.model)}</td>
-            <td><span class="pill ${wc}">${wc}</span> <span class="pill">${m.arch}</span></td>
-            <td class="num">${rowParamsDisplay(r)}</td>
+            <td><span class="pill ${isProp ? 'frontier' : wc}">${isProp ? '★ frontier' : wc}</span> <span class="pill">${m.arch}</span></td>
+            <td class="num">${isProp ? 'closed' : rowParamsDisplay(r)}</td>
             <td><span class="pill">${m.reasoning_mode}</span></td>
             <td class="score-main">${r.overall_score.toFixed(2)}</td>
             <td class="num">${(p.p1_logic_math ?? 0).toFixed(1)}</td>
