@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     console = Console()
-    _, tasks = build_benchmark_tasks(seed=args.seed, pillars=args.pillars)
+    _, tasks = build_benchmark_tasks(seed=resolved_seed, pillars=args.pillars)
 
     async def _go() -> dict[str, Any]:
         try:
