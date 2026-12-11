@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -113,9 +114,10 @@ def main(argv: list[str] | None = None) -> int:
         use_anthropic = args.provider == "anthropic" or "anthropic.com" in args.base_url.lower()
         if use_anthropic:
             base = args.base_url if "anthropic.com" in args.base_url.lower() else "https://api.anthropic.com"
+            api_key = args.api_key if args.api_key != "EMPTY" else os.environ.get("ANTHROPIC_API_KEY", "EMPTY")
             client = AnthropicClient(
                 args.model,
-                api_key=args.api_key,
+                api_key=api_key,
                 base_url=base,
                 extra_body=extra_body,
                 timeout_s=args.timeout,

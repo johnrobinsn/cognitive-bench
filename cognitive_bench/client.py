@@ -156,6 +156,7 @@ class AnthropicClient(BaseClient):
         # Cache unmodified assistant content blocks (incl. signed thinking blocks) keyed by first tool_use id
         # so multi-turn extended-thinking tool loops satisfy Anthropic's signature round-trip requirement.
         self._thinking_blocks_by_tc: dict[str, list[dict[str, Any]]] = {}
+        self._no_temperature: bool = False
         self._client = httpx.AsyncClient(
             timeout=httpx.Timeout(connect=15.0, read=timeout_s, write=30.0, pool=15.0),
             headers={
@@ -272,7 +273,7 @@ class AnthropicClient(BaseClient):
             "max_tokens": eff_max,
             **self.extra_body,
         }
-        if not thinking_cfg:
+        if not thinking_cfg and not self._no_temperature:
             payload["temperature"] = temperature
         if system_txt:
             payload["system"] = system_txt
@@ -284,6 +285,10 @@ class AnthropicClient(BaseClient):
         data: dict[str, Any] | None = None
         for attempt in range(7):
             r = await self._client.post(f"{self.base_url}/v1/messages", json=payload)
+            if r.status_code == 400 and "temperature" in payload and "temperature" in r.text.lower():
+                self._no_temperature = True
+                payload.pop("temperature", None)
+                continue
             if r.status_code in (429, 500, 502, 503, 529):
                 last_err = f"HTTP {r.status_code}: {r.text[:300]}"
                 retry_after = r.headers.get("retry-after")
