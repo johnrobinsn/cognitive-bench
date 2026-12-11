@@ -362,11 +362,11 @@ def test_multiseed_median_and_submissions_log() -> None:
             "pillars": [{"pillar": f"p{i}", "score": score} for i in range(1, 7)],
         }
 
-    # 3 runs on seed 202601 (with 1 botched outlier 40.0 -> seed median = 80.0) + 1 run on seed 202602 (84.0)
-    # Median of per-seed medians = median(80.0, 84.0) = 82.0 (immune to outlier & unequal seed counts!)
+    # 3 runs on seed 202601 (first run 80.0 counts; later runs 95.0 & 40.0 on same seed marked duplicate & ignored!)
+    # + 1 run on seed 202602 (84.0) -> median(80.0, 84.0) = 82.0!
     recs = [
         _mk(202601, 80.0, "2026-12-10T10:00:00+00:00", sub="alice", fname="r1.json"),
-        _mk(202601, 80.2, "2026-12-10T11:00:00+00:00", sub="alice", fname="r2.json"),
+        _mk(202601, 95.0, "2026-12-10T11:00:00+00:00", sub="alice", fname="r2.json"),
         _mk(202601, 40.0, "2026-12-10T12:00:00+00:00", sub="alice", fname="r3.json"),
         _mk(202602, 84.0, "2026-12-11T10:00:00+00:00", sub="alice", fname="r4.json"),
     ]
@@ -376,10 +376,14 @@ def test_multiseed_median_and_submissions_log() -> None:
     assert row["overall_score"] == 82.0
     assert row["seeds"] == [202601, 202602]
     assert row["n_seeds"] == 2
-    assert row["n_runs"] == 4
+    assert row["n_runs"] == 2
+    assert row["n_total_submissions"] == 4
     assert len(row["submissions"]) == 4
-    assert row["submissions"][0]["timestamp_utc"] == "2026-12-11T10:00:00+00:00"
-    assert row["submissions"][0]["file"] == "results/v0.2.0-rfc/r4.json"
+    by_file = {s["file"]: s for s in row["submissions"]}
+    assert by_file["results/v0.2.0-rfc/r1.json"]["is_duplicate_seed"] is False
+    assert by_file["results/v0.2.0-rfc/r2.json"]["is_duplicate_seed"] is True
+    assert by_file["results/v0.2.0-rfc/r3.json"]["is_duplicate_seed"] is True
+    assert by_file["results/v0.2.0-rfc/r4.json"]["is_duplicate_seed"] is False
 
 
 

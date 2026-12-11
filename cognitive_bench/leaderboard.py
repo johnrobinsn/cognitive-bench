@@ -85,7 +85,19 @@ def _median_of_seed_medians(grp: list[dict[str, Any]], extractor: Any) -> float 
 
 
 def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None = None) -> list[dict[str, Any]]:
-    """Group multi-submission & multi-seed runs by (model, reasoning_mode, version) and compute median consensus."""
+    """Group multi-seed runs by (model, reasoning_mode, version).
+
+    Anti-gaming & independent-verification consensus rule:
+      1. Submissions are ordered chronologically (oldest first).
+      2. Deduplicate by `(submitted_by, seed)`: each submitter gets at most ONE counted
+         run per seed (their first chronological run). Repeat runs by the same submitter
+         on an already-submitted seed are kept in `submissions` marked `is_duplicate_seed=True`
+         (`duplicate (ignored)` in the UI log) and excluded from scoring.
+      3. Independent submitters reproducing the same seed (`bob` verifying `alice` on `202601`)
+         both count toward that seed's per-seed median (and drive `✓ verified` / `⚠ disputed`).
+      4. Final displayed score = median of per-seed medians (exact mean for 2 seeds, equal
+         weight per unique seed regardless of how many people reproduced any single seed).
+    """
     groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for r in records:
         if r.get("benchmark") != "CognitiveBench" or r.get("oracle_mode"):
@@ -99,19 +111,37 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
 
     aggregated: list[dict[str, Any]] = []
     for (_, _, ver), grp in groups.items():
-        grp_sorted = sorted(grp, key=lambda x: x["summary"]["overall_score"])
-        rep = grp_sorted[len(grp_sorted) // 2]
-        scores = [float(x["summary"]["overall_score"]) for x in grp]
+        # Chronological order (oldest first) so each submitter's FIRST run per seed wins
+        chrono = sorted(
+            grp,
+            key=lambda x: (str(x.get("timestamp_utc") or ""), str(x.get("_source_file") or "")),
+        )
+        seen_sub_seed: set[tuple[str, int]] = set()
+        counted: list[dict[str, Any]] = []
+        dup_flags: list[tuple[dict[str, Any], bool]] = []
+        for x in chrono:
+            sub_k = str(x.get("submitted_by") or "anonymous").strip().lower()
+            sd = int(x.get("seed", 0))
+            is_dup = (sub_k, sd) in seen_sub_seed
+            if not is_dup:
+                seen_sub_seed.add((sub_k, sd))
+                counted.append(x)
+            dup_flags.append((x, is_dup))
+
+        counted_sorted = sorted(counted, key=lambda x: x["summary"]["overall_score"])
+        rep = counted_sorted[len(counted_sorted) // 2]
+        scores = [float(x["summary"]["overall_score"]) for x in counted]
         spread = round(max(scores) - min(scores), 2)
-        seeds = sorted({int(x.get("seed", 0)) for x in grp})
+        seeds = sorted({int(x.get("seed", 0)) for x in counted})
         n_seeds = len(seeds)
-        n_runs = len(grp)
-        submitters = sorted({str(x.get("submitted_by") or "anonymous").strip().lower() for x in grp})
+        n_runs = len(counted)
+        n_total_submissions = len(grp)
+        submitters = sorted({str(x.get("submitted_by") or "anonymous").strip().lower() for x in counted})
         n_indep = len(submitters)
 
-        # Same-seed divergence check for independent verification (different seeds naturally vary by ~2-3 pts)
+        # Same-seed independent reproduction check across counted submissions
         by_seed_runs: dict[int, list[dict[str, Any]]] = defaultdict(list)
-        for x in grp:
+        for x in counted:
             by_seed_runs[int(x.get("seed", 0))].append(x)
         same_seed_disputed = False
         max_same_seed_spread = 0.0
@@ -132,28 +162,28 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
             else:
                 status = f"⚠ disputed ({n_indep}×, Δ{max_same_seed_spread:.1f})"
                 status_kind = "disputed"
-        elif any(x.get("verified_baseline") for x in grp):
+        elif any(x.get("verified_baseline") for x in counted):
             status = f"baseline ({n_seeds} seeds)" if n_seeds >= 2 else "baseline"
             status_kind = "baseline"
         else:
             status = f"self-reported ({n_seeds} seeds)" if n_seeds >= 2 else "self-reported"
             status_kind = "self-reported"
 
-        med_overall = round(float(_median_of_seed_medians(grp, lambda x: x["summary"]["overall_score"]) or 0.0), 2)
-        all_pids = sorted({p["pillar"] for x in grp for p in x["pillars"]})
+        med_overall = round(float(_median_of_seed_medians(counted, lambda x: x["summary"]["overall_score"]) or 0.0), 2)
+        all_pids = sorted({p["pillar"] for x in counted for p in x["pillars"]})
         med_pillars: dict[str, float] = {}
         for pid in all_pids:
             val = _median_of_seed_medians(
-                grp,
+                counted,
                 lambda x, _pid=pid: next((p["score"] for p in x["pillars"] if p["pillar"] == _pid), None),
             )
             if val is not None:
                 med_pillars[pid] = round(val, 1)
 
-        med_eff = _median_of_seed_medians(grp, lambda x: x["summary"].get("tool_efficiency_pct"))
-        med_tok = _median_of_seed_medians(grp, lambda x: x["summary"].get("tokens_per_case")) or 0.0
-        med_pass = _median_of_seed_medians(grp, lambda x: x["summary"].get("passed", 0)) or 0.0
-        med_total = _median_of_seed_medians(grp, lambda x: x["summary"].get("total", 0)) or 0.0
+        med_eff = _median_of_seed_medians(counted, lambda x: x["summary"].get("tool_efficiency_pct"))
+        med_tok = _median_of_seed_medians(counted, lambda x: x["summary"].get("tokens_per_case")) or 0.0
+        med_pass = _median_of_seed_medians(counted, lambda x: x["summary"].get("passed", 0)) or 0.0
+        med_total = _median_of_seed_medians(counted, lambda x: x["summary"].get("total", 0)) or 0.0
 
         meta = rep.get("model_metadata") or {}
         arch = str(meta.get("arch", "unknown"))
@@ -165,7 +195,11 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
         footprint_cls = _classify_params_b(tot_b, arch)
 
         submissions_log = []
-        for x in sorted(grp, key=lambda r: (str(r.get("timestamp_utc") or ""), int(r.get("seed", 0))), reverse=True):
+        for x, is_dup in sorted(
+            dup_flags,
+            key=lambda pair: (str(pair[0].get("timestamp_utc") or ""), int(pair[0].get("seed", 0))),
+            reverse=True,
+        ):
             xs = x["summary"]
             submissions_log.append(
                 {
@@ -174,6 +208,8 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                     "timestamp_utc": str(x.get("timestamp_utc") or ""),
                     "submitted_by": str(x.get("submitted_by") or "anonymous"),
                     "verified_baseline": bool(x.get("verified_baseline", False)),
+                    "is_duplicate_seed": is_dup,
+                    "counted": not is_dup,
                     "overall_score": round(float(xs["overall_score"]), 2),
                     "passed": int(xs.get("passed", 0)),
                     "total": int(xs.get("total", 0)),
@@ -197,6 +233,7 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                 "seeds": seeds,
                 "n_seeds": n_seeds,
                 "n_runs": n_runs,
+                "n_total_submissions": n_total_submissions,
                 "model_metadata": meta,
                 "footprint_class": footprint_cls,
                 "compute_class": compute_cls,

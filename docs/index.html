@@ -390,6 +390,9 @@
     .sublog-table th:nth-child(2), .sublog-table td:nth-child(2),
     .sublog-table th:nth-last-child(2), .sublog-table td:nth-last-child(2) { text-align: left; }
     .sublog-table th { background: var(--surface-2); color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; cursor: default; }
+    .sublog-table tr.is-dup td { opacity: 0.52; }
+    .sublog-table tr.is-dup td.score-main { text-decoration: line-through; color: var(--muted); }
+    .pill.dup { color: var(--amber); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.08); margin-left: 5px; font-size: 0.66rem; }
   </style>
 </head>
 <body>
@@ -1273,7 +1276,7 @@
         <div class="sublog-kpi"><div class="sk-l">Median Tok / Case</div><div class="sk-v">${Math.round(r.tokens_per_case)}</div></div>
       `;
       document.getElementById("sublog-note").textContent =
-        "Leaderboard scores aggregate via median of per-seed medians (exact mean for 2 seeds, outlier-resistant for 3+ runs). All individual verified runs are logged below, newest first:";
+        "Displayed score = median of per-seed medians (exact mean for 2 seeds). Each submitter gets 1 counted run per seed (first chronological run wins; repeat same-submitter runs on the same seed are logged below as duplicate & ignored):";
       const tbody = document.getElementById("sublog-body");
       tbody.innerHTML = subs.map(s => {
         const p = s.pillars || {};
@@ -1283,10 +1286,11 @@
         const subLbl = s.verified_baseline && (!s.submitted_by || s.submitted_by === "anonymous")
           ? "baseline"
           : escapeHtml(s.submitted_by || "anonymous");
+        const dupBadge = s.is_duplicate_seed ? `<span class="pill dup" title="Duplicate seed — excluded from median; only the first run per seed counts">duplicate</span>` : "";
         return `
-          <tr>
+          <tr class="${s.is_duplicate_seed ? 'is-dup' : ''}">
             <td class="num">${escapeHtml(fmtUtcShort(s.timestamp_utc))}</td>
-            <td class="num"><span class="pill">${s.seed}</span></td>
+            <td class="num"><span class="pill">${s.seed}</span>${dupBadge}</td>
             <td class="score-main">${Number(s.overall_score).toFixed(2)}</td>
             <td class="num">${s.passed}/${s.total}</td>
             <td class="num">${(p.p1_logic_math ?? 0).toFixed(1)}</td>
