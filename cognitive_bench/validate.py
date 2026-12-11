@@ -38,8 +38,11 @@ def validate_scorecard(path: Path) -> list[str]:
         errors.append(f"{path}: oracle_mode must be false for submissions")
 
     seed = data.get("seed")
-    if seed != DEFAULT_PUBLIC_SEED:
-        errors.append(f"{path}: seed={seed} does not match public seed {DEFAULT_PUBLIC_SEED}")
+    if not isinstance(seed, int) or isinstance(seed, bool) or seed <= 0:
+        errors.append(f"{path}: seed={seed!r} must be a positive integer")
+        seed_for_check = DEFAULT_PUBLIC_SEED
+    else:
+        seed_for_check = seed
 
     meta = data.get("model_metadata")
     if not isinstance(meta, dict):
@@ -64,7 +67,7 @@ def validate_scorecard(path: Path) -> list[str]:
     if not isinstance(cases, list):
         return errors + [f"{path}: missing cases list"]
 
-    _, expected_tasks = build_benchmark_tasks(seed=DEFAULT_PUBLIC_SEED)
+    _, expected_tasks = build_benchmark_tasks(seed=seed_for_check)
     expected_ids = {t.case_id for t in expected_tasks}
     got_ids = [c.get("case_id") for c in cases]
     if len(got_ids) != len(set(got_ids)):

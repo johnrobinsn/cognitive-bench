@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 import os
+import random
 from pathlib import Path
 from typing import Any
 
@@ -79,7 +80,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model-label", default=None, help="Display label in scorecard (defaults to --model)")
     parser.add_argument("--api-key", default="EMPTY", help="API key (default: EMPTY for local vLLM/Ollama)")
     parser.add_argument("--extra-body", default=None, help="Optional JSON dict merged into chat completion payload")
-    parser.add_argument("--seed", type=int, default=DEFAULT_PUBLIC_SEED, help=f"Procedural seed (default: {DEFAULT_PUBLIC_SEED})")
+    parser.add_argument(
+        "--seed",
+        default=str(DEFAULT_PUBLIC_SEED),
+        help=f"Procedural seed: positive integer or 'random' for a fresh logged seed (default: {DEFAULT_PUBLIC_SEED})",
+    )
     parser.add_argument("--pillars", nargs="+", default=None, help="Subset of pillars to run (e.g. p1 p2 p4)")
     parser.add_argument("--concurrency", type=int, default=8, help="Max concurrent requests (default: 8)")
     parser.add_argument(
@@ -101,6 +106,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--oracle", action="store_true", help="Run built-in deterministic Oracle (must score 100.0)")
     parser.add_argument("--dummy", action="store_true", help="Run DummyClient floor verification")
     args = parser.parse_args(argv)
+
+    if str(args.seed).strip().lower() == "random":
+        resolved_seed = random.SystemRandom().randint(100000, 999999)
+    else:
+        try:
+            resolved_seed = int(args.seed)
+            if resolved_seed <= 0:
+                raise ValueError
+        except ValueError:
+            parser.error("--seed must be a positive integer or 'random'.")
 
     extra_body: dict[str, Any] = {}
     if args.extra_body:
@@ -150,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 return await run_benchmark(
                     client,
-                    seed=args.seed,
+                    seed=resolved_seed,
                     pillars=args.pillars,
                     concurrency=args.concurrency,
                     oracle=args.oracle,

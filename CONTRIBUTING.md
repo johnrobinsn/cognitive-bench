@@ -22,10 +22,13 @@ uv run cognitive-bench \
   --active-params-b 4.0 \
   --total-params-b 4.0 \
   --reasoning-mode direct \
+  --seed random \
   --submitted-by your-github-handle \
   --concurrency 8 \
   --output results/v0.2.0-rfc/org_model_direct__your_handle.json
 ```
+
+> **Seeds & Logging:** Every scorecard logs its exact `seed` and `timestamp_utc` (visible in the clickable **Submission Log** on the dashboard). Pass `--seed random` for a fresh anti-contamination procedural seed, `--seed 202601` to reproduce the canonical public seed, or submit **2 different seeds** (e.g. `202601` + `202602` / `random`) — the leaderboard automatically displays the **median of per-seed medians** (exact mean for 2 seeds, outlier-resistant for 3+ runs).
 
 ### Architecture & Parameter Flags (Required for Stratified Weight Classes)
 | Flag | Values / Example | Notes |
@@ -52,7 +55,7 @@ uv run cognitive-bench \
    ```
 3. Open a PR! GitHub Actions CI automatically verifies:
    - Oracle `100.0%` / Dummy `0.00%` test suite passes.
-   - `oracle_mode == false`, exact public `seed == 202601`, and all `150` unique case IDs are present.
+   - `oracle_mode == false`, a valid positive integer `seed` (logged in the scorecard), and all `150` unique case IDs generated for that seed are present.
    - Every pillar score and the headline `overall_score` match exact recomputation from the per-case scores (preventing score tampering).
    - `weight_class` matches the declared architecture & effective active parameters.
 
