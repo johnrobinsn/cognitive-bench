@@ -138,6 +138,112 @@
       font-family: var(--sans); pointer-events: none; user-select: none;
       paint-order: stroke; stroke: #0b0f17; stroke-width: 4px; stroke-linejoin: round;
     }
+    .pt-group.is-selected .pt-hover-ring { opacity: 1; stroke: var(--accent); stroke-width: 2.2; }
+    .pareto-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pareto-icon-btn {
+      background: rgba(11,15,23,0.78); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px 10px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.14s ease; font-family: var(--sans);
+    }
+    .pareto-icon-btn:hover { color: var(--text); border-color: rgba(56,189,248,0.5); background: rgba(56,189,248,0.1); }
+    .pareto-zoom-controls {
+      display: none; align-items: center; gap: 2px;
+      background: rgba(11,15,23,0.85); border: 1px solid var(--border); border-radius: 9px; padding: 2px;
+    }
+    .pareto-zoom-controls button {
+      background: transparent; color: var(--text); border: none; border-radius: 7px;
+      min-width: 30px; height: 28px; padding: 0 7px; font-size: 0.8rem; font-weight: 700;
+      font-family: var(--mono); cursor: pointer;
+    }
+    .pareto-zoom-controls button:hover { background: rgba(56,189,248,0.15); color: var(--accent); }
+    .pareto-close-btn {
+      display: none; align-items: center; justify-content: center;
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(251,113,133,0.14); color: #fff; border: 1px solid rgba(251,113,133,0.55);
+      font-size: 1.25rem; line-height: 1; cursor: pointer; flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    .pareto-close-btn:hover { background: rgba(251,113,133,0.28); border-color: var(--rose); }
+    .pareto-mobile-hint {
+      display: none; position: absolute; right: 10px; bottom: 10px; z-index: 6;
+      background: rgba(11,15,23,0.88); backdrop-filter: blur(8px);
+      color: var(--accent); border: 1px solid rgba(56,189,248,0.5);
+      border-radius: 999px; padding: 5px 11px; font-size: 0.74rem; font-weight: 600;
+      cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .pareto-detail-bar {
+      display: none; margin-top: 10px; padding: 10px 12px;
+      background: rgba(18,24,38,0.92); border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 12px; font-size: 0.78rem; color: var(--text);
+    }
+    .pareto-detail-bar.show { display: block; }
+    .pareto-detail-bar.is-empty {
+      border-color: rgba(36,48,71,0.85); color: var(--muted); text-align: center; padding: 8px 12px;
+    }
+    .pdb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .pdb-title { font-weight: 700; font-size: 0.85rem; color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pdb-clear {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 7px; width: 26px; height: 26px; cursor: pointer; font-size: 0.9rem; line-height: 1; flex-shrink: 0;
+    }
+    .pdb-clear:hover { color: #fff; border-color: var(--muted); }
+    .pdb-stats {
+      display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 0.76rem; margin-bottom: 7px;
+    }
+    .pdb-stats strong { color: var(--text); font-family: var(--mono); }
+    .pdb-pillars {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px;
+      font-family: var(--mono); font-size: 0.72rem;
+    }
+    .pdb-p {
+      background: rgba(11,15,23,0.85); border: 1px solid rgba(36,48,71,0.9);
+      border-radius: 6px; padding: 3px 6px; display: flex; justify-content: space-between; gap: 4px;
+    }
+    .pdb-p span { color: var(--muted); }
+
+    /* Fullscreen zoom modal state */
+    .pareto-card.is-fullscreen {
+      position: fixed; inset: 0; z-index: 1000; margin: 0; border-radius: 0; border: none;
+      background: #0b0f17; display: flex; flex-direction: column; overflow: hidden;
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+    .pareto-card.is-fullscreen .pareto-head { margin-bottom: 8px; flex-shrink: 0; }
+    .pareto-card.is-fullscreen .pareto-sub { display: none; }
+    .pareto-card.is-fullscreen .pareto-expand-btn { display: none; }
+    .pareto-card.is-fullscreen .pareto-mobile-hint { display: none !important; }
+    .pareto-card.is-fullscreen .pareto-zoom-controls { display: inline-flex; }
+    .pareto-card.is-fullscreen .pareto-close-btn { display: inline-flex; }
+    .pareto-card.is-fullscreen .pareto-wrap {
+      flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y pinch-zoom;
+      background: rgba(18,24,38,0.48); border: 1px solid rgba(36,48,71,0.8);
+      border-radius: 12px; padding: 8px;
+      display: flex; align-items: center;
+    }
+    .pareto-card.is-fullscreen .pareto-svg {
+      width: var(--pareto-fs-w, 100%); max-width: none; height: auto; flex: 0 0 auto;
+    }
+    .pareto-card.is-fullscreen .pareto-detail-bar { display: block; flex-shrink: 0; margin-top: 8px; }
+    .pareto-card.is-fullscreen .pareto-legend { flex-shrink: 0; margin-top: 8px; padding-top: 8px; font-size: 0.72rem; gap: 8px; }
+
+    @media (max-width: 768px), (pointer: coarse) {
+      .pareto-card:not(.is-fullscreen) .pareto-wrap { cursor: zoom-in; }
+      .pareto-card:not(.is-fullscreen) .pareto-mobile-hint { display: inline-flex; align-items: center; gap: 5px; }
+      .pareto-card:not(.is-fullscreen) .pareto-expand-btn { display: none; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 18px 12px 44px; }
+      .pareto-card { padding: 14px 12px 12px; }
+      .pareto-head h2 { font-size: 1rem; flex-wrap: wrap; }
+      .pareto-actions { width: 100%; justify-content: space-between; }
+      .lens-toggle { flex-wrap: wrap; }
+      .lens-btn { padding: 5px 9px; font-size: 0.74rem; }
+      .pdb-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pareto-card.is-fullscreen .pareto-head h2 .pill { display: none; }
+      .pareto-card.is-fullscreen .pareto-legend { gap: 6px; }
+      .pareto-card.is-fullscreen .legend-items { gap: 9px; }
+    }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .kpi {
       background: rgba(11,15,23,0.68); border: 1px solid var(--border);
@@ -243,17 +349,28 @@
     <section class="pareto-card" id="pareto-section">
       <div class="pareto-head">
         <h2>📈 Pareto Efficiency Frontier <span class="pill featherweight" id="pareto-axis-pill">Score vs. Total Weights</span></h2>
-        <div class="lens-toggle" role="group" aria-label="Pareto chart X-axis">
-          <button type="button" class="lens-btn active" id="px-footprint" data-px="footprint">Total Weights (B)</button>
-          <button type="button" class="lens-btn" id="px-compute" data-px="compute">Active Compute (B)</button>
-          <button type="button" class="lens-btn" id="px-tokens" data-px="tokens">Tokens / Case</button>
+        <div class="pareto-actions">
+          <div class="lens-toggle" role="group" aria-label="Pareto chart X-axis">
+            <button type="button" class="lens-btn active" id="px-footprint" data-px="footprint">Total Weights (B)</button>
+            <button type="button" class="lens-btn" id="px-compute" data-px="compute">Active Compute (B)</button>
+            <button type="button" class="lens-btn" id="px-tokens" data-px="tokens">Tokens / Case</button>
+          </div>
+          <div class="pareto-zoom-controls" role="group" aria-label="Chart zoom">
+            <button type="button" id="pareto-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" id="pareto-zoom-reset" title="Reset zoom" aria-label="Reset zoom">100%</button>
+            <button type="button" id="pareto-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          </div>
+          <button type="button" class="pareto-icon-btn pareto-expand-btn" id="pareto-expand-btn" title="Expand chart fullscreen" aria-label="Expand chart fullscreen">⤢ Zoom</button>
+          <button type="button" class="pareto-close-btn" id="pareto-close-btn" title="Close fullscreen chart (Esc)" aria-label="Close fullscreen chart">✕</button>
         </div>
       </div>
       <p class="pareto-sub" id="pareto-sub">Undominated models connected along the upper-left frontier — hover any point for full pillar &amp; efficiency details.</p>
       <div class="pareto-wrap" id="pareto-wrap">
         <svg id="pareto-svg" class="pareto-svg" viewBox="0 0 1120 400" role="img" aria-label="CognitiveBench Pareto Frontier Scatter Plot"></svg>
         <div id="pareto-tooltip" class="pareto-tooltip"></div>
+        <button type="button" class="pareto-mobile-hint" id="pareto-mobile-hint" aria-label="Tap to zoom chart fullscreen">⤢ Tap to zoom</button>
       </div>
+      <div class="pareto-detail-bar is-empty" id="pareto-detail-bar">Tap any model point to inspect its 6-pillar breakdown · Drag to pan · Use − / + to zoom</div>
       <div class="pareto-legend">
         <div class="legend-items">
           <span class="legend-item"><span class="leg-line"></span>Pareto frontier</span>
@@ -388,6 +505,10 @@
     let paretoAxis = "footprint";
     let sortKey = "overall_score";
     let sortDir = -1;
+    let paretoFullscreen = false;
+    let paretoZoom = 1.0;
+    let paretoSelectedModel = null;
+    let lastParetoPts = [];
 
     const ARCH_COLORS = {
       dense: "#38bdf8",
@@ -542,7 +663,7 @@
           ? ` · Frontier ref line: ${shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode)} (${topFrontierRef.overall_score.toFixed(1)})`
           : "";
         const omitNote = hiddenNonProp > 0 ? ` · ${hiddenNonProp} hidden (missing axis value)` : "";
-        subEl.textContent = `${frontier.length} Pareto-optimal ${frontier.length === 1 ? "model" : "models"} (${frontierNames})${refNote}${omitNote} — hover any point for full details.`;
+        subEl.textContent = `${frontier.length} Pareto-optimal ${frontier.length === 1 ? "model" : "models"} (${frontierNames})${refNote}${omitNote} — hover any point or tap to zoom for full details.`;
       }
 
       // Geometry
@@ -843,60 +964,206 @@
 
       svg.innerHTML = out.join("");
 
-      // Wire interactive glassmorphic tooltips
+      // Wire interactive glassmorphic tooltips & touch/click detail selection
+      lastParetoPts = drawOrder;
+      const isTouchLike = () => window.matchMedia("(max-width: 768px), (pointer: coarse)").matches;
       const positionTip = (evt) => {
         const rect = wrap.getBoundingClientRect();
-        const mx = evt.clientX - rect.left;
-        const my = evt.clientY - rect.top;
+        const mx = evt.clientX - rect.left + wrap.scrollLeft;
+        const my = evt.clientY - rect.top + wrap.scrollTop;
         const tw = tip.offsetWidth || 250;
         const th = tip.offsetHeight || 180;
+        const visLeft = wrap.scrollLeft;
+        const visRight = wrap.scrollLeft + wrap.clientWidth;
+        const visTop = wrap.scrollTop;
+        const visBottom = wrap.scrollTop + wrap.clientHeight;
         let left = mx + 16;
-        if (left + tw > rect.width - 8) left = mx - tw - 16;
-        left = Math.max(8, left);
+        if (left + tw > visRight - 8) left = mx - tw - 16;
+        left = Math.max(visLeft + 8, left);
         let top = my - th / 2;
-        if (top + th > rect.height - 8) top = rect.height - th - 8;
-        top = Math.max(8, top);
+        if (top + th > visBottom - 8) top = visBottom - th - 8;
+        top = Math.max(visTop + 8, top);
         tip.style.left = `${left}px`;
         tip.style.top = `${top}px`;
       };
 
-      svg.querySelectorAll(".pt-group").forEach(g => {
-        const p = drawOrder[Number(g.dataset.ptIdx)];
+      const renderTipHtml = (p) => {
         const r = p.r;
         const m = r.model_metadata || {};
         const pil = r.pillars || {};
         const spb = rowScorePerB(r);
         const spbLabel = currentLens === "footprint" ? "Score / TotB" : "Score / EffB";
+        return `
+          <div class="tt-name">${escapeHtml(r.model)}${originFlagHtml(r.model)}</div>
+          ${p.isFrontier ? `<div class="tt-frontier">★ Pareto Frontier</div>` : ""}
+          <div class="tt-grid">
+            <span>Overall Score</span><strong>${r.overall_score.toFixed(2)} / 100</strong>
+            <span>Class · Arch</span><strong>${escapeHtml(rowClass(r))} · ${escapeHtml(m.arch || "—")}</strong>
+            <span>Params</span><strong>${escapeHtml(rowParamsDisplay(r))}</strong>
+            <span>Mode</span><strong>${escapeHtml(m.reasoning_mode || "—")}</strong>
+            <span>Tool Eff</span><strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong>
+            <span>Tok / Case</span><strong>${Math.round(r.tokens_per_case)}</strong>
+            <span>${spbLabel}</span><strong>${spb !== null && spb !== undefined ? spb.toFixed(2) : "—"}</strong>
+          </div>
+          <div class="tt-pillars">
+            <div class="tt-p"><span>P1</span>${(pil.p1_logic_math ?? 0).toFixed(1)}</div>
+            <div class="tt-p"><span>P2</span>${(pil.p2_tool_efficiency ?? 0).toFixed(1)}</div>
+            <div class="tt-p"><span>P3</span>${(pil.p3_planning ?? 0).toFixed(1)}</div>
+            <div class="tt-p"><span>P4</span>${(pil.p4_executive ?? 0).toFixed(1)}</div>
+            <div class="tt-p"><span>P5</span>${(pil.p5_working_memory ?? 0).toFixed(1)}</div>
+            <div class="tt-p"><span>P6</span>${(pil.p6_epistemic_safety ?? 0).toFixed(1)}</div>
+          </div>
+        `;
+      };
+
+      svg.querySelectorAll(".pt-group").forEach(g => {
+        const p = drawOrder[Number(g.dataset.ptIdx)];
+        if (paretoSelectedModel && p.r.model === paretoSelectedModel) {
+          g.classList.add("is-selected");
+        }
         g.addEventListener("mouseenter", (evt) => {
-          tip.innerHTML = `
-            <div class="tt-name">${escapeHtml(r.model)}${originFlagHtml(r.model)}</div>
-            ${p.isFrontier ? `<div class="tt-frontier">★ Pareto Frontier</div>` : ""}
-            <div class="tt-grid">
-              <span>Overall Score</span><strong>${r.overall_score.toFixed(2)} / 100</strong>
-              <span>Class · Arch</span><strong>${escapeHtml(rowClass(r))} · ${escapeHtml(m.arch || "—")}</strong>
-              <span>Params</span><strong>${escapeHtml(rowParamsDisplay(r))}</strong>
-              <span>Mode</span><strong>${escapeHtml(m.reasoning_mode || "—")}</strong>
-              <span>Tool Eff</span><strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong>
-              <span>Tok / Case</span><strong>${Math.round(r.tokens_per_case)}</strong>
-              <span>${spbLabel}</span><strong>${spb !== null && spb !== undefined ? spb.toFixed(2) : "—"}</strong>
-            </div>
-            <div class="tt-pillars">
-              <div class="tt-p"><span>P1</span>${(pil.p1_logic_math ?? 0).toFixed(1)}</div>
-              <div class="tt-p"><span>P2</span>${(pil.p2_tool_efficiency ?? 0).toFixed(1)}</div>
-              <div class="tt-p"><span>P3</span>${(pil.p3_planning ?? 0).toFixed(1)}</div>
-              <div class="tt-p"><span>P4</span>${(pil.p4_executive ?? 0).toFixed(1)}</div>
-              <div class="tt-p"><span>P5</span>${(pil.p5_working_memory ?? 0).toFixed(1)}</div>
-              <div class="tt-p"><span>P6</span>${(pil.p6_epistemic_safety ?? 0).toFixed(1)}</div>
-            </div>
-          `;
+          if (isTouchLike()) return;
+          tip.innerHTML = renderTipHtml(p);
           tip.classList.add("show");
           positionTip(evt);
         });
-        g.addEventListener("mousemove", positionTip);
+        g.addEventListener("mousemove", (evt) => {
+          if (isTouchLike()) return;
+          positionTip(evt);
+        });
         g.addEventListener("mouseleave", () => {
           tip.classList.remove("show");
         });
+        g.addEventListener("click", (evt) => {
+          if (isTouchLike() && !paretoFullscreen) {
+            evt.stopPropagation();
+            paretoSelectedModel = p.r.model;
+            openParetoFullscreen();
+            return;
+          }
+          evt.stopPropagation();
+          paretoSelectedModel = (paretoSelectedModel === p.r.model) ? null : p.r.model;
+          updateParetoSelection();
+        });
       });
+      updateParetoSelection();
+      if (paretoFullscreen) applyParetoFullscreenSize(false);
+    }
+
+    function updateParetoSelection() {
+      const svg = document.getElementById("pareto-svg");
+      const bar = document.getElementById("pareto-detail-bar");
+      if (!svg || !bar) return;
+      let selectedPt = null;
+      svg.querySelectorAll(".pt-group").forEach(g => {
+        const p = lastParetoPts[Number(g.dataset.ptIdx)];
+        const hit = Boolean(p && paretoSelectedModel && p.r.model === paretoSelectedModel);
+        g.classList.toggle("is-selected", hit);
+        if (hit) selectedPt = p;
+      });
+      if (!selectedPt) {
+        bar.className = "pareto-detail-bar is-empty" + (paretoFullscreen ? " show" : "");
+        bar.textContent = "Tap any model point to inspect its 6-pillar breakdown · Drag to pan · Use − / + to zoom";
+        return;
+      }
+      const r = selectedPt.r;
+      const m = r.model_metadata || {};
+      const pil = r.pillars || {};
+      const spb = rowScorePerB(r);
+      const spbLabel = currentLens === "footprint" ? "Score/TotB" : "Score/EffB";
+      bar.className = "pareto-detail-bar show";
+      bar.innerHTML = `
+        <div class="pdb-head">
+          <div class="pdb-title">
+            <span>${escapeHtml(r.model)}${originFlagHtml(r.model)}</span>
+            ${selectedPt.isFrontier ? `<span class="tt-frontier" style="margin:0">★ Pareto Frontier</span>` : ""}
+          </div>
+          <button type="button" class="pdb-clear" id="pdb-clear-btn" aria-label="Clear selected model">✕</button>
+        </div>
+        <div class="pdb-stats">
+          <span>Overall <strong>${r.overall_score.toFixed(2)}</strong></span>
+          <span>${escapeHtml(rowClass(r))} · ${escapeHtml(m.arch || "—")}</span>
+          <span>Params <strong>${escapeHtml(rowParamsDisplay(r))}</strong></span>
+          <span>Tool Eff <strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong></span>
+          <span>Tok/Case <strong>${Math.round(r.tokens_per_case)}</strong></span>
+          <span>${spbLabel} <strong>${spb !== null && spb !== undefined ? spb.toFixed(2) : "—"}</strong></span>
+        </div>
+        <div class="pdb-pillars">
+          <div class="pdb-p"><span>P1</span>${(pil.p1_logic_math ?? 0).toFixed(1)}</div>
+          <div class="pdb-p"><span>P2</span>${(pil.p2_tool_efficiency ?? 0).toFixed(1)}</div>
+          <div class="pdb-p"><span>P3</span>${(pil.p3_planning ?? 0).toFixed(1)}</div>
+          <div class="pdb-p"><span>P4</span>${(pil.p4_executive ?? 0).toFixed(1)}</div>
+          <div class="pdb-p"><span>P5</span>${(pil.p5_working_memory ?? 0).toFixed(1)}</div>
+          <div class="pdb-p"><span>P6</span>${(pil.p6_epistemic_safety ?? 0).toFixed(1)}</div>
+        </div>
+      `;
+      const clr = document.getElementById("pdb-clear-btn");
+      if (clr) {
+        clr.addEventListener("click", () => {
+          paretoSelectedModel = null;
+          updateParetoSelection();
+        });
+      }
+    }
+
+    function applyParetoFullscreenSize(recenter) {
+      const svg = document.getElementById("pareto-svg");
+      const wrap = document.getElementById("pareto-wrap");
+      const lbl = document.getElementById("pareto-zoom-reset");
+      if (!svg || !wrap) return;
+      if (!paretoFullscreen) {
+        svg.style.removeProperty("--pareto-fs-w");
+        return;
+      }
+      const baseW = Math.max(wrap.clientWidth - 16, 860);
+      const targetW = Math.round(baseW * paretoZoom);
+      svg.style.setProperty("--pareto-fs-w", `${targetW}px`);
+      if (lbl) lbl.textContent = `${Math.round(paretoZoom * 100)}%`;
+      if (recenter && targetW > wrap.clientWidth) {
+        requestAnimationFrame(() => {
+          wrap.scrollLeft = Math.max(0, Math.round((targetW - wrap.clientWidth) * 0.35));
+        });
+      }
+    }
+
+    function openParetoFullscreen() {
+      const sec = document.getElementById("pareto-section");
+      const tip = document.getElementById("pareto-tooltip");
+      if (!sec || paretoFullscreen) return;
+      paretoFullscreen = true;
+      paretoZoom = 1.0;
+      sec.classList.add("is-fullscreen");
+      document.body.style.overflow = "hidden";
+      if (tip) tip.classList.remove("show");
+      updateParetoSelection();
+      applyParetoFullscreenSize(true);
+    }
+
+    function closeParetoFullscreen() {
+      const sec = document.getElementById("pareto-section");
+      const tip = document.getElementById("pareto-tooltip");
+      if (!sec || !paretoFullscreen) return;
+      paretoFullscreen = false;
+      paretoZoom = 1.0;
+      sec.classList.remove("is-fullscreen");
+      document.body.style.overflow = "";
+      if (tip) tip.classList.remove("show");
+      applyParetoFullscreenSize(false);
+      updateParetoSelection();
+    }
+
+    function setParetoZoom(nextZoom) {
+      const wrap = document.getElementById("pareto-wrap");
+      const prevRatio = wrap && wrap.scrollWidth > wrap.clientWidth
+        ? (wrap.scrollLeft + wrap.clientWidth / 2) / wrap.scrollWidth
+        : 0.5;
+      paretoZoom = Math.max(0.8, Math.min(2.4, Math.round(nextZoom * 4) / 4));
+      applyParetoFullscreenSize(false);
+      if (wrap && wrap.scrollWidth > wrap.clientWidth) {
+        requestAnimationFrame(() => {
+          wrap.scrollLeft = Math.max(0, Math.round(prevRatio * wrap.scrollWidth - wrap.clientWidth / 2));
+        });
+      }
     }
 
     function rowClass(r) {
@@ -1093,6 +1360,29 @@
           }
           render();
         });
+      });
+      document.getElementById("pareto-expand-btn").addEventListener("click", openParetoFullscreen);
+      document.getElementById("pareto-mobile-hint").addEventListener("click", (evt) => {
+        evt.stopPropagation();
+        openParetoFullscreen();
+      });
+      document.getElementById("pareto-close-btn").addEventListener("click", closeParetoFullscreen);
+      document.getElementById("pareto-zoom-in").addEventListener("click", () => setParetoZoom(paretoZoom + 0.25));
+      document.getElementById("pareto-zoom-out").addEventListener("click", () => setParetoZoom(paretoZoom - 0.25));
+      document.getElementById("pareto-zoom-reset").addEventListener("click", () => setParetoZoom(1.0));
+      document.getElementById("pareto-wrap").addEventListener("click", () => {
+        if (!paretoFullscreen && window.matchMedia("(max-width: 768px), (pointer: coarse)").matches) {
+          openParetoFullscreen();
+        } else if (paretoFullscreen && paretoSelectedModel) {
+          paretoSelectedModel = null;
+          updateParetoSelection();
+        }
+      });
+      document.addEventListener("keydown", (evt) => {
+        if (evt.key === "Escape" && paretoFullscreen) closeParetoFullscreen();
+      });
+      window.addEventListener("resize", () => {
+        if (paretoFullscreen) applyParetoFullscreenSize(false);
       });
       ["f-class", "f-arch", "f-mode", "f-origin", "f-status", "f-search"].forEach(id => {
         document.getElementById(id).addEventListener("input", render);
