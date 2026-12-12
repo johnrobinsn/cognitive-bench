@@ -30,7 +30,7 @@
       font-family: var(--sans);
       line-height: 1.55;
     }
-    .wrap { max-width: 1720px; margin: 0 auto; padding: 32px 24px 64px; }
+    .wrap { max-width: min(1920px, 98vw); margin: 0 auto; padding: 28px 16px 64px; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 26px; }
     .brand h1 { margin: 0 0 6px; font-size: 2.1rem; letter-spacing: -0.03em; }
     .brand h1 span { color: var(--accent); }
@@ -302,11 +302,19 @@
     }
     .filters .f-group { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
     .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    @media (max-width: 1620px) {
-      table { font-size: 0.79rem; }
-      th, td { padding: 8px 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    @media (max-width: 1680px) {
+      table { font-size: 0.77rem; }
+      th, td { padding: 7px 4px; }
+      th { font-size: 0.70rem; letter-spacing: 0.03em; }
+      .pill { padding: 1px 5px; font-size: 0.69rem; }
+      .score-main { font-size: 0.86rem; }
+    }
+    @media (max-width: 1480px) {
+      table { font-size: 0.74rem; }
+      th, td { padding: 6px 3px; }
+      th { font-size: 0.67rem; letter-spacing: 0.01em; }
     }
     th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
     th {
@@ -319,7 +327,7 @@
     tr.is-frontier td:first-child { border-left: 3px solid var(--rose); }
     tr.is-frontier td { background: rgba(251,113,133,0.035); }
     .pill {
-      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.73rem;
+      display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 0.72rem;
       font-family: var(--mono); background: var(--surface-2); border: 1px solid var(--border);
     }
     .pill.featherweight { color: var(--accent); border-color: rgba(56,189,248,0.4); }
@@ -1550,12 +1558,14 @@
         const vcls = r.verification_kind === "verified" ? "verified" : (r.verification_kind === "disputed" ? "disputed" : "");
         const isProp = m.arch === "proprietary";
         const rowCls = isProp ? "is-frontier" : (wc === "featherweight" ? "is-feather" : "");
-        const runsBadge = (r.n_runs && r.n_runs > 1) ? `<span class="runs-badge">${r.n_runs}×</span>` : "";
+        const runsBadge = (r.n_runs && r.n_runs > 1) ? `<span class="runs-badge" title="${r.n_runs} runs across ${r.n_seeds || 1} seed(s) — click to view log">${r.n_runs}×</span>` : "";
+        const compactParams = isProp ? 'closed' : rowParamsDisplay(r).replace(/\s*(?:tot|eff)\b/g, "");
+        const compactStatus = r.verification_kind === "verified" ? "✓ verified" : (r.verification_kind === "disputed" ? "⚠ disputed" : "baseline");
         return `
           <tr class="${rowCls}">
             <td><button type="button" class="model-link" data-row-idx="${idx}" title="Click to inspect submission log & per-seed scores">${escapeHtml(r.model)}</button>${originFlagHtml(r.model)}${runsBadge}</td>
             <td><span class="pill ${isProp ? 'frontier' : wc}">${isProp ? '★ frontier' : wc}</span> <span class="pill">${m.arch}</span></td>
-            <td class="num">${isProp ? 'closed' : rowParamsDisplay(r)}</td>
+            <td class="num" title="${escapeHtml(isProp ? 'closed' : rowParamsDisplay(r))}">${compactParams}</td>
             <td><span class="pill">${m.reasoning_mode}</span></td>
             <td class="score-main">${r.overall_score.toFixed(2)}</td>
             <td class="num">${(p.p1_logic_math ?? 0).toFixed(1)}</td>
@@ -1567,7 +1577,7 @@
             <td class="num">${r.tool_efficiency_pct !== null ? r.tool_efficiency_pct.toFixed(1) + '%' : '—'}</td>
             <td class="num">${Math.round(r.tokens_per_case)}</td>
             <td class="num">${spb !== null && spb !== undefined ? spb.toFixed(2) : '—'}</td>
-            <td><span class="pill ${vcls}">${r.verification}</span></td>
+            <td><span class="pill ${vcls}" title="${escapeHtml(r.verification)}">${compactStatus}</span></td>
           </tr>
         `;
       }).join("");
