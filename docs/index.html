@@ -1577,7 +1577,7 @@
     }
 
     async function init() {
-      const res = await fetch("data/leaderboard.json");
+      const res = await fetch("data/leaderboard.json", { cache: "no-store" });
       DATA = await res.json();
       const sel = document.getElementById("version-select");
       sel.innerHTML = DATA.versions.map(v => `<option value="${v}">v${v}</option>`).join("");
