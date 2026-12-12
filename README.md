@@ -37,28 +37,58 @@ Modern "small" models optimize hardware budgets in **opposite directions**, so a
 CognitiveBench therefore records **both `total_params_b` and `effective_active_params_b`** on every scorecard and provides a one-click toggle on the [interactive dashboard](https://johnrobinsn.github.io/cognitive-bench/) using the same `≤ 4.5B` / `4.5–15B` / `15–40B` / `> 40B` cutoffs:
 
 - **Footprint (Total Weights — Default):** Answers *"What fits in a `≤ 4.5B` edge/local RAM budget?"* (Karpathy's *"bits on the von Neumann probe"* lens). Keeps `56.8B` MoE+PLE and `21B` MoE models out of Featherweight while still displaying looped compute (`Tot/Eff`) on every row.
-- **Compute (Active FLOPs/tok — Toggle):** Answers *"What runs at `≤ 4.5B` decode speed/compute per token?"* — spotlighting `Qwen4-35B-A3B` (`3.8B` active, `90.74`), `Gemma-4-E4B` (`4.5B` active, `83.54`), and `gpt-oss-20b` (`3.6B` active, `69.99`), while moving 2× looped models up to `Lightweight`.
+- **Compute (Active FLOPs/tok — Toggle):** Answers *"What runs at `≤ 4.5B` decode speed/compute per token?"* — spotlighting `Qwen4-35B-A3B` (`3.8B` active, `90.95`), `Gemma-4-E4B` (`4.5B` active, `83.87`), and `gpt-oss-20b` (`3.6B` active, `69.62`), while moving 2× looped models up to `Lightweight`.
 
 ---
 
-## Featherweight Spotlight — `≤ 4.5B` Total Weights (`v0.2.0-rfc`, `seed=202601`)
+## Featherweight Spotlight — `≤ 4.5B` Total Weights (`v0.2.0-rfc`, 2-seed median `s202601` + `s202602`)
 
-> **Cognitive Core Challenge (Footprint lens):** Current Featherweight leader **Nanbeige/Nanbeige4.3-3B (thinking)** (**84.50**, `4.17B` total / `7.32B` 2×-looped eff) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**95.79**) by **11.29 pts** at **6.5× fewer total parameters** (burning **2.2× more thinking tokens/case**). Switch to the **Compute lens** on the [interactive dashboard](https://johnrobinsn.github.io/cognitive-bench/) to compare by active FLOPs/token (`Qwen4-35B-A3B-FP8` leads at `90.74` with `3.8B` active / `56.8B` total).
+> **Cognitive Core Challenge (Footprint lens):** Current Featherweight leader **Nanbeige/Nanbeige4.3-3B (thinking)** (**84.30**, `7.32B eff / 4.17B tot`) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**93.83**) by **9.53 pts** at **6.5× fewer total parameters** (burning **2.0× more thinking tokens/case**). Switch to the **Compute lens** on the [interactive dashboard](https://johnrobinsn.github.io/cognitive-bench/) or click any model row to inspect per-seed submission logs.
 
 | Rank | Model | Arch | Params (Tot/Eff) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/TotB | Status |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| #1 | **Nanbeige/Nanbeige4.3-3B (thinking)** | `looped` | 4.17B tot / 7.32B eff | `thinking` | **84.50** | 65.4 | 92.9 | 87.5 | 77.1 | 91.8 | 92.3 | 86.2% | 3705 | 20.26 | baseline |
-| #2 | **Nanbeige/Nanbeige4.3-3B (direct)** | `looped` | 4.17B tot / 7.32B eff | `direct` | **68.49** | 40.8 | 74.8 | 62.5 | 87.2 | 53.4 | 92.3 | 76.6% | 954 | 16.42 | baseline |
-| #3 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **57.87** | 40.0 | 70.2 | 66.7 | 59.7 | 49.0 | 61.5 | 61.0% | 1271 | 14.47 | baseline |
-| #4 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **55.62** | 62.3 | 66.7 | 54.2 | 40.4 | 41.0 | 69.2 | 58.6% | 5118 | 13.90 | baseline |
-| #5 | **microsoft/Phi-4-mini-reasoning (thinking)** | `dense` | 3.84B | `thinking` | **29.04** | 35.4 | 0.0 | 41.7 | 15.4 | 31.8 | 50.0 | 9.0% | 5060 | 7.56 | baseline |
-| #6 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **23.31** | 27.7 | 3.4 | 16.7 | 14.2 | 12.5 | 65.4 | 10.8% | 952 | 7.77 | baseline |
-| #7 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **20.61** | 25.4 | 0.0 | 29.2 | 0.0 | 11.4 | 57.7 | 7.7% | 3727 | 6.87 | baseline |
-| #8 | **microsoft/Phi-4-mini-instruct (direct)** | `dense` | 3.84B | `direct` | **19.35** | 23.1 | 0.0 | 25.0 | 0.0 | 21.9 | 46.1 | 6.4% | 346 | 5.04 | baseline |
-| #9 | **Rhine-AI/basil-1b (thinking)** | `looped` | 1B tot / 1.78B eff | `thinking` | **13.48** | 39.2 | 0.0 | 0.0 | 3.9 | 7.1 | 30.8 | 3.9% | 941 | 13.48 | baseline |
-| #10 | **allenai/OLMo-2-0425-1B-Instruct (direct)** | `dense` | 1.48B | `direct` | **9.16** | 15.4 | 0.0 | 0.0 | 0.0 | 5.0 | 34.6 | 3.9% | 294 | 6.19 | baseline |
-| #11 | **Rhine-AI/basil-1b (direct)** | `looped` | 1B tot / 1.78B eff | `direct` | **6.55** | 11.5 | 0.0 | 0.0 | 0.0 | 0.8 | 26.9 | 0.0% | 275 | 6.55 | baseline |
+| #1 | **Nanbeige/Nanbeige4.3-3B (thinking)** | `looped` | 7.32B eff / 4.17B tot | `thinking` | **84.30** | 65.4 | 93.8 | 89.6 | 74.3 | 90.3 | 92.3 | 86.9% | 3538 | 20.22 | baseline (2 seeds) (2s) |
+| #2 | **Nanbeige/Nanbeige4.3-3B (direct)** | `looped` | 7.32B eff / 4.17B tot | `direct` | **71.23** | 43.5 | 86.2 | 64.6 | 86.7 | 54.1 | 92.3 | 81.0% | 964 | 17.08 | ✓ verified (2× · 2 seeds) (2s) |
+| #3 | **Qwen/Qwen3.5-4B (direct)** | `dense` | 4B | `direct` | **60.58** | 44.2 | 70.5 | 70.8 | 65.3 | 49.1 | 63.5 | 65.7% | 1174 | 15.14 | ✓ verified (2× · 2 seeds) (2s) |
+| #4 | **Qwen/Qwen3.5-4B (thinking)** | `dense` | 4B | `thinking` | **57.55** | 60.4 | 67.7 | 56.2 | 41.9 | 44.1 | 75.0 | 57.5% | 5358 | 14.39 | ✓ verified (2× · 2 seeds) (2s) |
+| #5 | **microsoft/Phi-4-mini-reasoning (thinking)** | `dense` | 3.84B | `thinking` | **29.57** | 33.5 | 1.4 | 43.8 | 15.4 | 33.5 | 50.0 | 9.6% | 5076 | 7.70 | baseline (2 seeds) (2s) |
+| #6 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 3B | `direct` | **22.90** | 35.4 | 3.4 | 16.7 | 7.1 | 11.4 | 63.5 | 8.9% | 1005 | 7.63 | ✓ verified (2× · 2 seeds) (2s) |
+| #7 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 3B | `thinking` | **20.31** | 28.1 | 0.0 | 27.1 | 0.0 | 11.0 | 55.8 | 7.7% | 3618 | 6.77 | ✓ verified (2× · 2 seeds) (2s) |
+| #8 | **microsoft/Phi-4-mini-instruct (direct)** | `dense` | 3.84B | `direct` | **19.18** | 25.0 | 0.0 | 25.0 | 0.0 | 17.0 | 48.1 | 6.4% | 331 | 4.99 | baseline (2 seeds) (2s) |
+| #9 | **Rhine-AI/basil-1b (thinking)** | `looped` | 1.78B eff / 1B tot | `thinking` | **11.80** | 31.2 | 0.0 | 0.0 | 1.9 | 8.9 | 28.8 | 3.9% | 907 | 11.80 | baseline (2 seeds) (2s) |
+| #10 | **allenai/OLMo-2-0425-1B-Instruct (direct)** | `dense` | 1.48B | `direct` | **8.33** | 10.8 | 0.0 | 0.0 | 0.0 | 4.6 | 34.6 | 2.6% | 279 | 5.63 | baseline (2 seeds) (2s) |
+| #11 | **Rhine-AI/basil-1b (direct)** | `looped` | 1.78B eff / 1B tot | `direct` | **7.91** | 13.5 | 0.0 | 2.1 | 1.9 | 3.1 | 26.9 | 1.3% | 318 | 7.91 | baseline (2 seeds) (2s) |
 
+---
+
+## Overall Open Board — by Total Weights (`v0.2.0-rfc`, 2-seed median across open models)
+
+| Model | Class | Arch | Params (Tot/Eff) | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Score/TotB | Status |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **anthropic/claude-fable-5-2 (thinking)** | ★ frontier | `proprietary` | closed | `thinking` | **100.00** | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0% | 581 | — | baseline |
+| **anthropic/claude-opus-4-6 (thinking)** | ★ frontier | `proprietary` | closed | `thinking` | **97.06** | 90.4 | 95.8 | 100.0 | 96.2 | 100.0 | 100.0 | 98.7% | 1512 | — | baseline |
+| **anthropic/claude-opus-4-6 (direct)** | ★ frontier | `proprietary` | closed | `direct` | **96.05** | 80.8 | 99.4 | 100.0 | 96.2 | 100.0 | 100.0 | 99.6% | 709 | — | baseline |
+| **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `dense` | 27B | `thinking` | **93.83** | 81.9 | 93.8 | 93.8 | 97.4 | 100.0 | 96.2 | 95.9% | 1797 | 3.48 | ✓ verified (2× · 2 seeds) (2s) |
+| **Qwen/Qwen4-35B-A3B-FP8 (thinking)** | heavyweight | `moe` | 3.8B eff / 56.8B tot | `thinking` | **90.95** | 83.8 | 91.7 | 97.9 | 75.3 | 97.1 | 100.0 | 85.4% | 1202 | 1.60 | baseline (2 seeds) (2s) |
+| **thinkingmachines/Inkling-2-Mini** | middleweight | `moe-looped` | 5.4B eff / 26.4B tot | `thinking` | **89.41** | 80.8 | 93.8 | 89.6 | 81.7 | 96.4 | 94.2 | 90.8% | 2970 | 3.39 | ✓ verified (2× · 2 seeds) (2s) |
+| **Nanbeige/Nanbeige4.3-3B (thinking)** | featherweight | `looped` | 7.32B eff / 4.17B tot | `thinking` | **84.30** | 65.4 | 93.8 | 89.6 | 74.3 | 90.3 | 92.3 | 86.9% | 3538 | 20.22 | baseline (2 seeds) (2s) |
+| **google/gemma-4-E4B-it (thinking)** | lightweight | `dense` | 4.5B eff / 8B tot | `thinking` | **83.87** | 68.1 | 93.1 | 95.8 | 75.0 | 75.0 | 96.2 | 77.3% | 3694 | 10.48 | ✓ verified (2× · 2 seeds) (2s) |
+| **Qwen/Qwen4-35B-A3B-FP8 (direct)** | heavyweight | `moe` | 3.8B eff / 56.8B tot | `direct` | **80.39** | 51.2 | 97.2 | 83.3 | 85.4 | 65.2 | 100.0 | 89.6% | 713 | 1.42 | baseline (2 seeds) (2s) |
+| **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `dense` | 27B | `direct` | **76.27** | 71.2 | 78.9 | 77.1 | 66.8 | 63.7 | 100.0 | 75.9% | 793 | 2.82 | ✓ verified (2× · 2 seeds) (2s) |
+| **Nanbeige/Nanbeige4.3-3B (direct)** | featherweight | `looped` | 7.32B eff / 4.17B tot | `direct` | **71.23** | 43.5 | 86.2 | 64.6 | 86.7 | 54.1 | 92.3 | 81.0% | 964 | 17.08 | ✓ verified (2× · 2 seeds) (2s) |
+| **google/gemma-4-E2B-it (thinking)** | lightweight | `dense` | 2.33B eff / 5.12B tot | `thinking` | **70.37** | 61.5 | 66.4 | 81.2 | 54.7 | 58.3 | 100.0 | 60.1% | 4346 | 13.74 | ✓ verified (2× · 2 seeds) (2s) |
+| **openai/gpt-oss-20b (thinking)** | middleweight | `moe` | 3.6B eff / 21B tot | `thinking` | **69.62** | 61.3 | 55.6 | 87.5 | 60.0 | 66.7 | 86.5 | 57.9% | 2923 | 3.32 | baseline (2 seeds) (2s) |
+| **google/gemma-4-E4B-it (direct)** | lightweight | `dense` | 4.5B eff / 8B tot | `direct` | **62.85** | 65.8 | 65.5 | 72.9 | 39.8 | 40.8 | 92.3 | 57.3% | 692 | 7.86 | ✓ verified (2× · 2 seeds) (2s) |
+| **Qwen/Qwen3.5-4B (direct)** | featherweight | `dense` | 4B | `direct` | **60.58** | 44.2 | 70.5 | 70.8 | 65.3 | 49.1 | 63.5 | 65.7% | 1174 | 15.14 | ✓ verified (2× · 2 seeds) (2s) |
+| **Qwen/Qwen3.5-4B (thinking)** | featherweight | `dense` | 4B | `thinking` | **57.55** | 60.4 | 67.7 | 56.2 | 41.9 | 44.1 | 75.0 | 57.5% | 5358 | 14.39 | ✓ verified (2× · 2 seeds) (2s) |
+| **google/gemma-4-E2B-it (direct)** | lightweight | `dense` | 2.33B eff / 5.12B tot | `direct` | **54.30** | 50.8 | 55.3 | 52.1 | 44.4 | 30.9 | 92.3 | 49.2% | 745 | 10.61 | ✓ verified (2× · 2 seeds) (2s) |
+| **microsoft/Phi-4-mini-reasoning (thinking)** | featherweight | `dense` | 3.84B | `thinking` | **29.57** | 33.5 | 1.4 | 43.8 | 15.4 | 33.5 | 50.0 | 9.6% | 5076 | 7.70 | baseline (2 seeds) (2s) |
+| **HuggingFaceTB/SmolLM3-3B (direct)** | featherweight | `dense` | 3B | `direct` | **22.90** | 35.4 | 3.4 | 16.7 | 7.1 | 11.4 | 63.5 | 8.9% | 1005 | 7.63 | ✓ verified (2× · 2 seeds) (2s) |
+| **HuggingFaceTB/SmolLM3-3B (thinking)** | featherweight | `dense` | 3B | `thinking` | **20.31** | 28.1 | 0.0 | 27.1 | 0.0 | 11.0 | 55.8 | 7.7% | 3618 | 6.77 | ✓ verified (2× · 2 seeds) (2s) |
+| **microsoft/Phi-4-mini-instruct (direct)** | featherweight | `dense` | 3.84B | `direct` | **19.18** | 25.0 | 0.0 | 25.0 | 0.0 | 17.0 | 48.1 | 6.4% | 331 | 4.99 | baseline (2 seeds) (2s) |
+| **Rhine-AI/basil-1b (thinking)** | featherweight | `looped` | 1.78B eff / 1B tot | `thinking` | **11.80** | 31.2 | 0.0 | 0.0 | 1.9 | 8.9 | 28.8 | 3.9% | 907 | 11.80 | baseline (2 seeds) (2s) |
+| **allenai/OLMo-2-0425-1B-Instruct (direct)** | featherweight | `dense` | 1.48B | `direct` | **8.33** | 10.8 | 0.0 | 0.0 | 0.0 | 4.6 | 34.6 | 2.6% | 279 | 5.63 | baseline (2 seeds) (2s) |
+| **Rhine-AI/basil-1b (direct)** | featherweight | `looped` | 1.78B eff / 1B tot | `direct` | **7.91** | 13.5 | 0.0 | 2.1 | 1.9 | 3.1 | 26.9 | 1.3% | 318 | 7.91 | baseline (2 seeds) (2s) |
 ---
 
 ## Overall Open Board — by Total Weights (`v0.2.0-rfc`, `seed=202601`)
