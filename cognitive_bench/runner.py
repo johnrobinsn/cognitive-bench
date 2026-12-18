@@ -17,8 +17,9 @@ from cognitive_bench.types import CaseResult, PillarSummary
 
 DEFAULT_PUBLIC_SEED = 202601
 
-VALID_ARCHS = ("dense", "moe", "looped", "moe-looped", "proprietary", "unknown")
+VALID_ARCHS = ("dense", "hybrid", "moe", "looped", "looped-hybrid", "moe-looped", "proprietary", "unknown")
 VALID_REASONING_MODES = ("direct", "thinking", "auto")
+VALID_SAMPLING_PROFILES = ("canonical", "recommended")
 
 
 def classify_weight_class(
@@ -84,13 +85,18 @@ async def run_benchmark(
     total_params_b: float | None = None,
     loop_factor: float = 1.0,
     effective_active_params_b: float | None = None,
+    kv_bytes_per_token: float | None = None,
     reasoning_mode: str = "auto",
+    sampling_profile: str = "canonical",
+    temperature: float | None = None,
     submitted_by: str = "",
     max_tokens: int | None = None,
     dump_traces: bool = False,
     on_case_done: Any = None,
 ) -> dict[str, Any]:
     resolved_max_tokens = max_tokens if max_tokens is not None else (8192 if reasoning_mode == "thinking" else 4096)
+    resolved_profile = sampling_profile if sampling_profile in VALID_SAMPLING_PROFILES else "canonical"
+    resolved_temp = float(temperature) if temperature is not None else (0.6 if resolved_profile == "recommended" else 0.0)
     mods, tasks = build_benchmark_tasks(seed=seed, pillars=pillars)
     title_by_id = {m.PILLAR_ID: m.PILLAR_TITLE for m in mods}
     sem = asyncio.Semaphore(max(1, concurrency))
@@ -99,7 +105,13 @@ async def run_benchmark(
     async def _run_one(task: BenchTask) -> CaseResult:
         async with sem:
             try:
-                res = await run_task(task, client, oracle=oracle, min_max_tokens=resolved_max_tokens)
+                res = await run_task(
+                    task,
+                    client,
+                    oracle=oracle,
+                    min_max_tokens=resolved_max_tokens,
+                    temperature=resolved_temp,
+                )
             except Exception as exc:
                 res = CaseResult(
                     case_id=task.case_id,
@@ -153,17 +165,39 @@ async def run_benchmark(
     all_effs = [r.efficiency for r in results if r.efficiency is not None]
     overall_eff = round(sum(all_effs) / len(all_effs) * 100.0, 2) if all_effs else None
     total_tokens = sum(r.completion_tokens for r in results)
+    tokens_per_case = round(total_tokens / max(1, total_cases), 1)
     avg_latency_ms = round(sum(r.latency_ms for r in results) / max(1, total_cases), 1)
     integrity_failures = sum(1 for r in results if not r.integrity_ok)
+    integrity_failure_rate_pct = round(integrity_failures / max(1, total_cases) * 100.0, 2)
+    # Non-loop accuracy: equal-weight macro-average across pillars conditioned on integrity_ok == True
+    non_loop_pillar_scores: list[float] = []
+    for mod in mods:
+        clean_prs = [r for r in by_pillar[mod.PILLAR_ID] if r.integrity_ok]
+        if clean_prs:
+            non_loop_pillar_scores.append(round(sum(r.score for r in clean_prs) / len(clean_prs) * 100.0, 2))
+    non_loop_accuracy = (
+        round(sum(non_loop_pillar_scores) / len(non_loop_pillar_scores), 2)
+        if non_loop_pillar_scores
+        else 0.0
+    )
     weight_class, eff_active_b = classify_weight_class(
         arch=arch,
         active_params_b=active_params_b,
         loop_factor=loop_factor,
         effective_active_params_b=effective_active_params_b,
     )
-    resolved_total_b = total_params_b if total_params_b is not None else (active_params_b if arch == "dense" else None)
+    resolved_total_b = (
+        total_params_b
+        if total_params_b is not None
+        else (active_params_b if arch in ("dense", "hybrid") else None)
+    )
     score_per_b = (
         round(overall_score / eff_active_b, 2)
+        if eff_active_b is not None and eff_active_b > 0
+        else None
+    )
+    compute_per_case_t = (
+        round((eff_active_b * (total_tokens / max(1, total_cases))) / 1000.0, 3)
         if eff_active_b is not None and eff_active_b > 0
         else None
     )
@@ -190,11 +224,14 @@ async def run_benchmark(
             "total_params_b": resolved_total_b,
             "loop_factor": loop_factor,
             "effective_active_params_b": eff_active_b,
+            "kv_bytes_per_token": kv_bytes_per_token,
             "reasoning_mode": reasoning_mode,
         },
         "eval_config": {
             "max_tokens": resolved_max_tokens,
             "concurrency": concurrency,
+            "sampling_profile": resolved_profile,
+            "temperature": resolved_temp,
         },
         "active_params_b": active_params_b,
         "summary": {
@@ -204,10 +241,13 @@ async def run_benchmark(
             "pass_rate_pct": round(total_passed / max(1, total_cases) * 100.0, 2),
             "tool_efficiency_pct": overall_eff,
             "score_per_active_b": score_per_b,
+            "compute_per_case_t": compute_per_case_t,
             "avg_latency_ms": avg_latency_ms,
             "total_completion_tokens": total_tokens,
-            "tokens_per_case": round(total_tokens / max(1, total_cases), 1),
+            "tokens_per_case": tokens_per_case,
             "integrity_failures": integrity_failures,
+            "integrity_failure_rate_pct": integrity_failure_rate_pct,
+            "non_loop_accuracy": non_loop_accuracy,
             "wall_seconds": wall_s,
         },
         "pillars": [dataclasses.asdict(ps) for ps in pillar_summaries],

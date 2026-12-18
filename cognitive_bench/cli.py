@@ -20,6 +20,7 @@ from cognitive_bench.runner import (
     DEFAULT_PUBLIC_SEED,
     VALID_ARCHS,
     VALID_REASONING_MODES,
+    VALID_SAMPLING_PROFILES,
     build_benchmark_tasks,
     run_benchmark,
 )
@@ -61,10 +62,18 @@ def _render_report(console: Console, report: dict[str, Any]) -> None:
     )
     eff_head = f" | Tool Eff: {s['tool_efficiency_pct']:.1f}%" if s["tool_efficiency_pct"] is not None else ""
     spb_head = f" | Score/ActiveB: {s['score_per_active_b']:.2f}" if s["score_per_active_b"] is not None else ""
+    cpc_head = f" | Compute/Case: {s['compute_per_case_t']:.2f}T" if s.get("compute_per_case_t") is not None else ""
+    nl_head = (
+        f" | Non-Loop Acc: {s['non_loop_accuracy']:.2f}%"
+        if s.get("non_loop_accuracy") is not None
+        else ""
+    )
+    if_rate = s.get("integrity_failure_rate_pct")
+    if_str = f"{s['integrity_failures']} ({if_rate:.1f}%)" if if_rate is not None else str(s["integrity_failures"])
     console.print(
         f"[bold green]OVERALL: {s['overall_score']:.2f} / 100[/bold green] "
         f"({s['passed']}/{s['total']} passed, {s['pass_rate_pct']:.1f}%)"
-        f"{cls_head}{eff_head}{spb_head} | Integrity Fails: {s['integrity_failures']} | "
+        f"{cls_head}{eff_head}{spb_head}{cpc_head}{nl_head} | Integrity Fails: {if_str} | "
         f"Tokens: {s['total_completion_tokens']:,} | Wall: {s['wall_seconds']:.1f}s"
     )
 
@@ -94,12 +103,15 @@ def main(argv: list[str] | None = None) -> int:
         help="Minimum per-turn max_tokens budget (default: 8192 for --reasoning-mode thinking, 4096 otherwise)",
     )
     parser.add_argument("--timeout", type=float, default=240.0, help="Per-request HTTP read timeout in seconds")
-    parser.add_argument("--arch", choices=VALID_ARCHS, default="unknown", help="Architecture track: dense, moe, looped, moe-looped, proprietary")
+    parser.add_argument("--arch", choices=VALID_ARCHS, default="unknown", help="Architecture track: dense, hybrid, moe, looped, looped-hybrid, moe-looped, proprietary")
     parser.add_argument("--active-params-b", type=float, default=None, help="Active parameter count per token in billions (for weight class & Score/ActiveB)")
-    parser.add_argument("--total-params-b", type=float, default=None, help="Total parameter count in billions (defaults to active-params-b for dense)")
+    parser.add_argument("--total-params-b", type=float, default=None, help="Total parameter count in billions (defaults to active-params-b for dense/hybrid)")
     parser.add_argument("--loop-factor", type=float, default=1.0, help="Recurrent depth multiplier for looped models (default: 1.0)")
     parser.add_argument("--effective-active-params-b", type=float, default=None, help="Explicit effective active params/token in billions (for partial-core looped models)")
+    parser.add_argument("--kv-bytes-per-token", type=float, default=None, help="BF16/FP16 KV-cache bytes per token at batch=1 (optional memory-bandwidth metadata)")
     parser.add_argument("--reasoning-mode", choices=VALID_REASONING_MODES, default="auto", help="Test-time compute regime: direct, thinking, auto")
+    parser.add_argument("--sampling-profile", choices=VALID_SAMPLING_PROFILES, default="canonical", help="Sampling regime: canonical (default temp=0.0) or recommended (companion diagnostic)")
+    parser.add_argument("--temperature", type=float, default=None, help="Explicit sampling temperature override (defaults to 0.0 for canonical, 0.6 for recommended)")
     parser.add_argument("--submitted-by", default="", help="GitHub handle or org for multi-submission verification")
     parser.add_argument("--output", type=Path, default=None, help="Write JSON scorecard to path")
     parser.add_argument("--dump-traces", action="store_true", help="Include full message traces in JSON output")
@@ -175,7 +187,10 @@ def main(argv: list[str] | None = None) -> int:
                     total_params_b=args.total_params_b,
                     loop_factor=args.loop_factor,
                     effective_active_params_b=args.effective_active_params_b,
+                    kv_bytes_per_token=args.kv_bytes_per_token,
                     reasoning_mode=args.reasoning_mode,
+                    sampling_profile=args.sampling_profile,
+                    temperature=args.temperature,
                     submitted_by=args.submitted_by,
                     max_tokens=args.max_tokens,
                     dump_traces=args.dump_traces,

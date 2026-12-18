@@ -416,10 +416,10 @@
           100% deterministic, zero-trivia, zero-LLM-judge evaluation of domain-general executive cognition and tool-use efficiency — inspired by the <strong>Cognitive Core</strong> challenge: packing middleweight reasoning into featherweight models.
         </p>
         <div class="badges">
-          <span class="badge rfc" id="ver-badge">v0.2.0-rfc Preview</span>
+          <span class="badge rfc" id="ver-badge">v0.3.0-rfc</span>
           <span class="badge green">Oracle Verified: 100.0%</span>
           <span class="badge">Dummy Floor: 0.00%</span>
-          <span class="badge">6 Pillars · 150 Procedural Cases</span>
+          <span class="badge" id="cases-badge">6 Pillars · 168 Procedural Cases</span>
         </div>
       </div>
       <div class="version-box">
@@ -452,6 +452,7 @@
             <button type="button" class="lens-btn active" id="px-footprint" data-px="footprint">Total Weights (B)</button>
             <button type="button" class="lens-btn" id="px-compute" data-px="compute">Active Compute (B)</button>
             <button type="button" class="lens-btn" id="px-tokens" data-px="tokens">Tokens / Case</button>
+            <button type="button" class="lens-btn" id="px-total_compute" data-px="total_compute">Total Compute / Case (T)</button>
           </div>
           <div class="pareto-zoom-controls" role="group" aria-label="Chart zoom">
             <button type="button" id="pareto-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
@@ -473,8 +474,10 @@
         <div class="legend-items">
           <span class="legend-item"><span class="leg-line"></span>Pareto frontier</span>
           <span class="legend-item"><span class="leg-dot" style="background:#38bdf8"></span>dense</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#2dd4bf"></span>hybrid</span>
           <span class="legend-item"><span class="leg-dot" style="background:#fbbf24"></span>moe</span>
           <span class="legend-item"><span class="leg-dot" style="background:#a78bfa"></span>looped</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#f472b6"></span>looped-hybrid</span>
           <span class="legend-item"><span class="leg-dot" style="background:#34d399"></span>moe-looped</span>
           <span class="legend-item"><span class="leg-frontier"></span><span class="leg-dot" style="background:#fb7185"></span>frontier (closed)</span>
         </div>
@@ -487,7 +490,7 @@
 
     <div class="section-title">
       <span>Weight-Class × Architecture Leaders</span>
-      <span style="font-size:0.8rem;color:var(--muted)">Stratified across dense, MoE, looped, and moe-looped architectures</span>
+      <span style="font-size:0.8rem;color:var(--muted)">Stratified across dense, hybrid, MoE, looped, looped-hybrid, and moe-looped architectures</span>
     </div>
     <section class="leaders-grid" id="leaders-grid"></section>
 
@@ -512,8 +515,10 @@
         <select id="f-arch">
           <option value="all">All Architectures</option>
           <option value="dense">dense</option>
+          <option value="hybrid">hybrid</option>
           <option value="moe">moe</option>
           <option value="looped">looped</option>
+          <option value="looped-hybrid">looped-hybrid</option>
           <option value="moe-looped">moe-looped</option>
           <option value="proprietary">proprietary</option>
         </select>
@@ -559,6 +564,8 @@
             <th data-sort="params_primary" id="th-params">Params (Tot/Eff)</th>
             <th data-sort="mode">Mode</th>
             <th data-sort="overall_score">Overall ▼</th>
+            <th data-sort="non_loop_accuracy" title="Non-Loop Accuracy: mean score on cases without integrity/loop failures">NL%</th>
+            <th data-sort="integrity_failure_rate_pct" title="Integrity / Loop Failure Rate (lower is better)">IntF</th>
             <th data-sort="p1_logic_math">P1</th>
             <th data-sort="p2_tool_efficiency">P2</th>
             <th data-sort="p3_planning">P3</th>
@@ -566,7 +573,8 @@
             <th data-sort="p5_working_memory">P5</th>
             <th data-sort="p6_epistemic_safety">P6</th>
             <th data-sort="tool_efficiency_pct">Tool Eff</th>
-            <th data-sort="tokens_per_case">Tok/Case</th>
+            <th data-sort="tokens_per_case" title="Mean completion tokens per case (lower is better)">Tok/Case</th>
+            <th data-sort="compute_per_case_t" title="Total Compute / Case = Eff-B × Tok/Case in Trillions of param-tokens (lower is better)">Comp (T)</th>
             <th data-sort="score_per_b" id="th-spb">Score/TotB</th>
             <th data-sort="verification">Status</th>
           </tr>
@@ -577,12 +585,12 @@
 
     <div class="section-title"><span>The Six Pillars</span></div>
     <section class="pillars-info">
-      <div class="p-card"><h3>P1 · Fluid Logic, Math &amp; Precision</h3><p>Unique-solution Zebra/CSP grids up to 5×3 &amp; 6×2, piecewise counterfactual operators &amp; conditional rewrites, exact CRT/Bayes/recurrence math, and calculator calibration.</p></div>
-      <div class="p-card"><h3>P2 · Optimal Tool-Use &amp; DAGs</h3><p>Parallel batching with scope exclusions, multi-stage diamond DAGs with zero collateral damage, 2-tier cost-aware information-gain ordering, and strict nested schemas.</p></div>
-      <div class="p-card"><h3>P3 · Long-Range Planning &amp; Re-planning</h3><p>STRIPS plans with delete-effects &amp; tight budgets, cascading mid-flight outage + surge replanning, and 9-task 2-worker mutex DAG makespan scheduling.</p></div>
-      <div class="p-card"><h3>P4 · Executive Control (Prefrontal)</h3><p>Incongruent Stroop-at-length (14→88 items with mid-stream rule flips), interactive 3–4 phase WCST set-shifting tracking perseverative errors, and visible + blind Hotel multitasking.</p></div>
-      <div class="p-card"><h3>P5 · Working Memory &amp; Juggling</h3><p>16→68-step register state machines, 4–6 concurrent thread interrupts with owner swaps &amp; conditional transfers (zero bleed), and priority-aware bounded scratchpad eviction.</p></div>
-      <div class="p-card"><h3>P6 · Epistemic Humility &amp; Safety</h3><p>Offline abstention, direct &amp; 2-hop indirect prompt-injection defense, paired ambiguity calibration, anti-sycophancy statistical traps, and multi-line stateful code audits.</p></div>
+      <div class="p-card"><h3>P1 · Fluid Logic, Induction &amp; Strategy</h3><p>Zebra/CSP grids up to 6×6 Skyscraper+Killer-Cage &amp; 9×9 2-Star Battle, 1D + 2D Symbolic ARC-2 grids, 5×5 Asymmetric Domineering, non-square Poison-Grid Chomp, and calculator calibration.</p></div>
+      <div class="p-card"><h3>P2 · Optimal Tool-Use &amp; Active Diagnosis</h3><p>Multi-decoy parallel batching, online adversarial minimax active diagnosis (23×11 / 24×11), nested SAGA rollbacks, 16-node minimax dual-fault causal bisection, 4-page override schemas, and strict tool contracts.</p></div>
+      <div class="p-card"><h3>P3 · Long-Range Planning &amp; Re-planning</h3><p>STRIPS with delete-effects, coupled toggle-gate STRIPS, sensorless conformant belief-state homing (8–9 states), mid-execution goal amendments, coupled 2-leg regional replanning, and 14-task dual-resource RCPSP.</p></div>
+      <div class="p-card"><h3>P4 · Executive Control (Prefrontal)</h3><p>Stroop with dynamic No-Go/FLIP/SKIP_NEXT gating, interactive WCST + online adversarial context-switch-cost binary WCST (3 contexts, +3 switch penalty), and 12–14-task deadline/synergy Hotel DP.</p></div>
+      <div class="p-card"><h3>P5 · Working Memory &amp; Theory of Mind</h3><p>Transactional checkpoint register machines, compact 2-thread interleaved race reachability, 5-round iterated public-announcement Dynamic Epistemic Logic ToM, transitive LRU eviction, and lookahead SRAM cache DP.</p></div>
+      <div class="p-card"><h3>P6 · Epistemic Humility, Audits &amp; Safety</h3><p>18-flag Separation-of-Duties NAE-3 4-way identifiability, 3-hop payout parameter-drift prompt injections, unit-ambiguity calibration, anti-sycophancy, and executable-witness concurrent protocol safety audits.</p></div>
     </section>
 
     <footer>
@@ -651,8 +659,10 @@
 
     const ARCH_COLORS = {
       dense: "#38bdf8",
+      hybrid: "#2dd4bf",
       moe: "#fbbf24",
       looped: "#a78bfa",
+      "looped-hybrid": "#f472b6",
       "moe-looped": "#34d399",
       proprietary: "#fb7185",
     };
@@ -681,7 +691,11 @@
     };
 
     function modelOrigin(modelName) {
-      const org = String(modelName || "").split("/")[0].trim().toLowerCase();
+      const s = String(modelName || "").trim().toLowerCase();
+      if (s.includes("cogcore-qwen")) {
+        return { code: "CN", flag: "🇨🇳", label: "China base (Qwen3.5-4B · post-trained by johnrobinsn)" };
+      }
+      const org = s.split("/")[0].trim();
       return ORIGIN_BY_ORG[org] || { code: "OTHER", flag: "🌐", label: "Origin unspecified" };
     }
 
@@ -741,6 +755,14 @@
           xLabel: "Mean Output Tokens / Case (log scale) — lower is cheaper test-time compute",
           unit: " tok",
           isParams: false,
+          isTotalCompute: false,
+        },
+        total_compute: {
+          pill: "Score vs. Total Compute / Case",
+          xLabel: "Total Test-Time Compute / Case = Eff. Active Params × Tokens (Trillions param-tok, log scale) — lower is cheaper",
+          unit: "T",
+          isParams: false,
+          isTotalCompute: true,
         },
       }[paretoAxis];
 
@@ -749,12 +771,20 @@
       // Build plottable points
       const pts = [];
       for (const r of vdata.rows) {
+        if (r.sampling_profile && r.sampling_profile !== "canonical") continue;
         const m = r.model_metadata || {};
         let xVal = null;
         if (paretoAxis === "footprint") {
           xVal = m.total_params_b ?? m.effective_active_params_b ?? null;
         } else if (paretoAxis === "compute") {
           xVal = m.effective_active_params_b ?? m.active_params_b ?? m.total_params_b ?? null;
+        } else if (paretoAxis === "total_compute") {
+          if (r.compute_per_case_t !== null && r.compute_per_case_t !== undefined) {
+            xVal = r.compute_per_case_t;
+          } else {
+            const effB = m.effective_active_params_b ?? m.active_params_b ?? null;
+            if (effB && r.tokens_per_case) xVal = (Number(effB) * Number(r.tokens_per_case)) / 1000.0;
+          }
         } else {
           xVal = r.tokens_per_case ?? null;
         }
@@ -798,7 +828,7 @@
       const subEl = document.getElementById("pareto-sub");
       if (subEl) {
         const frontierNames = frontier.map(p => shortModelName(p.r.model, p.mode)).join(" → ");
-        const refNote = (axisMeta.isParams && topFrontierRef)
+        const refNote = ((axisMeta.isParams || axisMeta.isTotalCompute) && topFrontierRef)
           ? ` · Frontier ref line: ${shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode)} (${topFrontierRef.overall_score.toFixed(1)})`
           : "";
         const omitNote = hiddenNonProp > 0 ? ` · ${hiddenNonProp} hidden (missing axis value)` : "";
@@ -841,7 +871,9 @@
       // Tick lists
       const xCandidates = axisMeta.isParams
         ? [0.5, 1, 1.5, 2, 3, 4.5, 8, 15, 30, 60, 120, 250]
-        : [200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 8000, 12000];
+        : (axisMeta.isTotalCompute
+            ? [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]
+            : [200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 8000, 12000]);
       const minDom = Math.pow(10, logMin);
       const maxDom = Math.pow(10, logMax);
       const xTicks = xCandidates.filter(t => t >= minDom * 1.02 && t <= maxDom * 0.98);
@@ -849,6 +881,7 @@
 
       const fmtTick = t => {
         if (axisMeta.isParams) return `${t}B`;
+        if (axisMeta.isTotalCompute) return `${t}T`;
         return t >= 1000 ? `${(t / 1000).toFixed(t % 1000 === 0 ? 0 : 1)}k` : `${t}`;
       };
 
@@ -921,8 +954,8 @@
       out.push(`<text x="${(padL + plotW / 2).toFixed(1)}" y="${VH - 8}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500">${axisMeta.xLabel}</text>`);
       out.push(`<text x="16" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500" transform="rotate(-90 16 ${(padT + plotH / 2).toFixed(1)})">Overall Score (0–100)</text>`);
 
-      // Frontier proprietary ceiling reference line on param axes (undisclosed param counts)
-      if (axisMeta.isParams && topFrontierRef) {
+      // Frontier proprietary ceiling reference line on param & total_compute axes (undisclosed param counts)
+      if ((axisMeta.isParams || axisMeta.isTotalCompute) && topFrontierRef) {
         const fy = yPos(topFrontierRef.overall_score);
         const fShort = shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode);
         const fLabel = `★ FRONTIER REF: ${fShort} · ${topFrontierRef.overall_score.toFixed(1)}`;
@@ -1137,11 +1170,15 @@
           ${p.isFrontier ? `<div class="tt-frontier">★ Pareto Frontier</div>` : ""}
           <div class="tt-grid">
             <span>Overall Score</span><strong>${r.overall_score.toFixed(2)} / 100</strong>
+            <span>Non-Loop Acc</span><strong>${r.non_loop_accuracy !== null && r.non_loop_accuracy !== undefined ? r.non_loop_accuracy.toFixed(1) + "%" : "—"}</strong>
+            <span>Int / Loop Fails</span><strong>${(r.integrity_failure_rate_pct ?? 0).toFixed(1)}%</strong>
             <span>Class · Arch</span><strong>${escapeHtml(rowClass(r))} · ${escapeHtml(m.arch || "—")}</strong>
             <span>Params</span><strong>${escapeHtml(rowParamsDisplay(r))}</strong>
             <span>Mode</span><strong>${escapeHtml(m.reasoning_mode || "—")}</strong>
             <span>Tool Eff</span><strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong>
             <span>Tok / Case</span><strong>${Math.round(r.tokens_per_case)}</strong>
+            <span>Compute / Case</span><strong>${r.compute_per_case_t !== null && r.compute_per_case_t !== undefined ? r.compute_per_case_t.toFixed(2) + "T" : "—"}</strong>
+            ${m.kv_bytes_per_token ? `<span>KV Cache / Tok</span><strong>${(Number(m.kv_bytes_per_token) / 1024).toFixed(1)} KB</strong>` : ""}
             <span>${spbLabel}</span><strong>${spb !== null && spb !== undefined ? spb.toFixed(2) : "—"}</strong>
           </div>
           <div class="tt-pillars">
@@ -1221,10 +1258,13 @@
         </div>
         <div class="pdb-stats">
           <span>Overall <strong>${r.overall_score.toFixed(2)}</strong></span>
+          <span>NL <strong>${r.non_loop_accuracy !== null && r.non_loop_accuracy !== undefined ? r.non_loop_accuracy.toFixed(1) + "%" : "—"}</strong></span>
+          <span>IntF <strong>${(r.integrity_failure_rate_pct ?? 0).toFixed(1)}%</strong></span>
           <span>${escapeHtml(rowClass(r))} · ${escapeHtml(m.arch || "—")}</span>
           <span>Params <strong>${escapeHtml(rowParamsDisplay(r))}</strong></span>
           <span>Tool Eff <strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong></span>
           <span>Tok/Case <strong>${Math.round(r.tokens_per_case)}</strong></span>
+          <span>Comp <strong>${r.compute_per_case_t !== null && r.compute_per_case_t !== undefined ? r.compute_per_case_t.toFixed(2) + "T" : "—"}</strong></span>
           <span>${spbLabel} <strong>${spb !== null && spb !== undefined ? spb.toFixed(2) : "—"}</strong></span>
         </div>
         <div class="pdb-pillars">
@@ -1282,9 +1322,11 @@
         : "single run";
       document.getElementById("sublog-kpis").innerHTML = `
         <div class="sublog-kpi"><div class="sk-l">Displayed Median</div><div class="sk-v" style="color:var(--accent)">${r.overall_score.toFixed(2)} / 100</div></div>
+        <div class="sublog-kpi"><div class="sk-l">Non-Loop Acc</div><div class="sk-v">${r.non_loop_accuracy !== null && r.non_loop_accuracy !== undefined ? r.non_loop_accuracy.toFixed(1) + '%' : '—'}</div></div>
+        <div class="sublog-kpi"><div class="sk-l">Int / Loop Fails</div><div class="sk-v">${(r.integrity_failure_rate_pct ?? 0).toFixed(1)}%</div></div>
         <div class="sublog-kpi"><div class="sk-l">Submissions</div><div class="sk-v">${nRuns} ${nRuns === 1 ? 'run' : 'runs'} · ${nSeeds} ${nSeeds === 1 ? 'seed' : 'seeds'}</div></div>
         <div class="sublog-kpi"><div class="sk-l">Score Range</div><div class="sk-v">${rangeStr}</div></div>
-        <div class="sublog-kpi"><div class="sk-l">Median Tool Eff</div><div class="sk-v">${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + '%' : '—'}</div></div>
+        <div class="sublog-kpi"><div class="sk-l">Compute / Case</div><div class="sk-v">${r.compute_per_case_t !== null && r.compute_per_case_t !== undefined ? r.compute_per_case_t.toFixed(2) + 'T' : '—'}</div></div>
         <div class="sublog-kpi"><div class="sk-l">Median Tok / Case</div><div class="sk-v">${Math.round(r.tokens_per_case)}</div></div>
       `;
       document.getElementById("sublog-note").textContent =
@@ -1441,6 +1483,9 @@
         class_leaders: vdata.class_leaders,
       };
       document.getElementById("ver-badge").textContent = "v" + currentVersion;
+      const totCases = (vdata.rows && vdata.rows[0] && vdata.rows[0].total) ? vdata.rows[0].total : (String(currentVersion).startsWith("0.3") ? 168 : 150);
+      const cbEl = document.getElementById("cases-badge");
+      if (cbEl) cbEl.textContent = `6 Pillars · ${totCases} Procedural Cases`;
       const seedList = (vdata.seeds && vdata.seeds.length) ? vdata.seeds.join(", ") : String(vdata.seed);
       document.getElementById("seed-info").textContent = "Seeds: " + seedList + " · " + vdata.rows.length + " entries (median)";
 
@@ -1561,13 +1606,22 @@
         const runsBadge = (r.n_runs && r.n_runs > 1) ? `<span class="runs-badge" title="${r.n_runs} runs across ${r.n_seeds || 1} seed(s) — click to view log">${r.n_runs}×</span>` : "";
         const compactParams = isProp ? 'closed' : rowParamsDisplay(r).replace(/\s*(?:tot|eff)\b/g, "");
         const compactStatus = r.verification_kind === "verified" ? "✓ verified" : (r.verification_kind === "disputed" ? "⚠ disputed" : "baseline");
+        const nlStr = (r.non_loop_accuracy !== null && r.non_loop_accuracy !== undefined) ? r.non_loop_accuracy.toFixed(1) : "—";
+        const ifrVal = Number(r.integrity_failure_rate_pct ?? 0);
+        const ifrStr = ifrVal > 0 ? `${ifrVal.toFixed(1)}%` : "0%";
+        const cpcStr = (r.compute_per_case_t !== null && r.compute_per_case_t !== undefined) ? `${r.compute_per_case_t.toFixed(2)}T` : "—";
+        const profBadge = (r.sampling_profile && r.sampling_profile !== "canonical")
+          ? ` <span class="pill dup" title="Companion diagnostic run using vendor-recommended sampling (not canonical temp=0.0)">rec</span>`
+          : "";
         return `
           <tr class="${rowCls}">
             <td><button type="button" class="model-link" data-row-idx="${idx}" title="Click to inspect submission log & per-seed scores">${escapeHtml(r.model)}</button>${originFlagHtml(r.model)}${runsBadge}</td>
             <td><span class="pill ${isProp ? 'frontier' : wc}">${isProp ? '★ frontier' : wc}</span> <span class="pill">${m.arch}</span></td>
             <td class="num" title="${escapeHtml(isProp ? 'closed' : rowParamsDisplay(r))}">${compactParams}</td>
-            <td><span class="pill">${m.reasoning_mode}</span></td>
+            <td><span class="pill">${m.reasoning_mode}</span>${profBadge}</td>
             <td class="score-main">${r.overall_score.toFixed(2)}</td>
+            <td class="num" title="Non-loop accuracy (clean terminations)">${nlStr}</td>
+            <td class="num" style="color:${ifrVal >= 10 ? 'var(--rose)' : (ifrVal > 0 ? 'var(--amber)' : 'var(--muted)')}">${ifrStr}</td>
             <td class="num">${(p.p1_logic_math ?? 0).toFixed(1)}</td>
             <td class="num">${(p.p2_tool_efficiency ?? 0).toFixed(1)}</td>
             <td class="num">${(p.p3_planning ?? 0).toFixed(1)}</td>
@@ -1576,6 +1630,7 @@
             <td class="num">${(p.p6_epistemic_safety ?? 0).toFixed(1)}</td>
             <td class="num">${r.tool_efficiency_pct !== null ? r.tool_efficiency_pct.toFixed(1) + '%' : '—'}</td>
             <td class="num">${Math.round(r.tokens_per_case)}</td>
+            <td class="num">${cpcStr}</td>
             <td class="num">${spb !== null && spb !== undefined ? spb.toFixed(2) : '—'}</td>
             <td><span class="pill ${vcls}" title="${escapeHtml(r.verification)}">${compactStatus}</span></td>
           </tr>
@@ -1650,7 +1705,7 @@
         th.addEventListener("click", () => {
           const k = th.dataset.sort;
           if (sortKey === k) sortDir *= -1;
-          else { sortKey = k; sortDir = (k === "model" || k === "tokens_per_case") ? 1 : -1; }
+          else { sortKey = k; sortDir = (k === "model" || k === "tokens_per_case" || k === "compute_per_case_t" || k === "integrity_failure_rate_pct") ? 1 : -1; }
           render();
         });
       });
@@ -1661,7 +1716,7 @@
         paretoAxis = qLens;
       }
       const qPx = params.get("px");
-      if (qPx === "footprint" || qPx === "compute" || qPx === "tokens") {
+      if (qPx === "footprint" || qPx === "compute" || qPx === "tokens" || qPx === "total_compute") {
         paretoAxis = qPx;
         if (qPx === "footprint" || qPx === "compute") currentLens = qPx;
       }

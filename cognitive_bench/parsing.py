@@ -270,8 +270,10 @@ def check_language_integrity(text: str, *, is_reasoning: bool = False) -> tuple[
         seen: dict[tuple[str, ...], int] = {}
         for i in range(n_words - (win - 1)):
             gram = tuple(words[i : i + win])
-            # Ignore pure-punctuation / numeric / markdown-table spans
-            if sum(1 for w in gram if any(c.isalpha() for c in w)) < 2:
+            # Ignore pure-punctuation / numeric / markdown-table / single-letter-algebra spans
+            if "|" in gram or any(w.startswith("|") or w.endswith("|") for w in gram):
+                continue
+            if sum(1 for w in gram if sum(ch.isalpha() for ch in w) >= 2) < 2:
                 continue
             seen[gram] = seen.get(gram, 0) + 1
             if seen[gram] >= limit:

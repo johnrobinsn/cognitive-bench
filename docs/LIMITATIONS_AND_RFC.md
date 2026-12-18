@@ -1,6 +1,6 @@
-# Limitations, Roadmap & `v0.1-rfc` Open Questions
+# Limitations, Roadmap & `v0.3.0-rfc` Open Questions
 
-> **Why this document exists:** Every benchmark has blind spots. Publishing ours explicitly during the `v0.1-rfc` window lets the community stress-test tasks, propose verifier fixes, and shape `v1.0` before the leaderboard freezes.
+> **Why this document exists:** Every benchmark has blind spots. Publishing ours explicitly during the `v0.3.0-rfc` window lets the community stress-test tasks, propose verifier fixes, and shape `v1.0` before the leaderboard freezes.
 
 ---
 
@@ -13,9 +13,9 @@ CognitiveBench is **not** a universal measure of everything an LLM can do. Speci
 
 ---
 
-## 2. Known Gaps Deferred Beyond `v0.1-rfc`
+## 2. Shipped Milestones & Deferred Companion Tracks
 
-We consciously kept `v0.1-rfc` lean at **6 pillars (`150` cases)** so any local GPU or API can run the full suite in a few minutes. Four important knowledge-free capabilities are **not yet covered** and are prime candidates for `v0.2` / `v1.0`:
+We keep Core CognitiveBench lean at **6 balanced pillars (`168` cases = `28 × 6` in `v0.3.0-rfc`)** so any local GPU or API can run the full suite in a few minutes. Two broader companion tracks (**`Horizon`** and **`Omni`**) remain explicitly deferred beyond `v0.3.0-rfc`:
 
 ### A. Proposed `CognitiveBench-Horizon` Track (`8K → 1M` Effective Context Length)
 Naive "needle-in-a-haystack" (NIAH) tests are largely solved by retrieval heads, while raw `32K` windows are too short for modern long-horizon goals (`128K–1M+`). Yet forcing `1M` raw tokens into Core `CognitiveBench` would OOM most local GPUs, cost tens of dollars per API run, and only evaluate raw KV-cache attention.
@@ -24,11 +24,16 @@ For `v0.2`, we propose an opt-in **`CognitiveBench-Horizon`** track scaling proc
 1. **`raw-window` mode:** Entire stream passed in the native context window (tests KV-cache / linear / hybrid attention decay).
 2. **`memory-managed` mode (e.g. `L*` / hierarchical / episodic memory):** Stream delivered incrementally in chunks/episodes to a model paired with an external or learned memory controller — allowing a **Featherweight (`≤ 4.5B`) cognitive core + `L*` memory system** to compete head-to-head with a `1M`-context frontier model on **True Effective Horizon**!
 
-### B. Shipped in `v0.2.0-rfc` (Formerly Deferred from `v0.1`)
-Based on our pre-launch ceiling audit (`Qwen3.8-27B-FP8` reaching `99.27` on `v0.1.1-rfc`), we promoted three formerly deferred capabilities straight into **`v0.2.0-rfc`** while preserving 150 cases and zero clerical bloat:
-- **Few-Shot Inductive Rule Discovery (P1):** Inferring unstated 2-step symbolic transformations from 4 examples and applying them to 2 unseen test inputs.
-- **Transactional SAGA Rollbacks, Active Causal Fault Isolation & Cursor Pagination (P2):** Compensating rollback DAGs, `12–16`-node causal fault bisection, and 3-page `next_cursor` policy discovery.
-- **1st & 2nd-Order Theory of Mind + Transitive Dependency Eviction (P5) + Procedural Stateful Code Audits & Parameter-Tampering Injections (P6):** Eliminating all saturated subtasks (`0/22` saturated, `0/22` dead across 10 open baselines).
+### B. Shipped in `v0.2.0-rfc` & `v0.3.0-rfc`
+- **`v0.2.0-rfc` (`150` cases):** Promoted 1D Inductive Rule Discovery (P1), transactional SAGA rollbacks + active causal fault bisection + cursor pagination (P2), 1st/2nd-order Theory of Mind + transitive dependency eviction (P5), and procedural stateful code audits + parameter-tampering injections (P6).
+- **`v0.3.0-rfc` (`168` cases = `28 × 6`):** Restored frontier headroom after `anthropic/claude-fable-5-2 (thinking)` saturated `v0.2.0-rfc` at `100.00/100` — dropping it cleanly to **`87.50/100`** with **every individual pillar `≤ 89.3%`** (`0` integrity failures) via genuine non-monotonic, adversarial, and multi-world cognitive paradigms (zero arithmetic bloat):
+  - **P1:** `9×9` 2-Star Battle, 2D Symbolic ARC-2 grids, `5×5` Asymmetric Domineering, and non-square Poison-Grid Chomp (`6×5`, `5×7`, `6×7`).
+  - **P2:** Online adversarial cost-weighted minimax active diagnosis (`23×11`, `24×11`), nested SAGA partial-failure rollbacks, `16`-node minimax dual-fault bisection, and strict tool-contract refusal/persistence.
+  - **P3:** Non-monotonic coupled toggle-gate STRIPS, sensorless conformant belief-state homing (`8–9` states), interactive mid-execution goal amendment, and `14`-task dual-resource RCPSP.
+  - **P4:** Dynamic-gating Stroop (`FLIP`/`SKIP_NEXT`/No-Go), online adversarial executive context-switch-cost binary WCST (3 contexts, `+3` switch penalty), and `12–14`-task deadline/synergy Hotel DP.
+  - **P5:** Compact 2-thread interleaved race-condition reachability, 5-round iterated public-announcement Dynamic Epistemic Logic ToM, and lookahead weighted SRAM cache allocation DP.
+  - **P6:** `18`-flag Separation-of-Duties `NAE-3` 4-way epistemic identifiability and executable-witness concurrent protocol safety audits (`DEFECT` witnesses paired with exhaustive-BFS `CLEAN` controls).
+  - **Harness & Diagnostics:** Balanced `28 × 6` pillars, 7-skin formatting-perturbation CI invariant (`1,176/1,176` Oracle), `compute_per_case_t` (Trillion param-tokens/case) Pareto axis, `non_loop_accuracy` & `integrity_failure_rate_pct` decoupling, and optional `--sampling-profile recommended` companion diagnostics.
 
 ### C. Future Multimodal Extension (`CognitiveBench-Omni`: Vision, Audio & Beyond)
 Core `CognitiveBench` remains text + tool-use only so every language model can run it cleanly without requiring multimodal encoders. However, true local cognitive cores increasingly operate natively across **vision, audio, and GUI streams**. As a future companion track (`CognitiveBench-Omni`), we plan to explore deterministic, knowledge-free executive tasks across modalities — e.g., visual/spatial Raven-style grids, live UI/screenshot state verification, and interrupted spoken/audio working-memory streams.
@@ -55,7 +60,7 @@ To ground our `±2.5`-point independent verification tolerance and check procedu
 
 1. **Strict Separation:** Never fine-tune, SFT, or run RLVR on the public `seed=202601` instances or copy CognitiveBench task templates into training mixtures.
 2. **Canary String:** All pillar files and docs embed `COGBENCH-CANARY-7f4e9a2b-1c8d-4e5a-9b3f-8a1c6d2e4f09` for automated pre-training corpus filtering.
-3. **Held-Out Seeds at `v1.0`:** Because all 150 tasks are procedurally generated from a single integer `--seed`, `v1.0` leaderboard audits can verify top entries on a rotating private seed to catch template memorization vs. genuine cognitive generalization.
+3. **Held-Out Seeds at `v1.0`:** Because all 168 tasks are procedurally generated from a single integer `--seed`, `v1.0` leaderboard audits can verify top entries on a rotating private seed to catch template memorization vs. genuine cognitive generalization.
 
 ---
 
@@ -66,4 +71,4 @@ Before freezing `v1.0`, we specifically invite GitHub Issues & PRs on:
 1. **Difficulty & Headroom:** Are any of the 6 pillars still too close to ceiling on `27B–32B` or frontier reasoning models, or are any subtasks unfairly brittle for `4B` models?
 2. **Weight-Class Cutoffs:** Do `Featherweight (≤ 4.5B)`, `Lightweight (≤ 15B)`, `Middleweight (≤ 40B)`, and `Heavyweight (> 40B / Proprietary)` — paired with `dense` / `moe` / `looped` / `moe-looped` tracks — capture the right boundaries, especially for PLE models like `Gemma-4-E4B` (`4.5B` eff / `8B` tot) and looped MoEs like `Inkling-2-Mini` (`5.4B` eff / `26.4B` tot)?
 3. **Independent Verification Tolerance:** Is `±2.5` overall points across `≥ 2` independent submitters the right consensus threshold for automatic `✓ verified (N×)` status across different inference engines/quantizations?
-4. **Priority for `v0.2`:** Should **`CognitiveBench-Horizon` (`8K → 1M` Raw vs. `L*` Memory-Managed)** or **Inductive Rule Discovery** land first?
+4. **Priority for `v0.4` / `v1.0`:** Should **`CognitiveBench-Horizon` (`8K → 1M` Raw vs. `L*` Memory-Managed)** or **`CognitiveBench-Omni` (Multimodal)** land first?

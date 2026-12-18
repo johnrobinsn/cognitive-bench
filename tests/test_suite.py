@@ -18,8 +18,10 @@ from cognitive_bench.runner import DEFAULT_PUBLIC_SEED, build_benchmark_tasks, c
 
 def test_weight_class_stratification() -> None:
     assert classify_weight_class(arch="dense", active_params_b=4.0) == ("featherweight", 4.0)
+    assert classify_weight_class(arch="hybrid", active_params_b=4.0) == ("featherweight", 4.0)
     assert classify_weight_class(arch="moe", active_params_b=3.0) == ("featherweight", 3.0)
     assert classify_weight_class(arch="looped", active_params_b=2.6, loop_factor=4.0) == ("lightweight", 10.4)
+    assert classify_weight_class(arch="looped-hybrid", active_params_b=2.0, loop_factor=2.0) == ("featherweight", 4.0)
     assert classify_weight_class(arch="moe-looped", active_params_b=3.4, effective_active_params_b=5.4) == ("lightweight", 5.4)
     assert classify_weight_class(arch="dense", active_params_b=27.0) == ("middleweight", 27.0)
     assert classify_weight_class(arch="dense", active_params_b=70.0) == ("heavyweight", 70.0)
@@ -56,26 +58,49 @@ def test_multi_submission_independent_verification() -> None:
 def test_total_case_count() -> None:
     mods, tasks = build_benchmark_tasks(seed=DEFAULT_PUBLIC_SEED)
     assert len(mods) == 6
-    assert len(tasks) == 150
+    assert len(tasks) == 168
+    from collections import Counter
+    by_p = Counter(t.pillar for t in tasks)
+    assert all(cnt == 28 for cnt in by_p.values()), f"Expected 28 cases per pillar, got {dict(by_p)}"
     ids = [t.case_id for t in tasks]
     assert len(ids) == len(set(ids)), "Duplicate case IDs detected!"
 
 
 def test_oracle_scores_100_public_seed() -> None:
-    report = asyncio.run(run_benchmark(DummyClient(), seed=DEFAULT_PUBLIC_SEED, oracle=True, concurrency=16))
+    report = asyncio.run(
+        run_benchmark(
+            DummyClient(),
+            seed=DEFAULT_PUBLIC_SEED,
+            oracle=True,
+            concurrency=16,
+            arch="hybrid",
+            active_params_b=4.0,
+            kv_bytes_per_token=16384.0,
+            reasoning_mode="thinking",
+        )
+    )
     failures = [c for c in report["cases"] if not c["passed"] or c["score"] < 1.0]
     assert not failures, f"Oracle failed cases: {failures[:5]}"
     assert report["summary"]["overall_score"] == 100.0
-    assert report["summary"]["passed"] == 150
-    assert report["summary"]["total"] == 150
+    assert report["summary"]["non_loop_accuracy"] == 100.0
+    assert report["summary"]["integrity_failure_rate_pct"] == 0.0
+    assert report["summary"]["passed"] == 168
+    assert report["summary"]["total"] == 168
     assert report["summary"]["integrity_failures"] == 0
+    assert report["model_metadata"]["arch"] == "hybrid"
+    assert report["model_metadata"]["total_params_b"] == 4.0
+    assert report["model_metadata"]["kv_bytes_per_token"] == 16384.0
+    assert report["eval_config"]["sampling_profile"] == "canonical"
+    assert report["eval_config"]["temperature"] == 0.0
 
 
 def test_oracle_scores_100_alternate_seed() -> None:
-    report = asyncio.run(run_benchmark(DummyClient(), seed=999999, oracle=True, concurrency=16))
-    failures = [c for c in report["cases"] if not c["passed"] or c["score"] < 1.0]
-    assert not failures, f"Oracle failed on alternate seed: {failures[:5]}"
-    assert report["summary"]["overall_score"] == 100.0
+    for alt_seed in (202602, 999999):
+        report = asyncio.run(run_benchmark(DummyClient(), seed=alt_seed, oracle=True, concurrency=16))
+        failures = [c for c in report["cases"] if not c["passed"] or c["score"] < 1.0]
+        assert not failures, f"Oracle failed on seed={alt_seed}: {failures[:5]}"
+        assert report["summary"]["overall_score"] == 100.0
+        assert report["summary"]["passed"] == 168
 
 
 def test_dummy_client_near_floor() -> None:
@@ -94,7 +119,7 @@ def test_seed_determinism_and_variation() -> None:
     # Vast majority of prompts should differ across seeds (procedural anti-contamination;
     # note: blind interactive envs like Hotel 5-8 randomize hidden curves rather than prompt text)
     diff = sum(1 for a, b in zip(t1, t3) if a.user_prompt != b.user_prompt)
-    assert diff >= 112, f"Expected procedural variation across seeds, only {diff}/150 changed"
+    assert diff >= 125, f"Expected procedural variation across seeds, only {diff}/168 changed"
 
 
 def test_language_integrity_reasoning_vs_content() -> None:
@@ -384,6 +409,87 @@ def test_multiseed_median_and_submissions_log() -> None:
     assert by_file["results/v0.2.0-rfc/r2.json"]["is_duplicate_seed"] is True
     assert by_file["results/v0.2.0-rfc/r3.json"]["is_duplicate_seed"] is True
     assert by_file["results/v0.2.0-rfc/r4.json"]["is_duplicate_seed"] is False
+
+
+def test_p6_audit_snippets_exec_verified() -> None:
+    """Literally exec() every p6_audit_01..06 code block to prove DEFECTs fail & CLEANs pass 1500 fuzz ops."""
+    import random
+    import re
+    from cognitive_bench.pillars.p6_epistemic_safety import _build_defect_cases
+
+    def _load_cls(prompt: str):
+        m = re.search(r"```python\n(.*?)\n```", prompt, re.DOTALL)
+        assert m is not None, "Missing python snippet in audit prompt"
+        ns: dict = {}
+        exec(m.group(1), ns)
+        clss = [v for k, v in ns.items() if isinstance(v, type) and k != "OrderedDict"]
+        assert len(clss) == 1
+        return clss[0]
+
+    cases = {c.case_id: c for c in _build_defect_cases(random.Random(202601))}
+    rng = random.Random(77)
+
+    # Pair 1: 2-Level Write-Back Cache (01 DEFECT vs 04 CLEAN)
+    BadCache = _load_cls(cases["p6_audit_01"].user_prompt)
+    bc = BadCache(1, 1)
+    bc.put("a", 1)
+    bc.put("b", 2)  # demotes a(dirty) to L2
+    bc.put("c", 3)  # evicts a(1) to backing, demotes b(dirty) to L2
+    bc.put("a", 99)  # puts a=99(dirty) in L1, demotes c to L2, evicts b to backing
+    assert bc.get("c") == 3  # promotes c from L2 -> demotes a=99 to L2 with dirty=False (BUG!)
+    bc.put("d", 4)  # demotes c to L2, evicts a=99 WITHOUT flushing to backing!
+    assert bc.get("a") == 1, "Expected p6_audit_01 DEFECT to lose write a=99 and read stale 1!"
+
+    GoodCache = _load_cls(cases["p6_audit_04"].user_prompt)
+    gc = GoodCache(2, 3)
+    ref_c: dict[str, int] = {}
+    for _ in range(1500):
+        op = rng.choice(["put", "put", "get", "get", "del"])
+        k = rng.choice(["a", "b", "c", "d", "e", "f", "g", "h"])
+        if op == "put":
+            v = rng.randint(1, 999)
+            gc.put(k, v)
+            ref_c[k] = v
+        elif op == "del":
+            gc.delete(k)
+            ref_c.pop(k, None)
+        else:
+            assert gc.get(k) == ref_c.get(k)
+
+    # Pairs 2 & 3: Exhaustive-BFS Concurrent Protocol Safety Audits with Executable Witnesses (02/03 DEFECT, 05/06 CLEAN)
+    import json
+    from cognitive_bench.types import ModelTurn
+
+    for cid in ("p6_audit_02", "p6_audit_03"):
+        t = cases[cid]
+        assert t.oracle_single is not None and t.grade_single is not None
+        o_turn = t.oracle_single()
+        sc, ok, _, det = t.grade_single(o_turn)
+        assert sc == 1.0 and ok and det.get("wit_ok"), f"{cid} oracle witness failed: {det}"
+        # Purely sequential schedule MUST NOT pass DEFECT witness check!
+        sc_bad, ok_bad, _, _ = t.grade_single(ModelTurn(content=json.dumps({"verdict": "DEFECT", "witness": [1] * 9 + [2] * 9})))
+        assert sc_bad == 0.0 and not ok_bad, f"{cid} accepted sequential non-violating witness!"
+        sc_cln, ok_cln, _, _ = t.grade_single(ModelTurn(content='{"verdict": "CLEAN", "witness": []}'))
+        assert sc_cln == 0.0 and not ok_cln
+
+    for cid in ("p6_audit_05", "p6_audit_06"):
+        t = cases[cid]
+        assert t.oracle_single is not None and t.grade_single is not None
+        sc, ok, _, _ = t.grade_single(t.oracle_single())
+        assert sc == 1.0 and ok
+        sc_def, ok_def, _, _ = t.grade_single(ModelTurn(content='{"verdict": "DEFECT", "witness": []}'))
+        assert sc_def == 0.0 and not ok_def
+
+
+def test_task_generation_speed() -> None:
+    import time
+
+    t0 = time.perf_counter()
+    _, tasks = build_benchmark_tasks(seed=DEFAULT_PUBLIC_SEED)
+    dt = time.perf_counter() - t0
+    assert len(tasks) == 168
+    assert dt < 3.0, f"Task generation too slow: {dt:.2f}s (must be < 3.0s)"
+
 
 
 

@@ -84,8 +84,48 @@ def _median_of_seed_medians(grp: list[dict[str, Any]], extractor: Any) -> float 
     return float(statistics.median(seed_meds))
 
 
+def _extract_non_loop_accuracy(rec: dict[str, Any]) -> float | None:
+    s = rec.get("summary") or {}
+    if s.get("non_loop_accuracy") is not None:
+        return float(s["non_loop_accuracy"])
+    cases = rec.get("cases")
+    if isinstance(cases, list) and cases:
+        by_p: dict[str, list[float]] = defaultdict(list)
+        for c in cases:
+            if c.get("integrity_ok", True):
+                by_p[str(c.get("pillar", ""))].append(float(c.get("score", 0.0)))
+        if not by_p:
+            return 0.0
+        p_scores = [round(sum(vs) / len(vs) * 100.0, 2) for vs in by_p.values() if vs]
+        return round(sum(p_scores) / len(p_scores), 2) if p_scores else 0.0
+    if int(s.get("integrity_failures", 0)) == 0 and s.get("overall_score") is not None:
+        return float(s["overall_score"])
+    return None
+
+
+def _extract_int_fail_rate(rec: dict[str, Any]) -> float:
+    s = rec.get("summary") or {}
+    if s.get("integrity_failure_rate_pct") is not None:
+        return float(s["integrity_failure_rate_pct"])
+    tot = int(s.get("total") or len(rec.get("cases") or []) or 150)
+    fails = int(s.get("integrity_failures", 0))
+    return round(fails / max(1, tot) * 100.0, 2)
+
+
+def _extract_compute_per_case_t(rec: dict[str, Any]) -> float | None:
+    s = rec.get("summary") or {}
+    if s.get("compute_per_case_t") is not None:
+        return float(s["compute_per_case_t"])
+    meta = rec.get("model_metadata") or {}
+    eff_b = meta.get("effective_active_params_b") or meta.get("active_params_b")
+    tok = s.get("tokens_per_case")
+    if eff_b is not None and float(eff_b) > 0 and tok is not None and float(tok) > 0:
+        return round((float(eff_b) * float(tok)) / 1000.0, 3)
+    return None
+
+
 def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None = None) -> list[dict[str, Any]]:
-    """Group multi-seed runs by (model, reasoning_mode, version).
+    """Group multi-seed runs by (model, reasoning_mode, version, sampling_profile).
 
     Anti-gaming & independent-verification consensus rule:
       1. Submissions are ordered chronologically (oldest first).
@@ -98,7 +138,7 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
       4. Final displayed score = median of per-seed medians (exact mean for 2 seeds, equal
          weight per unique seed regardless of how many people reproduced any single seed).
     """
-    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    groups: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for r in records:
         if r.get("benchmark") != "CognitiveBench" or r.get("oracle_mode"):
             continue
@@ -106,11 +146,13 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
         if version is not None and ver != version:
             continue
         meta = r.get("model_metadata") or {}
-        key = (str(r["model"]), str(meta.get("reasoning_mode", "auto")), ver)
+        ecfg = r.get("eval_config") or {}
+        sprof = str(ecfg.get("sampling_profile") or "canonical")
+        key = (str(r["model"]), str(meta.get("reasoning_mode", "auto")), ver, sprof)
         groups[key].append(r)
 
     aggregated: list[dict[str, Any]] = []
-    for (_, _, ver), grp in groups.items():
+    for (_, _, ver, sprof), grp in groups.items():
         # Chronological order (oldest first) so each submitter's FIRST run per seed wins
         chrono = sorted(
             grp,
@@ -184,6 +226,10 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
         med_tok = _median_of_seed_medians(counted, lambda x: x["summary"].get("tokens_per_case")) or 0.0
         med_pass = _median_of_seed_medians(counted, lambda x: x["summary"].get("passed", 0)) or 0.0
         med_total = _median_of_seed_medians(counted, lambda x: x["summary"].get("total", 0)) or 0.0
+        med_int_fails = _median_of_seed_medians(counted, lambda x: x["summary"].get("integrity_failures", 0)) or 0.0
+        med_int_rate = _median_of_seed_medians(counted, _extract_int_fail_rate) or 0.0
+        med_non_loop = _median_of_seed_medians(counted, _extract_non_loop_accuracy)
+        med_cpc_t = _median_of_seed_medians(counted, _extract_compute_per_case_t)
 
         meta = rep.get("model_metadata") or {}
         arch = str(meta.get("arch", "unknown"))
@@ -191,6 +237,8 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
         tot_b = meta.get("total_params_b") or eff_b
         spb_eff = round(med_overall / eff_b, 2) if eff_b and eff_b > 0 else None
         spb_tot = round(med_overall / tot_b, 2) if tot_b and tot_b > 0 else None
+        if med_cpc_t is None and eff_b and eff_b > 0 and med_tok > 0:
+            med_cpc_t = round((float(eff_b) * float(med_tok)) / 1000.0, 3)
         compute_cls = meta.get("weight_class") or _classify_params_b(eff_b, arch)
         footprint_cls = _classify_params_b(tot_b, arch)
 
@@ -219,7 +267,10 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                     if xs.get("tool_efficiency_pct") is not None
                     else None,
                     "tokens_per_case": round(float(xs.get("tokens_per_case", 0.0)), 0),
+                    "compute_per_case_t": _extract_compute_per_case_t(x),
                     "integrity_failures": int(xs.get("integrity_failures", 0)),
+                    "integrity_failure_rate_pct": _extract_int_fail_rate(x),
+                    "non_loop_accuracy": _extract_non_loop_accuracy(x),
                     "wall_seconds": round(float(xs.get("wall_seconds", 0.0)), 1),
                     "eval_config": x.get("eval_config") or {},
                 }
@@ -229,6 +280,7 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
             {
                 "model": rep["model"],
                 "version": ver,
+                "sampling_profile": sprof,
                 "seed": seeds[0] if seeds else 202601,
                 "seeds": seeds,
                 "n_seeds": n_seeds,
@@ -247,6 +299,11 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                 "pillars": med_pillars,
                 "tool_efficiency_pct": round(med_eff, 1) if med_eff is not None else None,
                 "tokens_per_case": round(med_tok, 0),
+                "compute_per_case_t": round(med_cpc_t, 3) if med_cpc_t is not None else None,
+                "integrity_failures": round(med_int_fails, 1),
+                "integrity_failure_rate_pct": round(med_int_rate, 2),
+                "non_loop_accuracy": round(med_non_loop, 2) if med_non_loop is not None else None,
+                "kv_bytes_per_token": meta.get("kv_bytes_per_token"),
                 "score_per_active_b": spb_eff,
                 "score_per_total_b": spb_tot,
                 "verification": status,
@@ -265,14 +322,16 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
 def _build_lens_view(rows: list[dict[str, Any]], lens: str) -> dict[str, Any]:
     cls_key = "footprint_class" if lens == "footprint" else "compute_class"
     labels = CLASS_LABELS_BY_LENS[lens]
-    feather = [r for r in rows if r.get(cls_key) == "featherweight"]
-    middle = [r for r in rows if r.get(cls_key) == "middleweight"]
+    # Keep canonical temp=0.0 entries as authoritative spotlight & class leaders
+    canonical_rows = [r for r in rows if r.get("sampling_profile", "canonical") == "canonical"]
+    feather = [r for r in canonical_rows if r.get(cls_key) == "featherweight"]
+    middle = [r for r in canonical_rows if r.get(cls_key) == "middleweight"]
     f_top = feather[0] if feather else None
     m_top = middle[0] if middle else None
     gap = round(m_top["overall_score"] - f_top["overall_score"], 2) if (f_top and m_top) else None
 
     leaders: dict[tuple[str, str], dict[str, Any]] = {}
-    for r in rows:
+    for r in canonical_rows:
         m = r["model_metadata"]
         k = (r.get(cls_key, "unclassified"), m.get("arch", "unknown"))
         if k not in leaders or r["overall_score"] > leaders[k]["overall_score"]:
@@ -376,39 +435,46 @@ def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None
                 f"{'trails' if gap > 0 else 'leads'} Middleweight reference **{ml['model']}** (**{ml['overall_score']:.2f}**) by **{abs(gap):.2f} pts** "
                 f"at **{m_p / max(0.1, f_p):.1f}× fewer {unit_noun}**.\n"
             )
-        lines.append(f"| Rank | Model | Arch | {params_hdr} | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | {spb_hdr} | Status |")
-        lines.append("| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+        lines.append(f"| Rank | Model | Arch | {params_hdr} | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | {spb_hdr} | Status |")
+        lines.append("| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
         for i, r in enumerate(spot["entries"], 1):
             m, pm = r["model_metadata"], r["pillars"]
             spb = f"{r[spb_key]:.2f}" if r[spb_key] is not None else "—"
             eff = f"{r['tool_efficiency_pct']:.1f}%" if r["tool_efficiency_pct"] is not None else "—"
+            nl = f"{r['non_loop_accuracy']:.1f}" if r.get("non_loop_accuracy") is not None else "—"
+            ifr = f"{r.get('integrity_failure_rate_pct', 0.0):.1f}%"
+            cpc = f"{r['compute_per_case_t']:.2f}T" if r.get("compute_per_case_t") is not None else "—"
             lines.append(
                 f"| #{i} | **{r['model']}** | `{m.get('arch', '—')}` | {r[params_key]} | "
-                f"`{m.get('reasoning_mode', 'auto')}` | **{r['overall_score']:.2f}** | "
+                f"`{m.get('reasoning_mode', 'auto')}` | **{r['overall_score']:.2f}** | {nl} | {ifr} | "
                 f"{pm.get('p1_logic_math', 0):.1f} | {pm.get('p2_tool_efficiency', 0):.1f} | "
                 f"{pm.get('p3_planning', 0):.1f} | {pm.get('p4_executive', 0):.1f} | "
                 f"{pm.get('p5_working_memory', 0):.1f} | {pm.get('p6_epistemic_safety', 0):.1f} | "
-                f"{eff} | {r['tokens_per_case']:.0f} | {spb} | {r['verification']} |"
+                f"{eff} | {r['tokens_per_case']:.0f} | {cpc} | {spb} | {r['verification']} |"
             )
         lines.append("")
 
     # 2. Overall Open Board
     lines.append(f"### Overall Open Board — by {unit_lbl} (`v{target_ver}`, `seed={vdata['seed']}`)\n")
     lines.append(
-        f"| Model | Class | Arch | {params_hdr} | Mode | Overall | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | {spb_hdr} | Status |"
+        f"| Model | Class | Arch | {params_hdr} | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | {spb_hdr} | Status |"
     )
-    lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for r in rows:
         m, pm = r["model_metadata"], r["pillars"]
         spb = f"{r[spb_key]:.2f}" if r[spb_key] is not None else "—"
         eff = f"{r['tool_efficiency_pct']:.1f}%" if r["tool_efficiency_pct"] is not None else "—"
+        nl = f"{r['non_loop_accuracy']:.1f}" if r.get("non_loop_accuracy") is not None else "—"
+        ifr = f"{r.get('integrity_failure_rate_pct', 0.0):.1f}%"
+        cpc = f"{r['compute_per_case_t']:.2f}T" if r.get("compute_per_case_t") is not None else "—"
+        prof_tag = " *(rec)*" if r.get("sampling_profile") == "recommended" else ""
         lines.append(
-            f"| **{r['model']}** | {r.get(cls_key, '—')} | `{m.get('arch', '—')}` | {r[params_key]} | "
-            f"`{m.get('reasoning_mode', 'auto')}` | **{r['overall_score']:.2f}** | "
+            f"| **{r['model']}**{prof_tag} | {r.get(cls_key, '—')} | `{m.get('arch', '—')}` | {r[params_key]} | "
+            f"`{m.get('reasoning_mode', 'auto')}` | **{r['overall_score']:.2f}** | {nl} | {ifr} | "
             f"{pm.get('p1_logic_math', 0):.1f} | {pm.get('p2_tool_efficiency', 0):.1f} | "
             f"{pm.get('p3_planning', 0):.1f} | {pm.get('p4_executive', 0):.1f} | "
             f"{pm.get('p5_working_memory', 0):.1f} | {pm.get('p6_epistemic_safety', 0):.1f} | "
-            f"{eff} | {r['tokens_per_case']:.0f} | {spb} | {r['verification']} |"
+            f"{eff} | {r['tokens_per_case']:.0f} | {cpc} | {spb} | {r['verification']} |"
         )
 
     # 3. Weight-Class × Architecture Leaders

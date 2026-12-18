@@ -32,6 +32,7 @@ async def run_task(
     *,
     oracle: bool = False,
     min_max_tokens: int = 4096,
+    temperature: float = 0.0,
 ) -> CaseResult:
     """Execute a single-turn or interactive multi-turn benchmark task."""
     eff_max_tokens = max(task.max_tokens, min_max_tokens)
@@ -45,7 +46,7 @@ async def run_task(
             assert task.oracle_single is not None
             turn = task.oracle_single()
         else:
-            turn = await client.chat(messages, tools=task.tools_single, max_tokens=eff_max_tokens)
+            turn = await client.chat(messages, tools=task.tools_single, max_tokens=eff_max_tokens, temperature=temperature)
         score, passed, eff, details = task.grade_single(turn)
         integ_ok, integ_reason = check_turn_integrity(turn.content, turn.reasoning)
         if not integ_ok:
@@ -96,7 +97,7 @@ async def run_task(
             assert env.oracle_fn is not None
             turn = env.oracle_fn(messages)
         else:
-            turn = await client.chat(messages, tools=env.tools, max_tokens=eff_max_tokens)
+            turn = await client.chat(messages, tools=env.tools, max_tokens=eff_max_tokens, temperature=temperature)
         total_tok += turn.completion_tokens
         total_ms += turn.latency_ms
         if t_idx == 0:

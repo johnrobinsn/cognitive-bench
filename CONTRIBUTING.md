@@ -25,7 +25,7 @@ uv run cognitive-bench \
   --seed random \
   --submitted-by your-github-handle \
   --concurrency 8 \
-  --output results/v0.2.0-rfc/org_model_direct__your_handle.json
+  --output results/v0.3.0-rfc/org_model_direct__your_handle.json
 ```
 
 > **Seeds & Logging:** Every scorecard logs its exact `seed` and `timestamp_utc` (visible in the clickable **Submission Log** on the dashboard). Pass `--seed random` for a fresh anti-contamination procedural seed, `--seed 202601` to reproduce the canonical public seed, or submit **2 different seeds** (e.g. `202601` + `202602` / `random`) — the leaderboard automatically displays the **median of per-seed medians** (exact mean for 2 seeds, outlier-resistant for 3+ runs).
@@ -33,7 +33,7 @@ uv run cognitive-bench \
 ### Architecture & Parameter Flags (Required for Stratified Weight Classes)
 | Flag | Values / Example | Notes |
 | :--- | :--- | :--- |
-| `--arch` | `dense`, `moe`, `looped`, `moe-looped`, `proprietary` | Architecture track for class leaders |
+| `--arch` | `dense`, `hybrid`, `moe`, `looped`, `looped-hybrid`, `moe-looped`, `proprietary` | Architecture track for class leaders |
 | `--active-params-b` | e.g. `4.0`, `3.4`, `27.0` | Nominal active parameters per token (billions) |
 | `--total-params-b` | e.g. `4.0`, `8.0`, `26.4` | Total weights in memory/storage (billions) |
 | `--loop-factor` | e.g. `1.0`, `3.0`, `4.0` | Recurrent depth multiplier for looped transformers |
@@ -47,7 +47,7 @@ uv run cognitive-bench \
 
 ## 2. Open a Pull Request
 
-1. Save your scorecard under `results/v0.2.0-rfc/<model_slug>__<your_handle>.json`.
+1. Save your scorecard under `results/v0.3.0-rfc/<model_slug>__<your_handle>.json`.
 2. Regenerate the web leaderboard data and verify locally:
    ```bash
    uv run cognitive-bench-validate results/
@@ -55,7 +55,7 @@ uv run cognitive-bench \
    ```
 3. Open a PR! GitHub Actions CI automatically verifies:
    - Oracle `100.0%` / Dummy `0.00%` test suite passes.
-   - `oracle_mode == false`, a valid positive integer `seed` (logged in the scorecard), and all `150` unique case IDs generated for that seed are present.
+   - `oracle_mode == false`, a valid positive integer `seed` (logged in the scorecard), and all `168` unique case IDs generated for that seed are present (`150` for archived `v0.1`/`v0.2` runs).
    - Every pillar score and the headline `overall_score` match exact recomputation from the per-case scores (preventing score tampering).
    - `weight_class` matches the declared architecture & effective active parameters.
 
@@ -75,9 +75,9 @@ To independently verify an existing model on the board, simply re-run it with th
 
 ## 4. Proposing Task or Verifier Changes (RFC Window)
 
-During `v0.1-rfc`, we actively welcome Issues and PRs addressing:
+During the `v0.3.0-rfc` window, we actively welcome Issues and PRs addressing:
 - Verifier edge cases or answer-parsing false negatives (always include a minimal failing trace!).
 - Difficulty calibration across Featherweight, Lightweight, Middleweight, and Heavyweight classes.
-- Feedback on the proposed `v0.2` **`CognitiveBench-Horizon` (`8K → 1M` Raw vs. Memory-Managed / `L*`)** track.
+- Feedback on the deferred **`CognitiveBench-Horizon` (`8K → 1M` Raw vs. Memory-Managed / `L*`)** and **`CognitiveBench-Omni`** companion tracks.
 
 All PRs adding or modifying benchmark tasks **must** maintain **100.0% Oracle pass** and **`< 2.0%` Dummy floor** across both public and alternate seeds.

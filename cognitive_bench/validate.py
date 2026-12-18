@@ -2,7 +2,7 @@
 
 Checks every JSON scorecard in results/ for:
 - Valid benchmark header & non-oracle execution
-- Exact expected case IDs (all 150 cases present, no duplicates)
+- Exact expected case IDs (all current-suite cases present, no duplicates)
 - Exact mathematical consistency between per-case scores, pillar averages, and headline overall score
 - Valid model_metadata (arch, reasoning_mode, weight_class)
 """
@@ -10,6 +10,7 @@ Checks every JSON scorecard in results/ for:
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from collections import defaultdict
@@ -20,9 +21,22 @@ from cognitive_bench.runner import (
     DEFAULT_PUBLIC_SEED,
     VALID_ARCHS,
     VALID_REASONING_MODES,
+    VALID_SAMPLING_PROFILES,
     build_benchmark_tasks,
     classify_weight_class,
 )
+
+ARCHIVED_VERSION_CASE_COUNTS = {
+    "0.1.0-rfc": 150,
+    "0.1.1-rfc": 150,
+    "0.2.0-rfc": 150,
+}
+
+
+@functools.lru_cache(maxsize=16)
+def _expected_case_ids(seed: int) -> frozenset[str]:
+    _, expected_tasks = build_benchmark_tasks(seed=seed)
+    return frozenset(t.case_id for t in expected_tasks)
 
 
 def validate_scorecard(path: Path) -> list[str]:
@@ -62,26 +76,37 @@ def validate_scorecard(path: Path) -> list[str]:
         )
         if meta.get("weight_class") != exp_wc:
             errors.append(f"{path}: weight_class '{meta.get('weight_class')}' != expected '{exp_wc}'")
+        kv_b = meta.get("kv_bytes_per_token")
+        if kv_b is not None and (not isinstance(kv_b, (int, float)) or isinstance(kv_b, bool) or float(kv_b) < 0):
+            errors.append(f"{path}: invalid kv_bytes_per_token '{kv_b}'")
+
+    ecfg = data.get("eval_config") or {}
+    sp = ecfg.get("sampling_profile")
+    if sp is not None and sp not in VALID_SAMPLING_PROFILES:
+        errors.append(f"{path}: invalid sampling_profile '{sp}'")
 
     cases = data.get("cases")
     if not isinstance(cases, list):
         return errors + [f"{path}: missing cases list"]
 
-    _, expected_tasks = build_benchmark_tasks(seed=seed_for_check)
-    expected_ids = {t.case_id for t in expected_tasks}
     got_ids = [c.get("case_id") for c in cases]
     if len(got_ids) != len(set(got_ids)):
         errors.append(f"{path}: duplicate case_ids found")
     sc_ver = str(data.get("version") or "")
     if sc_ver == __version__:
+        expected_ids = _expected_case_ids(seed_for_check)
         missing = expected_ids - set(got_ids)
         extra = set(got_ids) - expected_ids
         if missing:
             errors.append(f"{path}: missing {len(missing)} case_ids (e.g. {sorted(missing)[:3]})")
         if extra:
             errors.append(f"{path}: unexpected {len(extra)} case_ids (e.g. {sorted(extra)[:3]})")
-    elif len(got_ids) != len(expected_ids):
-        errors.append(f"{path}: archived version '{sc_ver}' has {len(got_ids)} cases, expected {len(expected_ids)}")
+    else:
+        exp_archived_n = ARCHIVED_VERSION_CASE_COUNTS.get(sc_ver)
+        if exp_archived_n is None:
+            exp_archived_n = len(_expected_case_ids(seed_for_check))
+        if len(got_ids) != exp_archived_n:
+            errors.append(f"{path}: archived version '{sc_ver}' has {len(got_ids)} cases, expected {exp_archived_n}")
 
     # Recompute pillar & overall scores from per-case records
     by_pillar: dict[str, list[float]] = defaultdict(list)
