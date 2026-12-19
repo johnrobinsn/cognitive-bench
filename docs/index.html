@@ -380,6 +380,13 @@
     }
     .sublog-title { margin: 0; font-size: 1.08rem; color: #fff; }
     .sublog-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; font-size: 0.78rem; color: var(--muted); align-items: center; }
+    .hf-card-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      color: #fde047; background: rgba(250,204,21,0.10); border: 1px solid rgba(250,204,21,0.38);
+      text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .hf-card-link:hover { background: rgba(250,204,21,0.20); border-color: rgba(250,204,21,0.72); color: #fef08a; }
     .sublog-close {
       background: rgba(251,113,133,0.14); color: #fff; border: 1px solid rgba(251,113,133,0.5);
       border-radius: 9px; width: 34px; height: 34px; font-size: 1.1rem; line-height: 1;
@@ -1359,6 +1366,9 @@
       const nRuns = r.n_runs || subs.length || 1;
       const isProp = m.arch === "proprietary";
       const wc = rowClass(r);
+      const hfLinkHtml = r.hf_url
+        ? `<a class="hf-card-link" href="${escapeHtml(r.hf_url)}" target="_blank" rel="noopener">🤗 HF Model Card ↗</a>`
+        : "";
       document.getElementById("sublog-title").innerHTML = `${escapeHtml(r.model)}${originFlagHtml(r.model)}`;
       document.getElementById("sublog-meta").innerHTML = `
         <span class="pill ${isProp ? 'frontier' : wc}">${isProp ? '★ frontier' : escapeHtml(wc)}</span>
@@ -1366,6 +1376,7 @@
         <span class="pill">${escapeHtml(m.reasoning_mode || 'auto')}</span>
         <span>Params: <strong>${isProp ? 'closed' : escapeHtml(rowParamsDisplay(r))}</strong></span>
         <span>Status: <strong>${escapeHtml(r.verification || 'baseline')}</strong></span>
+        ${hfLinkHtml}
       `;
       const rangeStr = (r.score_min !== undefined && r.score_max !== undefined && nRuns > 1)
         ? `${r.score_min.toFixed(2)} – ${r.score_max.toFixed(2)}`

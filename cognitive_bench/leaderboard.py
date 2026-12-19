@@ -68,6 +68,27 @@ KNOWN_KV_SPECS: dict[str, tuple[int, str]] = {
 }
 
 
+KNOWN_HF_REPOS: dict[str, str] = {
+    "nvidia/nvidia-nemotron-3-nano-4b": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+}
+
+
+def _resolve_hf_url(model_name: str, meta: dict[str, Any]) -> str | None:
+    """Resolve the Hugging Face model card URL for open-weight models (None for proprietary APIs)."""
+    explicit = meta.get("hf_url") or meta.get("model_card_url")
+    if isinstance(explicit, str) and explicit.strip():
+        return explicit.strip()
+    if str(meta.get("arch", "")).lower() == "proprietary":
+        return None
+    base = model_name.split(" (")[0].strip()
+    low = base.lower()
+    if low in KNOWN_HF_REPOS:
+        return f"https://huggingface.co/{KNOWN_HF_REPOS[low]}"
+    if "/" in base and not low.startswith(("anthropic/", "google/gemini")):
+        return f"https://huggingface.co/{base}"
+    return None
+
+
 def _resolve_kv_metrics(model_name: str, meta: dict[str, Any]) -> tuple[int | None, float | None, float | None, str | None, str | None]:
     base = model_name.split(" (")[0].strip().lower()
     raw = meta.get("kv_bytes_per_token")
@@ -369,9 +390,11 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
             vram_gb_128k = None
         memory_cls = _classify_vram_gb(vram_gb_128k, arch)
         sp_vram = round(med_overall / vram_gb_128k, 2) if (vram_gb_128k is not None and vram_gb_128k > 0) else None
+        hf_url = _resolve_hf_url(str(rep["model"]), meta)
         aggregated.append(
             {
                 "model": rep["model"],
+                "hf_url": hf_url,
                 "version": ver,
                 "sampling_profile": sprof,
                 "seed": seeds[0] if seeds else 202601,

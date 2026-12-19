@@ -515,6 +515,10 @@ def test_memory_stratification_lens() -> None:
     # Static Weights (L=0) & Compute lenses remain intact and queryable
     assert v030["lenses"]["footprint"]["featherweight_spotlight"]["leader"]["model"] == "Nanbeige/Nanbeige4.3-3B (thinking)"
     assert v030["lenses"]["compute"]["featherweight_spotlight"]["leader"]["model"] == "Qwen/Qwen4-35B-A3B-FP8 (thinking)"
+    # Hugging Face model card URLs resolved for open-weight models, None for proprietary APIs
+    assert by_model["johnrobinsn/CogCore-Qwen3.5-4B (thinking)"]["hf_url"] == "https://huggingface.co/johnrobinsn/CogCore-Qwen3.5-4B"
+    assert by_model["nvidia/NVIDIA-Nemotron-3-Nano-4B (thinking)"]["hf_url"] == "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
+    assert by_model["anthropic/claude-fable-5-2 (thinking)"]["hf_url"] is None
 
 
 
