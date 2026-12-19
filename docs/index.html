@@ -431,12 +431,13 @@
 
     <section class="spotlight" id="spotlight-box">
       <div class="spotlight-head">
-        <h2>⚡ Featherweight Spotlight <span class="pill featherweight" id="spot-pill">≤ 4.5B total weights</span></h2>
+        <h2>⚡ Featherweight Spotlight <span class="pill featherweight" id="spot-pill">≤ 16 GiB VRAM @128K</span></h2>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);">Stratify by:</span>
           <div class="lens-toggle" role="group" aria-label="Weight class stratification lens">
-            <button type="button" class="lens-btn active" id="lens-footprint" data-lens="footprint">Footprint (Total Weights)</button>
-            <button type="button" class="lens-btn" id="lens-compute" data-lens="compute">Compute (Active FLOPs/tok)</button>
+            <button type="button" class="lens-btn active" id="lens-memory" data-lens="memory">Memory (VRAM @128K)</button>
+            <button type="button" class="lens-btn" id="lens-footprint" data-lens="footprint">Weights (Disk / L=0)</button>
+            <button type="button" class="lens-btn" id="lens-compute" data-lens="compute">Compute (Active FLOPs)</button>
           </div>
         </div>
       </div>
@@ -446,13 +447,14 @@
 
     <section class="pareto-card" id="pareto-section">
       <div class="pareto-head">
-        <h2>📈 Pareto Efficiency Frontier <span class="pill featherweight" id="pareto-axis-pill">Score vs. Total Weights</span></h2>
+        <h2>📈 Pareto Efficiency Frontier <span class="pill featherweight" id="pareto-axis-pill">Score vs. Total VRAM @128K</span></h2>
         <div class="pareto-actions">
           <div class="lens-toggle" role="group" aria-label="Pareto chart X-axis">
-            <button type="button" class="lens-btn active" id="px-footprint" data-px="footprint">Total Weights (B)</button>
-            <button type="button" class="lens-btn" id="px-compute" data-px="compute">Active Compute (B)</button>
-            <button type="button" class="lens-btn" id="px-tokens" data-px="tokens">Tokens / Case</button>
-            <button type="button" class="lens-btn" id="px-total_compute" data-px="total_compute">Total Compute / Case (T)</button>
+            <button type="button" class="lens-btn active" id="px-memory" data-px="memory">VRAM @128K (GiB)</button>
+            <button type="button" class="lens-btn" id="px-footprint" data-px="footprint">Weights (B)</button>
+            <button type="button" class="lens-btn" id="px-compute" data-px="compute">Active (B)</button>
+            <button type="button" class="lens-btn" id="px-tokens" data-px="tokens">Tok/Case</button>
+            <button type="button" class="lens-btn" id="px-total_compute" data-px="total_compute">Compute (T)</button>
             <button type="button" class="lens-btn" id="px-kv_128k" data-px="kv_128k">KV @128K (GiB)</button>
           </div>
           <div class="pareto-zoom-controls" role="group" aria-label="Chart zoom">
@@ -649,8 +651,8 @@
   <script>
     let DATA = null;
     let currentVersion = null;
-    let currentLens = "footprint";
-    let paretoAxis = "footprint";
+    let currentLens = "memory";
+    let paretoAxis = "memory";
     let sortKey = "overall_score";
     let sortDir = -1;
     let paretoFullscreen = false;
@@ -740,23 +742,35 @@
         btn.classList.toggle("active", btn.dataset.px === paretoAxis);
       });
       const axisMeta = {
+        memory: {
+          pill: "Score vs. Total VRAM @128K",
+          xLabel: "Total BF16 Deployment Memory @ 128K Context = Weights + KV Cache, batch=1 (GiB, log scale) — lower fits smaller devices",
+          unit: " GiB",
+          isParams: false,
+          isMemory: true,
+          isTotalCompute: false,
+          isKv: false,
+        },
         footprint: {
-          pill: "Score vs. Total Weights",
-          xLabel: "Total Parameters (Billions, log scale) — lower is smaller VRAM footprint",
+          pill: "Score vs. Total Weights (L=0)",
+          xLabel: "Total Stored Parameters (Billions, log scale) — ignores KV cache growth",
           unit: "B",
           isParams: true,
+          isMemory: false,
         },
         compute: {
           pill: "Score vs. Active Compute",
           xLabel: "Effective Active Parameters / Token (Billions, log scale) — lower is faster decode",
           unit: "B",
           isParams: true,
+          isMemory: false,
         },
         tokens: {
           pill: "Score vs. Tokens / Case",
           xLabel: "Mean Output Tokens / Case (log scale) — lower is cheaper test-time compute",
           unit: " tok",
           isParams: false,
+          isMemory: false,
           isTotalCompute: false,
         },
         total_compute: {
@@ -764,6 +778,7 @@
           xLabel: "Total Test-Time Compute / Case = Eff. Active Params × Tokens (Trillions param-tok, log scale) — lower is cheaper",
           unit: "T",
           isParams: false,
+          isMemory: false,
           isTotalCompute: true,
           isKv: false,
         },
@@ -772,6 +787,7 @@
           xLabel: "BF16 Global KV-Cache Memory at 128K Context, batch=1 (GiB, log scale) — lower scales better to long context",
           unit: " GiB",
           isParams: false,
+          isMemory: false,
           isTotalCompute: false,
           isKv: true,
         },
@@ -785,7 +801,9 @@
         if (r.sampling_profile && r.sampling_profile !== "canonical") continue;
         const m = r.model_metadata || {};
         let xVal = null;
-        if (paretoAxis === "footprint") {
+        if (paretoAxis === "memory") {
+          xVal = r.vram_gb_128k ?? null;
+        } else if (paretoAxis === "footprint") {
           xVal = m.total_params_b ?? m.effective_active_params_b ?? null;
         } else if (paretoAxis === "compute") {
           xVal = m.effective_active_params_b ?? m.active_params_b ?? m.total_params_b ?? null;
@@ -841,7 +859,7 @@
       const subEl = document.getElementById("pareto-sub");
       if (subEl) {
         const frontierNames = frontier.map(p => shortModelName(p.r.model, p.mode)).join(" → ");
-        const refNote = ((axisMeta.isParams || axisMeta.isTotalCompute || axisMeta.isKv) && topFrontierRef)
+        const refNote = ((axisMeta.isParams || axisMeta.isMemory || axisMeta.isTotalCompute || axisMeta.isKv) && topFrontierRef)
           ? ` · Frontier ref line: ${shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode)} (${topFrontierRef.overall_score.toFixed(1)})`
           : "";
         const omitNote = hiddenNonProp > 0 ? ` · ${hiddenNonProp} hidden (missing axis value)` : "";
@@ -884,11 +902,13 @@
       // Tick lists
       const xCandidates = axisMeta.isParams
         ? [0.5, 1, 1.5, 2, 3, 4.5, 8, 15, 30, 60, 120, 250]
-        : (axisMeta.isTotalCompute
-            ? [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]
-            : (axisMeta.isKv
-                ? [0.5, 0.75, 1, 2, 4, 8, 12, 16, 22, 32]
-                : [200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 8000, 12000]));
+        : (axisMeta.isMemory
+            ? [6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128]
+            : (axisMeta.isTotalCompute
+                ? [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]
+                : (axisMeta.isKv
+                    ? [0.5, 0.75, 1, 2, 4, 8, 12, 16, 22, 32]
+                    : [200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 8000, 12000])));
       const minDom = Math.pow(10, logMin);
       const maxDom = Math.pow(10, logMax);
       const xTicks = xCandidates.filter(t => t >= minDom * 1.02 && t <= maxDom * 0.98);
@@ -896,8 +916,8 @@
 
       const fmtTick = t => {
         if (axisMeta.isParams) return `${t}B`;
+        if (axisMeta.isMemory || axisMeta.isKv) return `${t}G`;
         if (axisMeta.isTotalCompute) return `${t}T`;
-        if (axisMeta.isKv) return `${t}G`;
         return t >= 1000 ? `${(t / 1000).toFixed(t % 1000 === 0 ? 0 : 1)}k` : `${t}`;
       };
 
@@ -934,17 +954,19 @@
       // Plot frame background
       out.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="6" fill="rgba(11,15,23,0.45)" stroke="rgba(36,48,71,0.85)" stroke-width="1" />`);
 
-      // Shaded Featherweight zone (<= 4.5B) on param axes
+      // Shaded Featherweight zone (<= 16 GiB on memory axis, <= 4.5B on param axes)
       const reservedBoxes = [];
-      if (axisMeta.isParams && 4.5 > minDom) {
-        const fwX = Math.min(padL + plotW, Math.max(padL, xPos(4.5)));
+      const fwThreshold = axisMeta.isMemory ? 16 : (axisMeta.isParams ? 4.5 : null);
+      const fwBannerText = axisMeta.isMemory ? "FEATHERWEIGHT ≤16 GiB" : "FEATHERWEIGHT ≤4.5B";
+      if (fwThreshold !== null && fwThreshold > minDom) {
+        const fwX = Math.min(padL + plotW, Math.max(padL, xPos(fwThreshold)));
         const fwW = fwX - padL;
         if (fwW > 12) {
           out.push(`<rect x="${padL}" y="${padT}" width="${fwW.toFixed(1)}" height="${plotH}" fill="url(#feather-band)" clip-path="url(#plot-clip)" />`);
-          if (4.5 < maxDom) {
+          if (fwThreshold < maxDom) {
             out.push(`<line x1="${fwX.toFixed(1)}" y1="${padT}" x2="${fwX.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(56,189,248,0.42)" stroke-width="1.2" stroke-dasharray="4 4" />`);
-            out.push(`<text x="${(fwX - 8).toFixed(1)}" y="${padT + 16}" text-anchor="end" fill="#38bdf8" font-size="10.5" font-weight="600" letter-spacing="0.04em" opacity="0.9">FEATHERWEIGHT ≤4.5B</text>`);
-            reservedBoxes.push({ x1: fwX - 148, y1: padT + 2, x2: fwX - 4, y2: padT + 22 });
+            out.push(`<text x="${(fwX - 8).toFixed(1)}" y="${padT + 16}" text-anchor="end" fill="#38bdf8" font-size="10.5" font-weight="600" letter-spacing="0.04em" opacity="0.9">${fwBannerText}</text>`);
+            reservedBoxes.push({ x1: fwX - 160, y1: padT + 2, x2: fwX - 4, y2: padT + 22 });
           }
         }
       }
@@ -969,7 +991,7 @@
       // Vertical X gridlines & labels
       for (const xt of xTicks) {
         const x = xPos(xt);
-        const isCutoff = axisMeta.isParams && Math.abs(xt - 4.5) < 0.01;
+        const isCutoff = (axisMeta.isParams && Math.abs(xt - 4.5) < 0.01) || (axisMeta.isMemory && Math.abs(xt - 16) < 0.01);
         if (!isCutoff) {
           out.push(`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(36,48,71,0.45)" stroke-width="1" />`);
         }
@@ -980,8 +1002,8 @@
       out.push(`<text x="${(padL + plotW / 2).toFixed(1)}" y="${VH - 8}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500">${axisMeta.xLabel}</text>`);
       out.push(`<text x="16" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500" transform="rotate(-90 16 ${(padT + plotH / 2).toFixed(1)})">Overall Score (0–100)</text>`);
 
-      // Frontier proprietary ceiling reference line on param, total_compute & KV axes
-      if ((axisMeta.isParams || axisMeta.isTotalCompute || axisMeta.isKv) && topFrontierRef) {
+      // Frontier proprietary ceiling reference line on memory, param, total_compute & KV axes
+      if ((axisMeta.isParams || axisMeta.isMemory || axisMeta.isTotalCompute || axisMeta.isKv) && topFrontierRef) {
         const fy = yPos(topFrontierRef.overall_score);
         const fShort = shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode);
         const fLabel = `★ FRONTIER REF: ${fShort} · ${topFrontierRef.overall_score.toFixed(1)}`;
@@ -990,8 +1012,8 @@
         reservedBoxes.push({ x1: padL + 6, y1: fy - 18, x2: padL + 10 + fLabel.length * 6.5, y2: fy + 2 });
       }
 
-      // Subtle vertical connectors between direct & thinking of the same model on param & KV axes
-      if (axisMeta.isParams || axisMeta.isKv) {
+      // Subtle vertical connectors between direct & thinking of the same model on memory, param & KV axes
+      if (axisMeta.isParams || axisMeta.isMemory || axisMeta.isKv) {
         const byBase = new Map();
         for (const p of pts) {
           if (!byBase.has(p.baseKey)) byBase.set(p.baseKey, []);
@@ -1190,7 +1212,7 @@
         const m = r.model_metadata || {};
         const pil = r.pillars || {};
         const spb = rowScorePerB(r);
-        const spbLabel = currentLens === "footprint" ? "Score / TotB" : "Score / EffB";
+        const spbLabel = currentLens === "memory" ? "Score / GiB" : (currentLens === "footprint" ? "Score / TotB" : "Score / EffB");
         return `
           <div class="tt-name">${escapeHtml(r.model)}${originFlagHtml(r.model)}</div>
           ${p.isFrontier ? `<div class="tt-frontier">★ Pareto Frontier</div>` : ""}
@@ -1199,7 +1221,8 @@
             <span>Non-Loop Acc</span><strong>${r.non_loop_accuracy !== null && r.non_loop_accuracy !== undefined ? r.non_loop_accuracy.toFixed(1) + "%" : "—"}</strong>
             <span>Int / Loop Fails</span><strong>${(r.integrity_failure_rate_pct ?? 0).toFixed(1)}%</strong>
             <span>Class · Arch</span><strong>${escapeHtml(rowClass(r))} · ${escapeHtml(m.arch || "—")}</strong>
-            <span>Params</span><strong>${escapeHtml(rowParamsDisplay(r))}</strong>
+            <span>Params</span><strong>${escapeHtml(r.params_display_footprint || r.params_display || "—")}</strong>
+            ${r.vram_gb_128k ? `<span>VRAM @128K (BF16)</span><strong>${r.vram_gb_128k.toFixed(1)} GiB (${(r.weights_gb_bf16 ?? 0).toFixed(1)}G W + ${(r.kv_gb_128k ?? 0).toFixed(1)}G KV)</strong>` : ""}
             <span>Mode</span><strong>${escapeHtml(m.reasoning_mode || "—")}</strong>
             <span>Tool Eff</span><strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong>
             <span>Tok / Case</span><strong>${Math.round(r.tokens_per_case)}</strong>
@@ -1272,7 +1295,7 @@
       const m = r.model_metadata || {};
       const pil = r.pillars || {};
       const spb = rowScorePerB(r);
-      const spbLabel = currentLens === "footprint" ? "Score/TotB" : "Score/EffB";
+      const spbLabel = currentLens === "memory" ? "Score/GiB" : (currentLens === "footprint" ? "Score/TotB" : "Score/EffB");
       bar.className = "pareto-detail-bar show";
       bar.innerHTML = `
         <div class="pdb-head">
@@ -1291,6 +1314,7 @@
           <span>Tool Eff <strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong></span>
           <span>Tok/Case <strong>${Math.round(r.tokens_per_case)}</strong></span>
           <span>Comp <strong>${r.compute_per_case_t !== null && r.compute_per_case_t !== undefined ? r.compute_per_case_t.toFixed(2) + "T" : "—"}</strong></span>
+          ${r.kv_gb_128k ? `<span>KV@128K <strong style="color:${r.kv_tier === 'very_high' ? 'var(--rose)' : (r.kv_tier === 'high' ? 'var(--amber)' : (r.kv_tier === 'low' ? 'var(--green)' : 'var(--text)'))}">${r.kv_tier === 'very_high' ? '⚠ ' : ''}${r.kv_gb_128k.toFixed(r.kv_gb_128k < 2 ? 2 : 1)}G</strong></span>` : ""}
           <span>${spbLabel} <strong>${spb !== null && spb !== undefined ? spb.toFixed(2) : "—"}</strong></span>
         </div>
         <div class="pdb-pillars">
@@ -1353,6 +1377,7 @@
         <div class="sublog-kpi"><div class="sk-l">Submissions</div><div class="sk-v">${nRuns} ${nRuns === 1 ? 'run' : 'runs'} · ${nSeeds} ${nSeeds === 1 ? 'seed' : 'seeds'}</div></div>
         <div class="sublog-kpi"><div class="sk-l">Score Range</div><div class="sk-v">${rangeStr}</div></div>
         <div class="sublog-kpi"><div class="sk-l">Compute / Case</div><div class="sk-v">${r.compute_per_case_t !== null && r.compute_per_case_t !== undefined ? r.compute_per_case_t.toFixed(2) + 'T' : '—'}</div></div>
+        <div class="sublog-kpi"><div class="sk-l">KV @128K (BF16)</div><div class="sk-v" style="color:${r.kv_tier === 'very_high' ? 'var(--rose)' : (r.kv_tier === 'high' ? 'var(--amber)' : (r.kv_tier === 'low' ? 'var(--green)' : '#fff'))}">${r.kv_gb_128k !== null && r.kv_gb_128k !== undefined ? (r.kv_tier === 'very_high' ? '⚠ ' : '') + r.kv_gb_128k.toFixed(r.kv_gb_128k < 2 ? 2 : 1) + ' GiB' : '—'}</div></div>
         <div class="sublog-kpi"><div class="sk-l">Median Tok / Case</div><div class="sk-v">${Math.round(r.tokens_per_case)}</div></div>
       `;
       document.getElementById("sublog-note").textContent =
@@ -1469,18 +1494,25 @@
     }
 
     function rowClass(r) {
+      if (currentLens === "memory") {
+        return r.memory_class || r.footprint_class || r.model_metadata.weight_class || "unclassified";
+      }
       return currentLens === "footprint"
         ? (r.footprint_class || r.model_metadata.weight_class || "unclassified")
         : (r.compute_class || r.model_metadata.weight_class || "unclassified");
     }
 
     function rowParamsDisplay(r) {
+      if (currentLens === "memory") {
+        return r.params_display_memory || r.params_display_footprint || r.params_display;
+      }
       return currentLens === "footprint"
         ? (r.params_display_footprint || r.params_display)
         : r.params_display;
     }
 
     function rowScorePerB(r) {
+      if (currentLens === "memory") return r.score_per_vram_gb;
       return currentLens === "footprint" ? r.score_per_total_b : r.score_per_active_b;
     }
 
@@ -1489,6 +1521,7 @@
       if (k === "weight_class") return rowClass(r) + "/" + (r.model_metadata.arch || "");
       if (k === "params_primary") {
         const m = r.model_metadata;
+        if (currentLens === "memory") return r.vram_gb_128k ?? 9999;
         return currentLens === "footprint"
           ? (m.total_params_b ?? m.effective_active_params_b ?? 9999)
           : (m.effective_active_params_b ?? m.active_params_b ?? 9999);
@@ -1504,6 +1537,7 @@
     function render() {
       if (!DATA || !currentVersion) return;
       const vdata = DATA.by_version[currentVersion];
+      const isMem = currentLens === "memory";
       const isFP = currentLens === "footprint";
       const view = (vdata.lenses && vdata.lenses[currentLens]) ? vdata.lenses[currentLens] : {
         featherweight_spotlight: vdata.featherweight_spotlight,
@@ -1517,14 +1551,42 @@
       document.getElementById("seed-info").textContent = "Seeds: " + seedList + " · " + vdata.rows.length + " entries (median)";
 
       // Update lens UI & explanatory note
+      document.getElementById("lens-memory").classList.toggle("active", isMem);
       document.getElementById("lens-footprint").classList.toggle("active", isFP);
-      document.getElementById("lens-compute").classList.toggle("active", !isFP);
-      document.getElementById("spot-pill").textContent = isFP ? "≤ 4.5B total weights" : "≤ 4.5B eff. active";
-      document.getElementById("th-params").textContent = isFP ? "Params (Tot/Eff)" : "Params (Eff/Tot)";
-      document.getElementById("th-spb").textContent = isFP ? "Score/TotB" : "Score/EffB";
-      document.getElementById("lens-note").innerHTML = isFP
-        ? "<strong>Footprint lens (default):</strong> Groups models by <em>total stored parameters</em> (VRAM / edge-device memory budget — Karpathy's \"bits on the probe\" framing). Sparse MoE &amp; PLE models sit by total weight; looped models still show their looped per-token compute."
-        : "<strong>Compute lens:</strong> Groups models by <em>effective active parameters per token</em> (decode FLOPs / latency budget). Sparse MoE &amp; PLE models drop to their active compute class, while looped transformers move up by their loop factor.";
+      document.getElementById("lens-compute").classList.toggle("active", !isMem && !isFP);
+      document.getElementById("spot-pill").textContent = isMem
+        ? "≤ 16 GiB VRAM @128K"
+        : (isFP ? "≤ 4.5B weights (L=0)" : "≤ 4.5B eff. active");
+      document.getElementById("th-params").textContent = isMem
+        ? "VRAM @128K"
+        : (isFP ? "Params (Tot/Eff)" : "Params (Eff/Tot)");
+      document.getElementById("th-spb").textContent = isMem
+        ? "Score/GiB"
+        : (isFP ? "Score/TotB" : "Score/EffB");
+      const fClassSel = document.getElementById("f-class");
+      if (fClassSel) {
+        const clsText = isMem
+          ? {
+              featherweight: "Featherweight (≤16 GiB)",
+              lightweight: "Lightweight (16–32 GiB)",
+              middleweight: "Middleweight (32–80 GiB)",
+              heavyweight: "Heavyweight (>80 GiB / Closed)",
+            }
+          : {
+              featherweight: "Featherweight (≤4.5B)",
+              lightweight: "Lightweight (4.5–15B)",
+              middleweight: "Middleweight (15–40B)",
+              heavyweight: "Heavyweight (>40B / Closed)",
+            };
+        for (const opt of fClassSel.options) {
+          if (clsText[opt.value]) opt.textContent = clsText[opt.value];
+        }
+      }
+      document.getElementById("lens-note").innerHTML = isMem
+        ? "<strong>Deployment Memory lens (default):</strong> Groups models by <em>canonical BF16-normalized working VRAM at 128K context</em> (<code>total_params × 2 B + KV@128K × 2 B</code>, batch=1) regardless of serving dtype (FP8/MXFP4/Q4) so architectures compare apples-to-apples with zero quantization gaming (divide by 2 for uniform FP8). Closes both sparse-MoE and unshared-loop KV-blowup loopholes while keeping pure capability scores untouched."
+        : (isFP
+            ? "<strong>Weights-Only lens (L=0 context):</strong> Groups models by <em>static stored parameters on disk</em> (Karpathy's \"bits on the probe\" framing). Ignores runtime KV-cache growth, which can multiply working memory 3–15× for unshared looped or full-MHA models."
+            : "<strong>Compute lens:</strong> Groups models by <em>effective active parameters per token</em> (decode FLOPs / latency budget). Sparse MoE &amp; PLE models drop to their active compute class, while looped transformers move up by their loop factor.");
 
       // Spotlight KPIs
       const spot = view.featherweight_spotlight;
@@ -1542,14 +1604,18 @@
           <div class="k-val" style="color:var(--rose)">${frontierRef.overall_score.toFixed(2)}</div>
           <div class="k-sub">${frontierRef.model}${originFlagHtml(frontierRef.model)} (${Math.round(frontierRef.tokens_per_case)} tok/case)</div>
         </div>` : "";
+      const fwTag = isMem ? "≤16 GiB" : (isFP ? "≤4.5B tot" : "≤4.5B eff");
+      const mwTag = isMem ? "32–80 GiB" : "15–40B";
+      const goalTag = isMem ? "≤16 GiB VRAM @128K" : (isFP ? "≤4.5B total weights" : "≤4.5B active compute");
+      const spbKpiTitle = isMem ? "Score / GiB" : (isFP ? "Score / TotB" : "Score / EffB");
       kpis.innerHTML = `
         <div class="kpi">
-          <div class="k-label">Featherweight Leader (${isFP ? '≤4.5B tot' : '≤4.5B eff'})</div>
+          <div class="k-label">Featherweight Leader (${fwTag})</div>
           <div class="k-val" style="color:var(--accent)">${fl ? fl.overall_score.toFixed(2) : "—"}</div>
           <div class="k-sub">${fl ? `${fl.model}${originFlagHtml(fl.model)} (${rowParamsDisplay(fl)})` : "No featherweight entries yet"}</div>
         </div>
         <div class="kpi">
-          <div class="k-label">Middleweight Reference (15–40B)</div>
+          <div class="k-label">Middleweight Reference (${mwTag})</div>
           <div class="k-val" style="color:var(--green)">${ml ? ml.overall_score.toFixed(2) : "—"}</div>
           <div class="k-sub">${ml ? `${ml.model}${originFlagHtml(ml.model)} (${rowParamsDisplay(ml)})` : "No middleweight entries yet"}</div>
         </div>
@@ -1557,10 +1623,10 @@
         <div class="kpi">
           <div class="k-label">Gap to Middleweight</div>
           <div class="k-val" style="color:${gap !== null && gap <= 5 ? 'var(--green)' : 'var(--amber)'}">${gap !== null ? (gap > 0 ? '-' + gap.toFixed(2) : '+' + Math.abs(gap).toFixed(2)) + ' pts' : "—"}</div>
-          <div class="k-sub">Goal: close the gap at ≤4.5B ${isFP ? 'total weights' : 'active compute'}</div>
+          <div class="k-sub">Goal: close the gap at ${goalTag}</div>
         </div>
         <div class="kpi">
-          <div class="k-label">Best Featherweight ${isFP ? 'Score / TotB' : 'Score / EffB'}</div>
+          <div class="k-label">Best Featherweight ${spbKpiTitle}</div>
           <div class="k-val" style="color:var(--accent-2)">${flSpb !== null && flSpb !== undefined ? flSpb.toFixed(2) : "—"}</div>
           <div class="k-sub">${fl ? `Tool Eff ${fl.tool_efficiency_pct ?? '—'}% · ${Math.round(fl.tokens_per_case)} tok/case` : ""}</div>
         </div>
@@ -1645,15 +1711,20 @@
               ? `<span class="pill disputed" title="${escapeHtml(kvTip)}" style="font-variant-numeric:tabular-nums">⚠ ${kvG.toFixed(1)}G</span>`
               : (r.kv_tier === "high"
                   ? `<span style="color:var(--amber);font-weight:700" title="${escapeHtml(kvTip)}">${kvG.toFixed(1)}G</span>`
-                  : `<span style="color:${r.kv_tier === 'low' ? 'var(--emerald)' : 'var(--text)'}" title="${escapeHtml(kvTip)}">${kvG < 2 ? kvG.toFixed(2) : kvG.toFixed(1)}G</span>`));
+                  : `<span style="color:${r.kv_tier === 'low' ? 'var(--green)' : 'var(--text)'}" title="${escapeHtml(kvTip)}">${kvG < 2 ? kvG.toFixed(2) : kvG.toFixed(1)}G</span>`));
         const profBadge = (r.sampling_profile && r.sampling_profile !== "canonical")
           ? ` <span class="pill dup" title="Companion diagnostic run using vendor-recommended sampling (not canonical temp=0.0)">rec</span>`
           : "";
+        const paramsTip = isProp
+          ? "closed"
+          : (isMem && r.vram_gb_128k
+              ? `${r.vram_gb_128k.toFixed(1)} GiB BF16 @128K (${(r.weights_gb_bf16 ?? 0).toFixed(1)} GiB weights + ${(r.kv_gb_128k ?? 0).toFixed(1)} GiB KV) · ${r.params_display_footprint || r.params_display}`
+              : rowParamsDisplay(r));
         return `
           <tr class="${rowCls}">
             <td><button type="button" class="model-link" data-row-idx="${idx}" title="Click to inspect submission log & per-seed scores">${escapeHtml(r.model)}</button>${originFlagHtml(r.model)}${runsBadge}</td>
             <td><span class="pill ${isProp ? 'frontier' : wc}">${isProp ? '★ frontier' : wc}</span> <span class="pill">${m.arch}</span></td>
-            <td class="num" title="${escapeHtml(isProp ? 'closed' : rowParamsDisplay(r))}">${compactParams}</td>
+            <td class="num" title="${escapeHtml(paramsTip)}">${compactParams}</td>
             <td><span class="pill">${m.reasoning_mode}</span>${profBadge}</td>
             <td class="score-main">${r.overall_score.toFixed(2)}</td>
             <td class="num" title="Non-loop accuracy (clean terminations)">${nlStr}</td>
@@ -1695,7 +1766,7 @@
       document.querySelectorAll("[data-px]").forEach(btn => {
         btn.addEventListener("click", () => {
           paretoAxis = btn.dataset.px;
-          if (paretoAxis === "footprint" || paretoAxis === "compute") {
+          if (paretoAxis === "memory" || paretoAxis === "footprint" || paretoAxis === "compute") {
             currentLens = paretoAxis;
           }
           render();
@@ -1742,25 +1813,25 @@
         th.addEventListener("click", () => {
           const k = th.dataset.sort;
           if (sortKey === k) sortDir *= -1;
-          else { sortKey = k; sortDir = (k === "model" || k === "tokens_per_case" || k === "compute_per_case_t" || k === "integrity_failure_rate_pct" || k === "kv_gb_128k") ? 1 : -1; }
+          else { sortKey = k; sortDir = (k === "model" || k === "params_primary" || k === "tokens_per_case" || k === "compute_per_case_t" || k === "integrity_failure_rate_pct" || k === "kv_gb_128k") ? 1 : -1; }
           render();
         });
       });
       const params = new URLSearchParams(window.location.search);
       const qLens = params.get("lens");
-      if (qLens === "footprint" || qLens === "compute") {
+      if (qLens === "memory" || qLens === "footprint" || qLens === "compute") {
         currentLens = qLens;
         paretoAxis = qLens;
       }
       const qPx = params.get("px");
-      if (qPx === "footprint" || qPx === "compute" || qPx === "tokens" || qPx === "total_compute" || qPx === "kv_128k") {
+      if (qPx === "memory" || qPx === "footprint" || qPx === "compute" || qPx === "tokens" || qPx === "total_compute" || qPx === "kv_128k") {
         paretoAxis = qPx;
-        if (qPx === "footprint" || qPx === "compute") currentLens = qPx;
+        if (qPx === "memory" || qPx === "footprint" || qPx === "compute") currentLens = qPx;
       }
       render();
     }
     init().catch(err => {
-      document.getElementById("board-body").innerHTML = `<tr><td colspan="15" style="text-align:center;color:var(--rose)">Failed to load docs/data/leaderboard.json (${err}). Serve via GitHub Pages or <code>python -m http.server</code>.</td></tr>`;
+      document.getElementById("board-body").innerHTML = `<tr><td colspan="19" style="text-align:center;color:var(--rose)">Failed to load docs/data/leaderboard.json (${err}). Serve via GitHub Pages or <code>python -m http.server</code>.</td></tr>`;
     });
   </script>
 </body>

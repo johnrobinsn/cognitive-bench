@@ -48,10 +48,10 @@ Every task in CognitiveBench obeys five strict invariants enforced by CI (`pytes
 - **Headline Overall Score (`0–100`):** **Equal-weight macro-average** across all 6 pillars (`1/6` each; `28` cases per pillar = `168` total in `v0.3.0-rfc`).
 - **Tool & Path Efficiency (`0–100%`):** Mean over all tasks reporting an explicit efficiency metric (precision calibration, parallel batching, DAG turns/calls, 2-tier query cost, planning budget, replanning calls, WCST call efficiency, Hotel portfolio ratio, memory overflow avoidance, prompt-injection compliance). Failed cases receive `0.0` efficiency credit.
 - **Efficiency Normalization:**
-  - `Score / TotB` = `overall_score / total_params_b` · `Score / EffB` = `overall_score / effective_active_params_b`
+  - `Score / GiB` = `overall_score / vram_gb_128k` (Default Deployment Memory lens) · `Score / TotB` = `overall_score / total_params_b` · `Score / EffB` = `overall_score / effective_active_params_b`
   - `Tokens / Case` = `total_completion_tokens / total_cases`
   - **`Total Compute / Case`** (`compute_per_case_t`) = `effective_active_params_b × tokens_per_case / 1000` (in Trillions of param-tokens/case, putting `direct`, `thinking`, `looped`, `hybrid`, and `MoE` models on a single hardware-agnostic compute Pareto axis)
-  - **`KV @128K` / `KV Bytes / Token`** (`kv_bytes_per_token`, `kv_gb_128k`): Asymptotic `O(L)` BF16 global KV-cache growth at `batch=1` (`2 × unique_global_kv_layers × kv_heads × head_dim × 2 B`), accounting for loop-unshared KV passes (e.g., `Nanbeige4.3-3B`'s `2×` looped `44` global KV layers = `176 KiB/tok` / `22.0 GiB @ 128K` and `basil-1b`'s `29` looped MHA steps = `232 KiB/tok` / `29.0 GiB @ 128K`, flagged with a high-KV warning badge) vs. `O(1)` linear/SSM/sliding-window hybrids (`Gemma-4-E2B` `0.75 GiB`, `Gemma-4-E4B` & `Nemotron-3-Nano-4B` `2.0 GiB`, `Qwen4-35B-A3B` `2.5 GiB`, `Qwen3.5-4B` / `CogCore-Qwen3.5-4B` & `Inkling-2-Mini` `4.0 GiB`). Planned for incorporation into a deployment-weighted composite score in `v0.4` / `v1.0`.
+  - **`KV @128K` & `VRAM @128K`** (`kv_bytes_per_token`, `kv_gb_128k`, `vram_gb_128k`): Asymptotic `O(L)` BF16 global KV-cache growth at `batch=1` (`2 × unique_global_kv_layers × kv_heads × head_dim × 2 B`), combined with BF16 weight footprint (`total_params_b × 2 B`) into **Total Deployment VRAM @128K** (`Weights_BF16 + KV_BF16@128K`). Explicitly accounts for loop-unshared KV passes (e.g., `Nanbeige4.3-3B`'s `2×` looped `44` global KV layers = `176 KiB/tok` / `22.0 GiB` KV → **`29.8 GiB` total VRAM @128K**, and `basil-1b`'s `29` looped MHA steps = `232 KiB/tok` / `29.0 GiB` KV → **`30.9 GiB` total VRAM @128K**) vs. `O(1)` linear/SSM/sliding-window hybrids (`Gemma-4-E2B` `0.75 GiB` KV → `10.3 GiB` total, `Nemotron-3-Nano-4B` `2.0 GiB` → `9.4 GiB` total, `Qwen3.5-4B` / `CogCore-Qwen3.5-4B` `4.0 GiB` → `11.5 GiB` total, `Gemma-4-E4B` `2.0 GiB` → `16.9 GiB` total).
 
 ---
 
@@ -68,35 +68,35 @@ Every task in CognitiveBench obeys five strict invariants enforced by CI (`pytes
 
 ---
 
-## 5. Dual Weight-Class & Architecture Stratification (Footprint vs. Compute)
+## 5. Three-Lens Weight-Class & Architecture Stratification (Memory vs. Weights vs. Compute)
 
-Modern compact models trade **memory footprint** and **per-token compute** in opposite directions:
+Modern compact models trade **total working memory**, **static disk weights**, and **per-token compute** in opposite directions:
 - **Sparse MoE & Per-Layer Embeddings (PLE)** (e.g., `Qwen4-35B-A3B` at `56.8B` total / `3.8B` active, `Gemma-4-E4B` at `8B` total / `4.5B` active, `gpt-oss-20b` at `21B` total / `3.6B` active) spend extra stored weights/RAM to keep decode FLOPs low.
-- **Looped Transformers** (e.g., `Nanbeige4.3-3B` at `4.17B` total / `7.32B` 2×-looped effective compute) do the exact inverse — staying inside a compact weight footprint by reusing decoder layers multiple times per token.
-- **Dense models** (`Qwen3.5-4B`, `SmolLM3-3B`) stay small on **both** axes simultaneously.
+- **Unshared Looped Transformers** (e.g., `Nanbeige4.3-3B` at `4.17B` weights / `7.32B` 2×-looped compute / `22.0 GiB` KV @128K → `29.8 GiB` total VRAM; `basil-1b` at `1B` weights / `29.0 GiB` KV → `30.9 GiB` total VRAM) do the inverse — looking tiny on disk (`L = 0` context) while exploding runtime compute and KV-cache memory in real agent sessions.
+- **Linear/SSM Hybrids & Compact-KV Cores** (`CogCore-Qwen3.5-4B` `11.5 GiB`, `Qwen3.5-4B` `11.5 GiB`, `Nemotron-3-Nano-4B` `9.4 GiB`, `Gemma-4-E2B` `10.3 GiB`) stay genuinely small across **weights, KV cache, and active compute** simultaneously.
 
-Every CognitiveBench submission therefore records both axes:
+Every CognitiveBench submission therefore records all three axes:
 
 - **`arch`:** `dense` | `hybrid` | `moe` | `looped` | `looped-hybrid` | `moe-looped` | `proprietary`
 - **`active_params_b`:** Nominal active parameters per token (billions)
 - **`total_params_b`:** Total parameters stored in memory (billions)
 - **`loop_factor`:** Recurrent depth multiplier (`1.0` for non-looped models)
 - **`effective_active_params_b`:** Effective compute parameters per token (`active_params_b × loop_factor`, or explicit override for partial-core looped architectures such as `Inkling-2-Mini` where 12 of 24 layers run 3 passes → `5.4B` eff. active / `26.4B` total, or `Nanbeige4.3-3B` where 22 layers loop 2× → `7.32B` eff. active / `4.17B` total)
-- **`kv_bytes_per_token`:** Optional BF16/FP16 KV-cache footprint growth per token at batch=1 (highlighting linear/SSM hybrid and sliding-window KV efficiency)
+- **`kv_bytes_per_token`:** Asymptotic `O(L)` BF16 global KV-cache growth per token at `batch=1`, combined with BF16 weights (`total_params_b × 2 B`) into **`vram_gb_128k`** (`Weights_BF16 + KV_BF16@128K`)
 - **`reasoning_mode`:** `direct` | `thinking` | `auto`
 
-### Weight Classes (`≤ 4.5B` / `4.5–15B` / `15–40B` / `> 40B`)
+### Weight Classes (`Memory @128K` Default · `Weights (L=0)` · `Compute`)
 
-The interactive leaderboard provides a one-click toggle between both lenses using the same class cutoffs:
+The interactive leaderboard provides a one-click toggle across all three lenses without altering pure capability scores (`Overall`, `0–100`):
 
-| Weight Class | Parameter Range | By **Footprint (`total_params_b`, Default)** | By **Compute (`effective_active_params_b`)** |
-| :--- | :---: | :--- | :--- |
-| **Featherweight** *(Headline Challenge)* | `≤ 4.5B` | `Nanbeige4.3-3B` (`4.17B` tot), `Qwen3.5-4B` (`4B`), `SmolLM3-3B` (`3B`) | `Qwen4-35B-A3B` (`3.8B` eff), `Gemma-4-E4B` (`4.5B` eff), `gpt-oss-20b` (`3.6B` eff), `Qwen3.5-4B` (`4B`) |
-| **Lightweight** | `> 4.5B – 15B` | `Gemma-4-E4B` (`8B` tot), `7B–14B` dense | `Inkling-2-Mini` (`5.4B` eff), `Nanbeige4.3-3B` (`7.32B` eff), `7B–14B` dense |
-| **Middleweight** | `> 15B – 40B` | `Qwen3.8-27B` (`27B`), `Inkling-2-Mini` (`26.4B` tot), `gpt-oss-20b` (`21B` tot) | `Qwen3.8-27B` (`27B`), `Gemma-4-31B`, `32B` dense |
-| **Heavyweight / Open Class** | `> 40B` or `proprietary` | `Qwen4-35B-A3B` (`56.8B` tot), `70B+` open & closed APIs | `70B+` dense & closed-weight APIs |
+| Weight Class | **Deployment Memory (`VRAM @128K`, Default)** | **Static Weights (`L = 0`)** | **Active Compute (`FLOPs / tok`)** |
+| :--- | :--- | :--- | :--- |
+| **Featherweight** *(Headline Challenge)* | **`≤ 16 GiB`** (16 GB laptop / edge GPU): `CogCore-Qwen3.5-4B` (`11.5G`), `Qwen3.5-4B` (`11.5G`), `Gemma-4-E2B` (`10.3G`), `Nemotron-3-Nano-4B` (`9.4G`), `SmolLM3-3B` (`14.6G`) | **`≤ 4.5B`** tot: `Nanbeige4.3-3B` (`4.17B`), `CogCore-Qwen3.5-4B` (`4B`), `Qwen3.5-4B` (`4B`), `Nemotron-3-Nano-4B` (`3.97B`), `SmolLM3-3B` (`3B`) | **`≤ 4.5B`** eff: `Qwen4-35B-A3B` (`3.8B`), `Gemma-4-E4B` (`4.5B`), `CogCore-Qwen3.5-4B` (`4B`), `gpt-oss-20b` (`3.6B`), `Gemma-4-E2B` (`2.33B`) |
+| **Lightweight** | **`> 16 – 32 GiB`** (24–32 GB desktop GPU / Mac): `Gemma-4-E4B` (`16.9G`), `Nanbeige4.3-3B` (`29.8G`), `Phi-4-mini` (`23.2G`), `OLMo-2-1B` (`18.8G`), `basil-1b` (`30.9G`) | **`> 4.5B – 15B`** tot: `Gemma-4-E4B` (`8B`), `Gemma-4-E2B` (`5.12B`), `7B–14B` dense | **`> 4.5B – 15B`** eff: `Inkling-2-Mini` (`5.4B`), `Nanbeige4.3-3B` (`7.32B`), `7B–14B` dense |
+| **Middleweight** | **`> 32 – 80 GiB`** (single 80–96 GB GPU): `Qwen3.8-27B` (`58.3G`), `Inkling-2-Mini` (`53.2G`), `gpt-oss-20b` (`42.1G`) | **`> 15B – 40B`** tot: `Qwen3.8-27B` (`27B`), `Inkling-2-Mini` (`26.4B`), `gpt-oss-20b` (`21B`) | **`> 15B – 40B`** eff: `Qwen3.8-27B` (`27B`), `32B` dense |
+| **Heavyweight / Open Class** | **`> 80 GiB` or `proprietary`**: `Qwen4-35B-A3B` (`108.3G`), `70B+` open & closed APIs | **`> 40B` or `proprietary`**: `Qwen4-35B-A3B` (`56.8B`), `70B+` open & closed APIs | **`> 40B` or `proprietary`**: `70B+` dense & closed APIs |
 
-**Why Footprint is the default:** Placing a `56.8B`-parameter model requiring ~60 GB RAM in "Featherweight" violates practical edge/local expectations and Karpathy's original "bits on the von Neumann probe" compression framing. Defaulting to **Footprint (Total Weights)** while keeping `Tot/Eff` visible on every row and offering **Compute (Active FLOPs/tok)** one click away makes both architectural tradeoffs immediately transparent.
+**Why BF16-Normalized Deployment Memory (`VRAM @128K`) is the default:** A real agentic Cognitive Core does not sit idle on disk at `L = 0` context. Stratifying by **canonical BF16-normalized** `Weights + KV @ 128K` (`total_params × 2 B + KV_elements@128K × 2 B`, `batch=1`) — regardless of serving quantization (FP8, MXFP4, Q4) — makes memory footprint an exact, apples-to-apples property of the model architecture with **zero quantization gaming** (uniform FP8 weights + FP8 KV simply divides every threshold by 2: `≤ 8 / 16 / 40 GiB` with identical class assignments). This closes **both** parameter-count loopholes using pure hardware physics: neither `56.8B` sparse MoEs (`108.3 GiB`) nor unshared looped KV-bloat models (`Nanbeige4.3-3B` at `29.8 GiB`, `basil-1b` at `30.9 GiB`) can claim the `≤ 16 GiB` edge-device Featherweight crown, while `Overall` (`0–100`) stays strictly uncorrupted and both `Weights (L=0)` and `Compute` remain one click away.
 
 ---
 

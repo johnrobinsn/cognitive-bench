@@ -491,5 +491,32 @@ def test_task_generation_speed() -> None:
     assert dt < 3.0, f"Task generation too slow: {dt:.2f}s (must be < 3.0s)"
 
 
+def test_memory_stratification_lens() -> None:
+    from pathlib import Path
+    from cognitive_bench.leaderboard import build_leaderboard_payload
+
+    results_dir = Path(__file__).resolve().parents[1] / "results"
+    payload = build_leaderboard_payload(results_dir)
+    assert "0.3.0-rfc" in payload["by_version"]
+    v030 = payload["by_version"]["0.3.0-rfc"]
+    assert v030["default_lens"] == "memory"
+    by_model = {r["model"]: r for r in v030["rows"]}
+    # Compact-KV cores fit inside <= 16 GiB Featherweight at 128K
+    assert by_model["johnrobinsn/CogCore-Qwen3.5-4B (thinking)"]["memory_class"] == "featherweight"
+    assert by_model["google/gemma-4-E2B-it (thinking)"]["memory_class"] == "featherweight"
+    assert by_model["nvidia/NVIDIA-Nemotron-3-Nano-4B (thinking)"]["memory_class"] == "featherweight"
+    # Unshared looped KV-blowup (29.8 GiB) & 8B Gemma-4-E4B (16.9 GiB) sit in Lightweight (16-32 GiB)
+    assert by_model["Nanbeige/Nanbeige4.3-3B (thinking)"]["memory_class"] == "lightweight"
+    assert by_model["google/gemma-4-E4B-it (thinking)"]["memory_class"] == "lightweight"
+    assert by_model["Qwen/Qwen3.8-27B-FP8 (thinking)"]["memory_class"] == "middleweight"
+    assert by_model["Qwen/Qwen4-35B-A3B-FP8 (thinking)"]["memory_class"] == "heavyweight"
+    # Default Featherweight spotlight leader reflects true <= 16 GiB deployment memory
+    assert v030["lenses"]["memory"]["featherweight_spotlight"]["leader"]["model"] == "johnrobinsn/CogCore-Qwen3.5-4B (thinking)"
+    # Static Weights (L=0) & Compute lenses remain intact and queryable
+    assert v030["lenses"]["footprint"]["featherweight_spotlight"]["leader"]["model"] == "Nanbeige/Nanbeige4.3-3B (thinking)"
+    assert v030["lenses"]["compute"]["featherweight_spotlight"]["leader"]["model"] == "Qwen/Qwen4-35B-A3B-FP8 (thinking)"
+
+
+
 
 

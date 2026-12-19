@@ -20,6 +20,13 @@ from typing import Any
 
 CLASS_ORDER = ["featherweight", "lightweight", "middleweight", "heavyweight", "unclassified"]
 CLASS_LABELS_BY_LENS = {
+    "memory": {
+        "featherweight": "Featherweight (≤ 16 GiB VRAM @128K)",
+        "lightweight": "Lightweight (> 16 – 32 GiB VRAM @128K)",
+        "middleweight": "Middleweight (> 32 – 80 GiB VRAM @128K)",
+        "heavyweight": "Heavyweight (> 80 GiB / Proprietary)",
+        "unclassified": "Unclassified",
+    },
     "footprint": {
         "featherweight": "Featherweight (≤ 4.5B total weights)",
         "lightweight": "Lightweight (> 4.5B – 15B total weights)",
@@ -35,7 +42,7 @@ CLASS_LABELS_BY_LENS = {
         "unclassified": "Unclassified",
     },
 }
-CLASS_LABELS = CLASS_LABELS_BY_LENS["footprint"]
+CLASS_LABELS = CLASS_LABELS_BY_LENS["memory"]
 VERIFY_TOLERANCE_PTS = 2.5
 
 # Architecture-verified asymptotic O(L) BF16 KV-cache growth per token (batch=1)
@@ -97,6 +104,32 @@ def _classify_params_b(val_b: float | None, arch: str) -> str:
     if val_b <= 40.0:
         return "middleweight"
     return "heavyweight"
+
+
+def _classify_vram_gb(vram_gb: float | None, arch: str) -> str:
+    """Stratify by total BF16 deployment VRAM at 128K context (Weights + KV, batch=1)."""
+    if arch == "proprietary":
+        return "heavyweight"
+    if vram_gb is None or vram_gb <= 0:
+        return "unclassified"
+    if vram_gb <= 16.0:
+        return "featherweight"
+    if vram_gb <= 32.0:
+        return "lightweight"
+    if vram_gb <= 80.0:
+        return "middleweight"
+    return "heavyweight"
+
+
+def _fmt_vram_memory(vram_gb: float | None, tot_b: float | None, arch: str) -> str:
+    if arch == "proprietary":
+        return "closed"
+    if vram_gb is None:
+        return f"{tot_b:g}B" if tot_b is not None else "—"
+    v_str = f"{vram_gb:.1f}G"
+    if tot_b is not None:
+        return f"{v_str} · {tot_b:g}B"
+    return v_str
 
 
 def _fmt_params(meta: dict[str, Any], *, primary: str = "compute") -> str:
@@ -323,6 +356,19 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
             )
 
         kv_b, kv_kib, kv_gb_128k, kv_tier, kv_note = _resolve_kv_metrics(str(rep["model"]), meta)
+        weights_gb_bf16 = (
+            round((float(tot_b) * 2.0 * 1e9) / (1024 ** 3), 2)
+            if (arch != "proprietary" and tot_b is not None and float(tot_b) > 0)
+            else None
+        )
+        if weights_gb_bf16 is not None and kv_gb_128k is not None:
+            vram_gb_128k: float | None = round(weights_gb_bf16 + kv_gb_128k, 2)
+        elif weights_gb_bf16 is not None:
+            vram_gb_128k = weights_gb_bf16
+        else:
+            vram_gb_128k = None
+        memory_cls = _classify_vram_gb(vram_gb_128k, arch)
+        sp_vram = round(med_overall / vram_gb_128k, 2) if (vram_gb_128k is not None and vram_gb_128k > 0) else None
         aggregated.append(
             {
                 "model": rep["model"],
@@ -334,10 +380,12 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                 "n_runs": n_runs,
                 "n_total_submissions": n_total_submissions,
                 "model_metadata": meta,
+                "memory_class": memory_cls,
                 "footprint_class": footprint_cls,
                 "compute_class": compute_cls,
                 "params_display": _fmt_params(meta, primary="compute"),
                 "params_display_footprint": _fmt_params(meta, primary="footprint"),
+                "params_display_memory": _fmt_vram_memory(vram_gb_128k, tot_b, arch),
                 "overall_score": med_overall,
                 "score_min": round(min(scores), 2),
                 "score_max": round(max(scores), 2),
@@ -350,13 +398,16 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                 "integrity_failures": round(med_int_fails, 1),
                 "integrity_failure_rate_pct": round(med_int_rate, 2),
                 "non_loop_accuracy": round(med_non_loop, 2) if med_non_loop is not None else None,
+                "weights_gb_bf16": weights_gb_bf16,
                 "kv_bytes_per_token": kv_b,
                 "kv_kb_per_token": kv_kib,
                 "kv_gb_128k": kv_gb_128k,
+                "vram_gb_128k": vram_gb_128k,
                 "kv_tier": kv_tier,
                 "kv_note": kv_note,
                 "score_per_active_b": spb_eff,
                 "score_per_total_b": spb_tot,
+                "score_per_vram_gb": sp_vram,
                 "verification": status,
                 "verification_kind": status_kind,
                 "n_independent_runs": n_indep,
@@ -371,7 +422,7 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
 
 
 def _build_lens_view(rows: list[dict[str, Any]], lens: str) -> dict[str, Any]:
-    cls_key = "footprint_class" if lens == "footprint" else "compute_class"
+    cls_key = "memory_class" if lens == "memory" else ("footprint_class" if lens == "footprint" else "compute_class")
     labels = CLASS_LABELS_BY_LENS[lens]
     # Keep canonical temp=0.0 entries as authoritative spotlight & class leaders
     canonical_rows = [r for r in rows if r.get("sampling_profile", "canonical") == "canonical"]
@@ -433,6 +484,7 @@ def build_leaderboard_payload(results_dir: Path) -> dict[str, Any]:
     by_version: dict[str, Any] = {}
     for ver in versions:
         rows = aggregate_submissions(raw_records, version=ver)
+        mem_view = _build_lens_view(rows, "memory")
         fp_view = _build_lens_view(rows, "footprint")
         cp_view = _build_lens_view(rows, "compute")
         all_seeds = sorted({s for r in rows for s in (r.get("seeds") or [r.get("seed", 202601)])})
@@ -441,50 +493,61 @@ def build_leaderboard_payload(results_dir: Path) -> dict[str, Any]:
             "seed": all_seeds[0] if all_seeds else 202601,
             "seeds": all_seeds,
             "aggregation": "median_of_seed_medians",
-            "default_lens": "footprint",
+            "default_lens": "memory",
             "lenses": {
+                "memory": mem_view,
                 "footprint": fp_view,
                 "compute": cp_view,
             },
-            "featherweight_spotlight": fp_view["featherweight_spotlight"],
-            "class_leaders": fp_view["class_leaders"],
+            "featherweight_spotlight": mem_view["featherweight_spotlight"],
+            "class_leaders": mem_view["class_leaders"],
             "rows": rows,
         }
     return {"benchmark": "CognitiveBench", "versions": versions, "by_version": by_version}
 
 
-def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None, stratify: str = "footprint") -> str:
+def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None, stratify: str = "memory") -> str:
     payload = build_leaderboard_payload(results_dir)
     if not payload["versions"]:
         return "_No submissions found yet._\n"
     target_ver = version if (version and version in payload["by_version"]) else payload["versions"][0]
     vdata = payload["by_version"][target_ver]
     rows = vdata["rows"]
-    lens = stratify if stratify in ("footprint", "compute") else "footprint"
+    lens = stratify if stratify in ("memory", "footprint", "compute") else "memory"
     view = vdata["lenses"][lens]
     spot = view["featherweight_spotlight"]
+    is_mem = lens == "memory"
     is_fp = lens == "footprint"
-    cls_key = "footprint_class" if is_fp else "compute_class"
-    spb_key = "score_per_total_b" if is_fp else "score_per_active_b"
-    spb_hdr = "Score/TotB" if is_fp else "Score/EffB"
-    params_key = "params_display_footprint" if is_fp else "params_display"
-    params_hdr = "Params (Tot/Eff)" if is_fp else "Params (Eff/Tot)"
-    unit_lbl = "Total Weights" if is_fp else "Effective Active"
-    unit_noun = "total parameters" if is_fp else "effective active parameters"
+    cls_key = "memory_class" if is_mem else ("footprint_class" if is_fp else "compute_class")
+    spb_key = "score_per_vram_gb" if is_mem else ("score_per_total_b" if is_fp else "score_per_active_b")
+    spb_hdr = "Score/GiB" if is_mem else ("Score/TotB" if is_fp else "Score/EffB")
+    params_key = "params_display_memory" if is_mem else ("params_display_footprint" if is_fp else "params_display")
+    params_hdr = "VRAM @128K" if is_mem else ("Params (Tot/Eff)" if is_fp else "Params (Eff/Tot)")
+    unit_lbl = "Deployment VRAM @128K" if is_mem else ("Total Weights (L=0)" if is_fp else "Effective Active")
+    thresh_lbl = "≤ 16 GiB" if is_mem else "≤ 4.5B"
+    unit_noun = "BF16 working VRAM @128K" if is_mem else ("total parameters" if is_fp else "effective active parameters")
     param_meta_key = "total_params_b" if is_fp else "effective_active_params_b"
+    seeds_str = ",".join(str(s) for s in (vdata.get("seeds") or [vdata["seed"]]))
+    seed_tag = f"seeds={seeds_str}" if len(vdata.get("seeds") or []) > 1 else f"seed={vdata['seed']}"
     lines: list[str] = []
 
     # 1. Featherweight Spotlight (Headline Challenge!)
     if spot["entries"]:
-        lines.append(f"### Featherweight Spotlight — `≤ 4.5B` {unit_lbl} (`v{target_ver}`, `seed={vdata['seed']}`)\n")
+        lines.append(f"### Featherweight Spotlight — `{thresh_lbl}` {unit_lbl} (`v{target_ver}`, `{seed_tag}`)\n")
         if spot["leader"] and spot["middleweight_reference"]:
             fl, ml, gap = spot["leader"], spot["middleweight_reference"], spot["gap_to_middleweight_pts"]
-            f_p = fl["model_metadata"].get(param_meta_key) or fl["model_metadata"].get("effective_active_params_b") or 4.0
-            m_p = ml["model_metadata"].get(param_meta_key) or ml["model_metadata"].get("effective_active_params_b") or 27.0
+            if is_mem:
+                f_p = fl.get("vram_gb_128k") or 12.0
+                m_p = ml.get("vram_gb_128k") or 58.0
+                ratio_phrase = f"**{m_p / max(0.1, f_p):.1f}× less {unit_noun}**"
+            else:
+                f_p = fl["model_metadata"].get(param_meta_key) or fl["model_metadata"].get("effective_active_params_b") or 4.0
+                m_p = ml["model_metadata"].get(param_meta_key) or ml["model_metadata"].get("effective_active_params_b") or 27.0
+                ratio_phrase = f"**{m_p / max(0.1, f_p):.1f}× fewer {unit_noun}**"
             lines.append(
                 f"> **Cognitive Core Challenge:** Current Featherweight leader **{fl['model']}** (**{fl['overall_score']:.2f}**) "
                 f"{'trails' if gap > 0 else 'leads'} Middleweight reference **{ml['model']}** (**{ml['overall_score']:.2f}**) by **{abs(gap):.2f} pts** "
-                f"at **{m_p / max(0.1, f_p):.1f}× fewer {unit_noun}**.\n"
+                f"at {ratio_phrase}.\n"
             )
         lines.append(f"| Rank | Model | Arch | {params_hdr} | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | KV @128K | {spb_hdr} | Status |")
         lines.append("| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
@@ -508,7 +571,7 @@ def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None
         lines.append("")
 
     # 2. Overall Open Board
-    lines.append(f"### Overall Open Board — by {unit_lbl} (`v{target_ver}`, `seed={vdata['seed']}`)\n")
+    lines.append(f"### Overall Open Board — by {unit_lbl} (`v{target_ver}`, `{seed_tag}`)\n")
     lines.append(
         f"| Model | Class | Arch | {params_hdr} | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | KV @128K | {spb_hdr} | Status |"
     )
@@ -551,7 +614,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="cognitive-bench-board", description="Render stratified CognitiveBench leaderboard.")
     ap.add_argument("results_dir", type=Path, nargs="?", default=Path("results"), help="Directory containing JSON scorecards")
     ap.add_argument("--version", default=None, help="Filter Markdown output to a specific benchmark version")
-    ap.add_argument("--stratify", choices=("footprint", "compute"), default="footprint", help="Stratification lens for Markdown output (default: footprint)")
+    ap.add_argument("--stratify", choices=("memory", "footprint", "compute"), default="memory", help="Stratification lens for Markdown output (default: memory)")
     ap.add_argument("--export-json", type=Path, default=None, help="Export multi-version web leaderboard JSON (e.g. docs/data/leaderboard.json)")
     args = ap.parse_args(argv)
     if args.export_json:
