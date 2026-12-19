@@ -38,6 +38,52 @@ CLASS_LABELS_BY_LENS = {
 CLASS_LABELS = CLASS_LABELS_BY_LENS["footprint"]
 VERIFY_TOLERANCE_PTS = 2.5
 
+# Architecture-verified asymptotic O(L) BF16 KV-cache growth per token (batch=1)
+# Formula: 2 (K,V) * unique_unbounded_global_kv_layers * num_kv_heads * head_dim * 2 bytes (BF16).
+# Constant-size O(1) buffers (SSM/Mamba/Gated DeltaNet states & fixed sliding-window attention) do not grow with L.
+# Looped transformers without KV sharing across passes (e.g. Nanbeige4.3-3B, basil-1b, Inkling-2-Mini) multiply by loop passes.
+KNOWN_KV_SPECS: dict[str, tuple[int, str]] = {
+    "google/gemma-4-e2b-it": (6144, "3 unique global layers (28 SWA-512 + 20 KV-shared, 1×512) · 6 KiB/tok"),
+    "google/gemma-4-e4b-it": (16384, "4 unique global layers (35 SWA-512 + 18 KV-shared, 2×512) · 16 KiB/tok"),
+    "nvidia/nvidia-nemotron-3-nano-4b": (16384, "4 global GQA layers (38 Mamba-2/MLP, 8×128) · 16 KiB/tok"),
+    "qwen/qwen4-35b-a3b-fp8": (20480, "10 global GQA layers (30 linear DeltaNet, 2×256) · 20 KiB/tok"),
+    "openai/gpt-oss-20b": (24576, "12 global GQA layers (12 SWA-128, 8×64) · 24 KiB/tok"),
+    "johnrobinsn/cogcore-qwen3.5-4b": (32768, "8 global GQA layers (24 linear DeltaNet, 4×256) · 32 KiB/tok"),
+    "qwen/qwen3.5-4b": (32768, "8 global GQA layers (24 linear DeltaNet, 4×256) · 32 KiB/tok"),
+    "thinkingmachines/inkling-2-mini": (32768, "8 eff. global layers (20 SWA-1024; 2 global in 3× loop core, 8×128) · 32 KiB/tok"),
+    "qwen/qwen3.8-27b-fp8": (65536, "16 global GQA layers (48 linear DeltaNet, 4×256) · 64 KiB/tok"),
+    "huggingfacetb/smollm3-3b": (73728, "36 global GQA layers (4×128) · 72 KiB/tok"),
+    "microsoft/phi-4-mini-instruct": (131072, "32 global GQA layers (8×128) · 128 KiB/tok — high KV growth"),
+    "microsoft/phi-4-mini-reasoning": (131072, "32 global GQA layers (8×128) · 128 KiB/tok — high KV growth"),
+    "allenai/olmo-2-0425-1b-instruct": (131072, "16 global MHA layers (16×128) · 128 KiB/tok — high KV growth"),
+    "nanbeige/nanbeige4.3-3b": (180224, "44 eff. full-attn layers (22×2 looped, distinct KV per pass, 8×128) · 176 KiB/tok — very high KV overhead"),
+    "rhine-ai/basil-1b": (237568, "29 eff. full-MHA steps (9 + 5×4 looped, 32×64) · 232 KiB/tok — very high KV overhead"),
+}
+
+
+def _resolve_kv_metrics(model_name: str, meta: dict[str, Any]) -> tuple[int | None, float | None, float | None, str | None, str | None]:
+    base = model_name.split(" (")[0].strip().lower()
+    raw = meta.get("kv_bytes_per_token")
+    note = None
+    if base in KNOWN_KV_SPECS:
+        k_bytes, note = KNOWN_KV_SPECS[base]
+        if raw is None:
+            raw = k_bytes
+    if raw is None or float(raw) <= 0:
+        return None, None, None, None, None
+    kv_b = int(round(float(raw)))
+    kv_kib = round(kv_b / 1024.0, 1)
+    kv_gb_128k = round((kv_b * 131072) / (1024 ** 3), 2)
+    if kv_kib <= 48.0:
+        tier = "low"
+    elif kv_kib <= 96.0:
+        tier = "moderate"
+    elif kv_kib <= 144.0:
+        tier = "high"
+    else:
+        tier = "very_high"
+    return kv_b, kv_kib, kv_gb_128k, tier, note
+
 
 def _classify_params_b(val_b: float | None, arch: str) -> str:
     if arch == "proprietary":
@@ -276,6 +322,7 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                 }
             )
 
+        kv_b, kv_kib, kv_gb_128k, kv_tier, kv_note = _resolve_kv_metrics(str(rep["model"]), meta)
         aggregated.append(
             {
                 "model": rep["model"],
@@ -303,7 +350,11 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                 "integrity_failures": round(med_int_fails, 1),
                 "integrity_failure_rate_pct": round(med_int_rate, 2),
                 "non_loop_accuracy": round(med_non_loop, 2) if med_non_loop is not None else None,
-                "kv_bytes_per_token": meta.get("kv_bytes_per_token"),
+                "kv_bytes_per_token": kv_b,
+                "kv_kb_per_token": kv_kib,
+                "kv_gb_128k": kv_gb_128k,
+                "kv_tier": kv_tier,
+                "kv_note": kv_note,
                 "score_per_active_b": spb_eff,
                 "score_per_total_b": spb_tot,
                 "verification": status,
@@ -435,8 +486,8 @@ def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None
                 f"{'trails' if gap > 0 else 'leads'} Middleweight reference **{ml['model']}** (**{ml['overall_score']:.2f}**) by **{abs(gap):.2f} pts** "
                 f"at **{m_p / max(0.1, f_p):.1f}× fewer {unit_noun}**.\n"
             )
-        lines.append(f"| Rank | Model | Arch | {params_hdr} | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | {spb_hdr} | Status |")
-        lines.append("| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+        lines.append(f"| Rank | Model | Arch | {params_hdr} | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | KV @128K | {spb_hdr} | Status |")
+        lines.append("| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
         for i, r in enumerate(spot["entries"], 1):
             m, pm = r["model_metadata"], r["pillars"]
             spb = f"{r[spb_key]:.2f}" if r[spb_key] is not None else "—"
@@ -444,22 +495,24 @@ def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None
             nl = f"{r['non_loop_accuracy']:.1f}" if r.get("non_loop_accuracy") is not None else "—"
             ifr = f"{r.get('integrity_failure_rate_pct', 0.0):.1f}%"
             cpc = f"{r['compute_per_case_t']:.2f}T" if r.get("compute_per_case_t") is not None else "—"
+            kv_g = r.get("kv_gb_128k")
+            kv_str = (f"⚠️ {kv_g:.1f}G" if r.get("kv_tier") == "very_high" else f"{kv_g:.2g}G") if kv_g is not None else "—"
             lines.append(
                 f"| #{i} | **{r['model']}** | `{m.get('arch', '—')}` | {r[params_key]} | "
                 f"`{m.get('reasoning_mode', 'auto')}` | **{r['overall_score']:.2f}** | {nl} | {ifr} | "
                 f"{pm.get('p1_logic_math', 0):.1f} | {pm.get('p2_tool_efficiency', 0):.1f} | "
                 f"{pm.get('p3_planning', 0):.1f} | {pm.get('p4_executive', 0):.1f} | "
                 f"{pm.get('p5_working_memory', 0):.1f} | {pm.get('p6_epistemic_safety', 0):.1f} | "
-                f"{eff} | {r['tokens_per_case']:.0f} | {cpc} | {spb} | {r['verification']} |"
+                f"{eff} | {r['tokens_per_case']:.0f} | {cpc} | {kv_str} | {spb} | {r['verification']} |"
             )
         lines.append("")
 
     # 2. Overall Open Board
     lines.append(f"### Overall Open Board — by {unit_lbl} (`v{target_ver}`, `seed={vdata['seed']}`)\n")
     lines.append(
-        f"| Model | Class | Arch | {params_hdr} | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | {spb_hdr} | Status |"
+        f"| Model | Class | Arch | {params_hdr} | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | KV @128K | {spb_hdr} | Status |"
     )
-    lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for r in rows:
         m, pm = r["model_metadata"], r["pillars"]
         spb = f"{r[spb_key]:.2f}" if r[spb_key] is not None else "—"
@@ -467,6 +520,8 @@ def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None
         nl = f"{r['non_loop_accuracy']:.1f}" if r.get("non_loop_accuracy") is not None else "—"
         ifr = f"{r.get('integrity_failure_rate_pct', 0.0):.1f}%"
         cpc = f"{r['compute_per_case_t']:.2f}T" if r.get("compute_per_case_t") is not None else "—"
+        kv_g = r.get("kv_gb_128k")
+        kv_str = (f"⚠️ {kv_g:.1f}G" if r.get("kv_tier") == "very_high" else f"{kv_g:.2g}G") if kv_g is not None else "—"
         prof_tag = " *(rec)*" if r.get("sampling_profile") == "recommended" else ""
         lines.append(
             f"| **{r['model']}**{prof_tag} | {r.get(cls_key, '—')} | `{m.get('arch', '—')}` | {r[params_key]} | "
@@ -474,7 +529,7 @@ def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None
             f"{pm.get('p1_logic_math', 0):.1f} | {pm.get('p2_tool_efficiency', 0):.1f} | "
             f"{pm.get('p3_planning', 0):.1f} | {pm.get('p4_executive', 0):.1f} | "
             f"{pm.get('p5_working_memory', 0):.1f} | {pm.get('p6_epistemic_safety', 0):.1f} | "
-            f"{eff} | {r['tokens_per_case']:.0f} | {cpc} | {spb} | {r['verification']} |"
+            f"{eff} | {r['tokens_per_case']:.0f} | {cpc} | {kv_str} | {spb} | {r['verification']} |"
         )
 
     # 3. Weight-Class × Architecture Leaders

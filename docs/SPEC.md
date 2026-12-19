@@ -51,7 +51,7 @@ Every task in CognitiveBench obeys five strict invariants enforced by CI (`pytes
   - `Score / TotB` = `overall_score / total_params_b` · `Score / EffB` = `overall_score / effective_active_params_b`
   - `Tokens / Case` = `total_completion_tokens / total_cases`
   - **`Total Compute / Case`** (`compute_per_case_t`) = `effective_active_params_b × tokens_per_case / 1000` (in Trillions of param-tokens/case, putting `direct`, `thinking`, `looped`, `hybrid`, and `MoE` models on a single hardware-agnostic compute Pareto axis)
-  - **`KV Bytes / Token`** (`kv_bytes_per_token`, optional BF16/FP16 metadata at batch=1)
+  - **`KV @128K` / `KV Bytes / Token`** (`kv_bytes_per_token`, `kv_gb_128k`): Asymptotic `O(L)` BF16 global KV-cache growth at `batch=1` (`2 × unique_global_kv_layers × kv_heads × head_dim × 2 B`), accounting for loop-unshared KV passes (e.g., `Nanbeige4.3-3B`'s `2×` looped `44` global KV layers = `176 KiB/tok` / `22.0 GiB @ 128K` and `basil-1b`'s `29` looped MHA steps = `232 KiB/tok` / `29.0 GiB @ 128K`, flagged with a high-KV warning badge) vs. `O(1)` linear/SSM/sliding-window hybrids (`Gemma-4-E2B` `0.75 GiB`, `Gemma-4-E4B` & `Nemotron-3-Nano-4B` `2.0 GiB`, `Qwen4-35B-A3B` `2.5 GiB`, `Qwen3.5-4B` / `CogCore-Qwen3.5-4B` & `Inkling-2-Mini` `4.0 GiB`). Planned for incorporation into a deployment-weighted composite score in `v0.4` / `v1.0`.
 
 ---
 

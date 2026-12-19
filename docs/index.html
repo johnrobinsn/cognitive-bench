@@ -453,6 +453,7 @@
             <button type="button" class="lens-btn" id="px-compute" data-px="compute">Active Compute (B)</button>
             <button type="button" class="lens-btn" id="px-tokens" data-px="tokens">Tokens / Case</button>
             <button type="button" class="lens-btn" id="px-total_compute" data-px="total_compute">Total Compute / Case (T)</button>
+            <button type="button" class="lens-btn" id="px-kv_128k" data-px="kv_128k">KV @128K (GiB)</button>
           </div>
           <div class="pareto-zoom-controls" role="group" aria-label="Chart zoom">
             <button type="button" id="pareto-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
@@ -575,6 +576,7 @@
             <th data-sort="tool_efficiency_pct">Tool Eff</th>
             <th data-sort="tokens_per_case" title="Mean completion tokens per case (lower is better)">Tok/Case</th>
             <th data-sort="compute_per_case_t" title="Total Compute / Case = Eff-B × Tok/Case in Trillions of param-tokens (lower is better)">Comp (T)</th>
+            <th data-sort="kv_gb_128k" title="Asymptotic BF16 KV-cache memory growth at 128K context, batch=1 (lower is better; red badge flags high-KV looped/MHA models)">KV @128K</th>
             <th data-sort="score_per_b" id="th-spb">Score/TotB</th>
             <th data-sort="verification">Status</th>
           </tr>
@@ -763,6 +765,15 @@
           unit: "T",
           isParams: false,
           isTotalCompute: true,
+          isKv: false,
+        },
+        kv_128k: {
+          pill: "Score vs. KV Cache @ 128K Context",
+          xLabel: "BF16 Global KV-Cache Memory at 128K Context, batch=1 (GiB, log scale) — lower scales better to long context",
+          unit: " GiB",
+          isParams: false,
+          isTotalCompute: false,
+          isKv: true,
         },
       }[paretoAxis];
 
@@ -785,6 +796,8 @@
             const effB = m.effective_active_params_b ?? m.active_params_b ?? null;
             if (effB && r.tokens_per_case) xVal = (Number(effB) * Number(r.tokens_per_case)) / 1000.0;
           }
+        } else if (paretoAxis === "kv_128k") {
+          xVal = r.kv_gb_128k ?? (r.kv_bytes_per_token ? (Number(r.kv_bytes_per_token) * 131072 / (1024 ** 3)) : null);
         } else {
           xVal = r.tokens_per_case ?? null;
         }
@@ -828,7 +841,7 @@
       const subEl = document.getElementById("pareto-sub");
       if (subEl) {
         const frontierNames = frontier.map(p => shortModelName(p.r.model, p.mode)).join(" → ");
-        const refNote = ((axisMeta.isParams || axisMeta.isTotalCompute) && topFrontierRef)
+        const refNote = ((axisMeta.isParams || axisMeta.isTotalCompute || axisMeta.isKv) && topFrontierRef)
           ? ` · Frontier ref line: ${shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode)} (${topFrontierRef.overall_score.toFixed(1)})`
           : "";
         const omitNote = hiddenNonProp > 0 ? ` · ${hiddenNonProp} hidden (missing axis value)` : "";
@@ -873,7 +886,9 @@
         ? [0.5, 1, 1.5, 2, 3, 4.5, 8, 15, 30, 60, 120, 250]
         : (axisMeta.isTotalCompute
             ? [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]
-            : [200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 8000, 12000]);
+            : (axisMeta.isKv
+                ? [0.5, 0.75, 1, 2, 4, 8, 12, 16, 22, 32]
+                : [200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 8000, 12000]));
       const minDom = Math.pow(10, logMin);
       const maxDom = Math.pow(10, logMax);
       const xTicks = xCandidates.filter(t => t >= minDom * 1.02 && t <= maxDom * 0.98);
@@ -882,6 +897,7 @@
       const fmtTick = t => {
         if (axisMeta.isParams) return `${t}B`;
         if (axisMeta.isTotalCompute) return `${t}T`;
+        if (axisMeta.isKv) return `${t}G`;
         return t >= 1000 ? `${(t / 1000).toFixed(t % 1000 === 0 ? 0 : 1)}k` : `${t}`;
       };
 
@@ -932,6 +948,16 @@
           }
         }
       }
+      if (axisMeta.isKv && 16 < maxDom) {
+        const kvX = Math.min(padL + plotW, Math.max(padL, xPos(16)));
+        const kvW = (padL + plotW) - kvX;
+        if (kvW > 12) {
+          out.push(`<rect x="${kvX.toFixed(1)}" y="${padT}" width="${kvW.toFixed(1)}" height="${plotH}" fill="rgba(251,113,133,0.08)" clip-path="url(#plot-clip)" />`);
+          out.push(`<line x1="${kvX.toFixed(1)}" y1="${padT}" x2="${kvX.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(251,113,133,0.48)" stroke-width="1.2" stroke-dasharray="4 4" />`);
+          out.push(`<text x="${(kvX + 8).toFixed(1)}" y="${padT + 16}" text-anchor="start" fill="#fb7185" font-size="10.5" font-weight="700" letter-spacing="0.04em" opacity="0.92">HIGH KV OVERHEAD (&gt;16 GiB)</text>`);
+          reservedBoxes.push({ x1: kvX + 4, y1: padT + 2, x2: kvX + 195, y2: padT + 22 });
+        }
+      }
 
       // Horizontal Y gridlines & labels
       for (const yt of yTicks) {
@@ -954,8 +980,8 @@
       out.push(`<text x="${(padL + plotW / 2).toFixed(1)}" y="${VH - 8}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500">${axisMeta.xLabel}</text>`);
       out.push(`<text x="16" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="#93a4bd" font-size="11.5" font-weight="500" transform="rotate(-90 16 ${(padT + plotH / 2).toFixed(1)})">Overall Score (0–100)</text>`);
 
-      // Frontier proprietary ceiling reference line on param & total_compute axes (undisclosed param counts)
-      if ((axisMeta.isParams || axisMeta.isTotalCompute) && topFrontierRef) {
+      // Frontier proprietary ceiling reference line on param, total_compute & KV axes
+      if ((axisMeta.isParams || axisMeta.isTotalCompute || axisMeta.isKv) && topFrontierRef) {
         const fy = yPos(topFrontierRef.overall_score);
         const fShort = shortModelName(topFrontierRef.model, topFrontierRef.model_metadata.reasoning_mode);
         const fLabel = `★ FRONTIER REF: ${fShort} · ${topFrontierRef.overall_score.toFixed(1)}`;
@@ -964,8 +990,8 @@
         reservedBoxes.push({ x1: padL + 6, y1: fy - 18, x2: padL + 10 + fLabel.length * 6.5, y2: fy + 2 });
       }
 
-      // Subtle vertical connectors between direct & thinking of the same model on param axes
-      if (axisMeta.isParams) {
+      // Subtle vertical connectors between direct & thinking of the same model on param & KV axes
+      if (axisMeta.isParams || axisMeta.isKv) {
         const byBase = new Map();
         for (const p of pts) {
           if (!byBase.has(p.baseKey)) byBase.set(p.baseKey, []);
@@ -1178,7 +1204,7 @@
             <span>Tool Eff</span><strong>${r.tool_efficiency_pct !== null && r.tool_efficiency_pct !== undefined ? r.tool_efficiency_pct.toFixed(1) + "%" : "—"}</strong>
             <span>Tok / Case</span><strong>${Math.round(r.tokens_per_case)}</strong>
             <span>Compute / Case</span><strong>${r.compute_per_case_t !== null && r.compute_per_case_t !== undefined ? r.compute_per_case_t.toFixed(2) + "T" : "—"}</strong>
-            ${m.kv_bytes_per_token ? `<span>KV Cache / Tok</span><strong>${(Number(m.kv_bytes_per_token) / 1024).toFixed(1)} KB</strong>` : ""}
+            ${r.kv_gb_128k ? `<span>KV @128K (BF16)</span><strong style="color:${r.kv_tier === 'very_high' ? 'var(--rose)' : (r.kv_tier === 'high' ? 'var(--amber)' : 'inherit')}">${r.kv_tier === 'very_high' ? '⚠ ' : ''}${r.kv_gb_128k.toFixed(r.kv_gb_128k < 2 ? 2 : 1)} GiB (${r.kv_kb_per_token} KiB/tok)</strong>` : ""}
             <span>${spbLabel}</span><strong>${spb !== null && spb !== undefined ? spb.toFixed(2) : "—"}</strong>
           </div>
           <div class="tt-pillars">
@@ -1468,6 +1494,7 @@
           : (m.effective_active_params_b ?? m.active_params_b ?? 9999);
       }
       if (k === "score_per_b") return rowScorePerB(r) ?? -1;
+      if (k === "kv_gb_128k") return r.kv_gb_128k ?? 9999;
       if (k === "mode") return r.model_metadata.reasoning_mode || "";
       if (k === "verification") return r.verification || "";
       if (k.startsWith("p")) return r.pillars[k] ?? -1;
@@ -1610,6 +1637,15 @@
         const ifrVal = Number(r.integrity_failure_rate_pct ?? 0);
         const ifrStr = ifrVal > 0 ? `${ifrVal.toFixed(1)}%` : "0%";
         const cpcStr = (r.compute_per_case_t !== null && r.compute_per_case_t !== undefined) ? `${r.compute_per_case_t.toFixed(2)}T` : "—";
+        const kvG = r.kv_gb_128k;
+        const kvTip = r.kv_note ? `${r.kv_note} · ${kvG} GiB @ 128K (BF16, batch=1)` : (kvG ? `${kvG} GiB @ 128K (BF16)` : "Closed weights / unspecified");
+        const kvHtml = (kvG === null || kvG === undefined)
+          ? `<span style="color:var(--muted)">—</span>`
+          : (r.kv_tier === "very_high"
+              ? `<span class="pill disputed" title="${escapeHtml(kvTip)}" style="font-variant-numeric:tabular-nums">⚠ ${kvG.toFixed(1)}G</span>`
+              : (r.kv_tier === "high"
+                  ? `<span style="color:var(--amber);font-weight:700" title="${escapeHtml(kvTip)}">${kvG.toFixed(1)}G</span>`
+                  : `<span style="color:${r.kv_tier === 'low' ? 'var(--emerald)' : 'var(--text)'}" title="${escapeHtml(kvTip)}">${kvG < 2 ? kvG.toFixed(2) : kvG.toFixed(1)}G</span>`));
         const profBadge = (r.sampling_profile && r.sampling_profile !== "canonical")
           ? ` <span class="pill dup" title="Companion diagnostic run using vendor-recommended sampling (not canonical temp=0.0)">rec</span>`
           : "";
@@ -1631,6 +1667,7 @@
             <td class="num">${r.tool_efficiency_pct !== null ? r.tool_efficiency_pct.toFixed(1) + '%' : '—'}</td>
             <td class="num">${Math.round(r.tokens_per_case)}</td>
             <td class="num">${cpcStr}</td>
+            <td class="num">${kvHtml}</td>
             <td class="num">${spb !== null && spb !== undefined ? spb.toFixed(2) : '—'}</td>
             <td><span class="pill ${vcls}" title="${escapeHtml(r.verification)}">${compactStatus}</span></td>
           </tr>
@@ -1705,7 +1742,7 @@
         th.addEventListener("click", () => {
           const k = th.dataset.sort;
           if (sortKey === k) sortDir *= -1;
-          else { sortKey = k; sortDir = (k === "model" || k === "tokens_per_case" || k === "compute_per_case_t" || k === "integrity_failure_rate_pct") ? 1 : -1; }
+          else { sortKey = k; sortDir = (k === "model" || k === "tokens_per_case" || k === "compute_per_case_t" || k === "integrity_failure_rate_pct" || k === "kv_gb_128k") ? 1 : -1; }
           render();
         });
       });
@@ -1716,7 +1753,7 @@
         paretoAxis = qLens;
       }
       const qPx = params.get("px");
-      if (qPx === "footprint" || qPx === "compute" || qPx === "tokens" || qPx === "total_compute") {
+      if (qPx === "footprint" || qPx === "compute" || qPx === "tokens" || qPx === "total_compute" || qPx === "kv_128k") {
         paretoAxis = qPx;
         if (qPx === "footprint" || qPx === "compute") currentLens = qPx;
       }
