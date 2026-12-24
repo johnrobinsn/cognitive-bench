@@ -51,10 +51,14 @@ VERIFY_TOLERANCE_PTS = 2.5
 # Looped transformers without KV sharing across passes (e.g. Nanbeige4.3-3B, basil-1b, Inkling-2-Mini) multiply by loop passes.
 KNOWN_KV_SPECS: dict[str, tuple[int, str]] = {
     "google/gemma-4-e2b-it": (6144, "3 unique global layers (28 SWA-512 + 20 KV-shared, 1×512) · 6 KiB/tok"),
+    "meta-models/muse-glimmer-1.5-30b": (13312, "13 global GQA layers (39 SWA-2048, 2×128) · 13 KiB/tok"),
     "google/gemma-4-e4b-it": (16384, "4 unique global layers (35 SWA-512 + 18 KV-shared, 2×512) · 16 KiB/tok"),
     "nvidia/nvidia-nemotron-3-nano-4b": (16384, "4 global GQA layers (38 Mamba-2/MLP, 8×128) · 16 KiB/tok"),
     "qwen/qwen4-35b-a3b-fp8": (20480, "10 global GQA layers (30 linear DeltaNet, 2×256) · 20 KiB/tok"),
     "openai/gpt-oss-20b": (24576, "12 global GQA layers (12 SWA-128, 8×64) · 24 KiB/tok"),
+    "nvidia/nvidia-nemotron-labs-dory2.0-4b [1x]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 1× depth, 8×128) · 24 KiB/tok"),
+    "nvidia/nvidia-nemotron-labs-dory2.0-4b [2x last-loop]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 2× loop, last-loop KV sharing, 8×128) · 24 KiB/tok"),
+    "nvidia/nvidia-nemotron-labs-dory2.0-4b [4x last-loop]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 4× loop, last-loop KV sharing, 8×128) · 24 KiB/tok"),
     "johnrobinsn/cogcore-qwen3.5-4b": (32768, "8 global GQA layers (24 linear DeltaNet, 4×256) · 32 KiB/tok"),
     "qwen/qwen3.5-4b": (32768, "8 global GQA layers (24 linear DeltaNet, 4×256) · 32 KiB/tok"),
     "thinkingmachines/inkling-2-mini": (32768, "8 eff. global layers (20 SWA-1024; 2 global in 3× loop core, 8×128) · 32 KiB/tok"),
@@ -70,6 +74,7 @@ KNOWN_KV_SPECS: dict[str, tuple[int, str]] = {
 
 KNOWN_HF_REPOS: dict[str, str] = {
     "nvidia/nvidia-nemotron-3-nano-4b": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+    "nvidia/nvidia-nemotron-labs-dory2.0-4b": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
 }
 
 
@@ -80,7 +85,7 @@ def _resolve_hf_url(model_name: str, meta: dict[str, Any]) -> str | None:
         return explicit.strip()
     if str(meta.get("arch", "")).lower() == "proprietary":
         return None
-    base = model_name.split(" (")[0].strip()
+    base = model_name.split(" (")[0].split(" [")[0].strip()
     low = base.lower()
     if low in KNOWN_HF_REPOS:
         return f"https://huggingface.co/{KNOWN_HF_REPOS[low]}"

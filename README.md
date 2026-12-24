@@ -68,20 +68,23 @@ $$\text{VRAM}_{128\text{K}} = \frac{\text{total\_params} \times 2\text{ B} + \te
 
 ## Featherweight Spotlight — `≤ 16 GiB` Deployment VRAM @128K (`v0.3.0-rfc`, 2-seed median `202601` + `202602`)
 
-> **Cognitive Core Challenge (Deployment Memory lens):** Current Featherweight leader **johnrobinsn/CogCore-Qwen3.5-4B (thinking)** (**57.99**, `11.4G · 4B`, `Score/GiB = 5.06`) trails Middleweight reference **Qwen/Qwen3.8-27B-FP8 (thinking)** (**67.53**, `58.3G · 27B`) by **9.54 pts** at **5.1× less BF16 working VRAM @128K** — and posts a **`+15.26 pt`** lift over stock `Qwen/Qwen3.5-4B (thinking)` (`42.73`). Switch to **Weights (`L=0`)** or **Compute** on the [interactive dashboard](https://johnrobinsn.github.io/cognitive-bench/) or click any model row to inspect per-seed submission logs.
+> **Cognitive Core Challenge (Deployment Memory lens):** Current Featherweight leader **nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [4x last-loop] (thinking)** (**62.29**, `10.7G · 4.12B`, `Score/GiB = 5.84`) trails Middleweight & open-weight overall leader **meta-models/Muse-Glimmer-1.5-30B (thinking)** (**70.30**, `57.1G · 29.78B`) by **8.01 pts** at **5.4× less BF16 working VRAM @128K** — while non-looped hybrid leader **johnrobinsn/CogCore-Qwen3.5-4B (thinking)** (**57.99**, `11.4G · 4B`) still leads the **Compute (`≤ 4.5B eff. active`)** lens at **`14.74T`** (`3.6×` less compute/case than Dory `4×`). Switch to **Weights (`L=0`)** or **Compute** on the [interactive dashboard](https://johnrobinsn.github.io/cognitive-bench/) or click any model row to inspect per-seed submission logs.
 
 | Rank | Model | Arch | VRAM @128K | Mode | Overall | Non-Loop | IntF% | P1 | P2 | P3 | P4 | P5 | P6 | Tool Eff | Tok/Case | Comp (T) | KV @128K | Score/GiB | Status |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| #1 | **johnrobinsn/CogCore-Qwen3.5-4B (thinking)** | `hybrid` | 11.4G · 4B | `thinking` | **57.99** | 66.4 | 13.7% | 50.0 | 56.8 | 64.3 | 50.8 | 63.6 | 62.5 | 58.2% | 3684 | 14.74T | 4G | **5.06** | baseline (2 seeds) |
-| #2 | **Qwen/Qwen3.5-4B (direct)** | `hybrid` | 11.4G · 4B | `direct` | **49.89** | 57.2 | 17.3% | 33.2 | 66.1 | 58.9 | 54.4 | 38.5 | 48.2 | 59.1% | 2284 | 9.13T | 4G | 4.36 | baseline (2 seeds) |
-| #3 | **google/gemma-4-E2B-it (thinking)** | `dense` | 10.3G · 5.12B | `thinking` | **47.25** | 51.1 | 8.9% | 43.2 | 57.1 | 58.9 | 31.7 | 35.4 | 57.1 | 44.2% | 4833 | 11.26T | 0.75G | 4.59 | baseline (2 seeds) |
-| #4 | **johnrobinsn/CogCore-Qwen3.5-4B (direct)** | `hybrid` | 11.4G · 4B | `direct` | **45.75** | 51.3 | 12.2% | 35.7 | 61.3 | 60.7 | 37.9 | 36.0 | 42.9 | 51.6% | 1210 | 4.84T | 4G | 4.00 | baseline (2 seeds) |
-| #5 | **nvidia/NVIDIA-Nemotron-3-Nano-4B (thinking)** | `hybrid` | 9.4G · 3.97B | `thinking` | **45.55** | 57.8 | 22.9% | 35.2 | 59.8 | 39.3 | 37.5 | 37.2 | 64.3 | 41.3% | 3344 | 13.28T | 2G | 4.85 | baseline (2 seeds) |
-| #6 | **Qwen/Qwen3.5-4B (thinking)** | `hybrid` | 11.4G · 4B | `thinking` | **42.73** | 56.2 | 28.9% | 44.3 | 49.7 | 55.4 | 38.7 | 21.9 | 46.4 | 47.9% | 6007 | 24.03T | 4G | 3.73 | baseline (2 seeds) |
-| #7 | **google/gemma-4-E2B-it (direct)** | `dense` | 10.3G · 5.12B | `direct` | **38.16** | 40.4 | 11.3% | 35.7 | 40.9 | 43.8 | 30.9 | 15.2 | 62.5 | 30.8% | 1408 | 3.28T | 0.75G | 3.71 | baseline (2 seeds) |
-| #8 | **nvidia/NVIDIA-Nemotron-3-Nano-4B (direct)** | `hybrid` | 9.4G · 3.97B | `direct` | **34.93** | 34.8 | 0.3% | 28.6 | 38.5 | 28.6 | 22.1 | 33.0 | 58.9 | 38.9% | 160 | 0.63T | 2G | 3.72 | baseline (2 seeds) |
-| #9 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 14.6G · 3B | `direct` | **17.30** | 20.0 | 18.8% | 26.1 | 10.1 | 8.9 | 17.8 | 6.9 | 33.9 | 12.7% | 781 | 2.34T | 9G | 1.19 | baseline (2 seeds) |
-| #10 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 14.6G · 3B | `thinking` | **13.97** | 19.6 | 42.3% | 19.6 | 6.2 | 10.7 | 1.8 | 6.1 | 39.3 | 8.0% | 3369 | 10.11T | 9G | 0.96 | baseline (2 seeds) |
+| #1 | **nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [4x last-loop] (thinking)** | `looped-hybrid` | 10.7G · 4.12B | `thinking` | **62.29** | 63.0 | 6.8% | 46.8 | 69.4 | 69.6 | 61.2 | 62.5 | 64.3 | 70.2% | 6139 | 53.41T | 3G | **5.84** | baseline (2 seeds) |
+| #2 | **nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [2x last-loop] (thinking)** | `looped-hybrid` | 10.7G · 4.12B | `thinking` | **59.92** | 60.9 | 7.7% | 51.1 | 70.4 | 66.1 | 50.2 | 57.4 | 64.3 | 65.2% | 6207 | 35.01T | 3G | 5.62 | baseline (2 seeds) |
+| #3 | **johnrobinsn/CogCore-Qwen3.5-4B (thinking)** | `hybrid` | 11.4G · 4B | `thinking` | **57.99** | 66.4 | 13.7% | 50.0 | 56.8 | 64.3 | 50.8 | 63.6 | 62.5 | 58.2% | 3684 | 14.74T | 4G | 5.06 | baseline (2 seeds) |
+| #4 | **Qwen/Qwen3.5-4B (direct)** | `hybrid` | 11.4G · 4B | `direct` | **49.89** | 57.2 | 17.3% | 33.2 | 66.1 | 58.9 | 54.4 | 38.5 | 48.2 | 59.1% | 2284 | 9.13T | 4G | 4.36 | baseline (2 seeds) |
+| #5 | **google/gemma-4-E2B-it (thinking)** | `dense` | 10.3G · 5.12B | `thinking` | **47.25** | 51.1 | 8.9% | 43.2 | 57.1 | 58.9 | 31.7 | 35.4 | 57.1 | 44.2% | 4833 | 11.26T | 0.75G | 4.59 | baseline (2 seeds) |
+| #6 | **johnrobinsn/CogCore-Qwen3.5-4B (direct)** | `hybrid` | 11.4G · 4B | `direct` | **45.75** | 51.3 | 12.2% | 35.7 | 61.3 | 60.7 | 37.9 | 36.0 | 42.9 | 51.6% | 1210 | 4.84T | 4G | 4.00 | baseline (2 seeds) |
+| #7 | **nvidia/NVIDIA-Nemotron-3-Nano-4B (thinking)** | `hybrid` | 9.4G · 3.97B | `thinking` | **45.55** | 57.8 | 22.9% | 35.2 | 59.8 | 39.3 | 37.5 | 37.2 | 64.3 | 41.3% | 3344 | 13.28T | 2G | 4.85 | baseline (2 seeds) |
+| #8 | **nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [1x] (thinking)** | `looped-hybrid` | 10.7G · 4.12B | `thinking` | **45.49** | 49.6 | 17.0% | 33.9 | 67.5 | 51.8 | 30.3 | 32.3 | 57.1 | 53.1% | 6562 | 27.04T | 3G | 4.26 | baseline (2 seeds) |
+| #9 | **Qwen/Qwen3.5-4B (thinking)** | `hybrid` | 11.4G · 4B | `thinking` | **42.73** | 56.2 | 28.9% | 44.3 | 49.7 | 55.4 | 38.7 | 21.9 | 46.4 | 47.9% | 6007 | 24.03T | 4G | 3.73 | baseline (2 seeds) |
+| #10 | **google/gemma-4-E2B-it (direct)** | `dense` | 10.3G · 5.12B | `direct` | **38.16** | 40.4 | 11.3% | 35.7 | 40.9 | 43.8 | 30.9 | 15.2 | 62.5 | 30.8% | 1408 | 3.28T | 0.75G | 3.71 | baseline (2 seeds) |
+| #11 | **nvidia/NVIDIA-Nemotron-3-Nano-4B (direct)** | `hybrid` | 9.4G · 3.97B | `direct` | **34.93** | 34.8 | 0.3% | 28.6 | 38.5 | 28.6 | 22.1 | 33.0 | 58.9 | 38.9% | 160 | 0.63T | 2G | 3.72 | baseline (2 seeds) |
+| #12 | **HuggingFaceTB/SmolLM3-3B (direct)** | `dense` | 14.6G · 3B | `direct` | **17.30** | 20.0 | 18.8% | 26.1 | 10.1 | 8.9 | 17.8 | 6.9 | 33.9 | 12.7% | 781 | 2.34T | 9G | 1.19 | baseline (2 seeds) |
+| #13 | **HuggingFaceTB/SmolLM3-3B (thinking)** | `dense` | 14.6G · 3B | `thinking` | **13.97** | 19.6 | 42.3% | 19.6 | 6.2 | 10.7 | 1.8 | 6.1 | 39.3 | 8.0% | 3369 | 10.11T | 9G | 0.96 | baseline (2 seeds) |
 
 ---
 
@@ -92,13 +95,16 @@ $$\text{VRAM}_{128\text{K}} = \frac{\text{total\_params} \times 2\text{ B} + \te
 | **anthropic/claude-fable-5-2 (thinking)** | ★ frontier | `proprietary` | closed | `thinking` | **87.50** | 87.5 | 0.0% | 82.1 | 85.7 | 89.3 | 89.3 | 89.3 | 89.3 | 88.6% | 2377 | — | — | — | baseline |
 | **anthropic/claude-opus-4-6 (thinking)** | ★ frontier | `proprietary` | closed | `thinking` | **74.76** | 74.8 | 0.0% | 64.3 | 78.6 | 75.0 | 77.1 | 78.6 | 75.0 | 80.7% | 3655 | — | — | — | baseline |
 | **anthropic/claude-opus-4-6 (direct)** | ★ frontier | `proprietary` | closed | `direct` | **74.70** | 75.5 | 1.8% | 58.9 | 83.9 | 71.4 | 76.3 | 75.5 | 82.1 | 82.2% | 1046 | — | — | — | baseline |
+| **meta-models/Muse-Glimmer-1.5-30B (thinking)** | middleweight | `dense` | 57.1G · 29.78B | `thinking` | **70.30** | 70.5 | 0.3% | 64.3 | 81.7 | 71.4 | 59.8 | 73.2 | 71.4 | 73.3% | 3483 | 97.01T | 1.6G | 1.23 | baseline (2 seeds) |
 | **Qwen/Qwen4-35B-A3B-FP8 (thinking)** | heavyweight | `moe` | 108.3G · 56.8B | `thinking` | **68.41** | 69.7 | 2.1% | 59.8 | 75.0 | 70.5 | 70.0 | 67.3 | 67.9 | 71.7% | 3053 | 11.60T | 2.5G | 0.63 | baseline (2 seeds) |
 | **Qwen/Qwen3.8-27B-FP8 (thinking)** | middleweight | `hybrid` | 58.3G · 27B | `thinking` | **67.53** | 67.8 | 0.6% | 59.8 | 75.0 | 69.6 | 67.0 | 67.7 | 66.1 | 74.3% | 3984 | 107.58T | 8G | 1.16 | baseline (2 seeds) |
 | **thinkingmachines/Inkling-2-Mini** | middleweight | `moe-looped` | 53.2G · 26.4B | `thinking` | **64.17** | 72.2 | 12.5% | 58.9 | 76.8 | 64.3 | 55.5 | 65.2 | 64.3 | 70.0% | 4532 | 24.47T | 4G | 1.21 | baseline (2 seeds) |
+| **nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [4x last-loop] (thinking)** | featherweight | `looped-hybrid` | 10.7G · 4.12B | `thinking` | **62.29** | 63.0 | 6.8% | 46.8 | 69.4 | 69.6 | 61.2 | 62.5 | 64.3 | 70.2% | 6139 | 53.41T | 3G | **5.84** | baseline (2 seeds) |
 | **google/gemma-4-E4B-it (thinking)** | lightweight | `dense` | 16.9G · 8B | `thinking` | **62.04** | 66.3 | 9.5% | 47.0 | 70.5 | 69.6 | 56.3 | 57.4 | 71.4 | 62.9% | 5239 | 23.57T | 2G | 3.67 | baseline (2 seeds) |
 | **Qwen/Qwen3.8-27B-FP8 (direct)** | middleweight | `hybrid` | 58.3G · 27B | `direct` | **60.41** | 67.8 | 17.6% | 55.4 | 73.2 | 67.9 | 49.7 | 50.2 | 66.1 | 65.4% | 2014 | 54.38T | 8G | 1.04 | baseline (2 seeds) |
+| **nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [2x last-loop] (thinking)** | featherweight | `looped-hybrid` | 10.7G · 4.12B | `thinking` | **59.92** | 60.9 | 7.7% | 51.1 | 70.4 | 66.1 | 50.2 | 57.4 | 64.3 | 65.2% | 6207 | 35.01T | 3G | 5.62 | baseline (2 seeds) |
 | **Nanbeige/Nanbeige4.3-3B (thinking)** | lightweight | `looped` | 29.8G · 4.17B | `thinking` | **58.20** | 61.4 | 6.2% | 47.3 | 70.6 | 66.1 | 43.2 | 57.6 | 64.3 | 61.9% | 4891 | 35.80T | ⚠️ 22.0G | 1.95 | baseline (2 seeds) |
-| **johnrobinsn/CogCore-Qwen3.5-4B (thinking)** | featherweight | `hybrid` | 11.4G · 4B | `thinking` | **57.99** | 66.4 | 13.7% | 50.0 | 56.8 | 64.3 | 50.8 | 63.6 | 62.5 | 58.2% | 3684 | 14.74T | 4G | **5.06** | baseline (2 seeds) |
+| **johnrobinsn/CogCore-Qwen3.5-4B (thinking)** | featherweight | `hybrid` | 11.4G · 4B | `thinking` | **57.99** | 66.4 | 13.7% | 50.0 | 56.8 | 64.3 | 50.8 | 63.6 | 62.5 | 58.2% | 3684 | 14.74T | 4G | 5.06 | baseline (2 seeds) |
 | **Qwen/Qwen4-35B-A3B-FP8 (direct)** | heavyweight | `moe` | 108.3G · 56.8B | `direct` | **57.13** | 60.4 | 8.0% | 37.9 | 76.5 | 57.1 | 47.5 | 52.4 | 71.4 | 59.8% | 1194 | 4.54T | 2.5G | 0.53 | baseline (2 seeds) |
 | **google/gemma-4-E4B-it (direct)** | lightweight | `dense` | 16.9G · 8B | `direct` | **52.88** | 58.0 | 15.2% | 45.7 | 57.2 | 62.5 | 35.3 | 39.7 | 76.8 | 55.2% | 1458 | 6.56T | 2G | 3.13 | baseline (2 seeds) |
 | **Nanbeige/Nanbeige4.3-3B (direct)** | lightweight | `looped` | 29.8G · 4.17B | `direct` | **51.87** | 56.3 | 8.0% | 30.4 | 66.1 | 51.8 | 51.0 | 44.1 | 67.9 | 61.8% | 1293 | 9.46T | ⚠️ 22.0G | 1.74 | baseline (2 seeds) |
@@ -107,6 +113,7 @@ $$\text{VRAM}_{128\text{K}} = \frac{\text{total\_params} \times 2\text{ B} + \te
 | **google/gemma-4-E2B-it (thinking)** | featherweight | `dense` | 10.3G · 5.12B | `thinking` | **47.25** | 51.1 | 8.9% | 43.2 | 57.1 | 58.9 | 31.7 | 35.4 | 57.1 | 44.2% | 4833 | 11.26T | 0.75G | 4.59 | baseline (2 seeds) |
 | **johnrobinsn/CogCore-Qwen3.5-4B (direct)** | featherweight | `hybrid` | 11.4G · 4B | `direct` | **45.75** | 51.3 | 12.2% | 35.7 | 61.3 | 60.7 | 37.9 | 36.0 | 42.9 | 51.6% | 1210 | 4.84T | 4G | 4.00 | baseline (2 seeds) |
 | **nvidia/NVIDIA-Nemotron-3-Nano-4B (thinking)** | featherweight | `hybrid` | 9.4G · 3.97B | `thinking` | **45.55** | 57.8 | 22.9% | 35.2 | 59.8 | 39.3 | 37.5 | 37.2 | 64.3 | 41.3% | 3344 | 13.28T | 2G | 4.85 | baseline (2 seeds) |
+| **nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [1x] (thinking)** | featherweight | `looped-hybrid` | 10.7G · 4.12B | `thinking` | **45.49** | 49.6 | 17.0% | 33.9 | 67.5 | 51.8 | 30.3 | 32.3 | 57.1 | 53.1% | 6562 | 27.04T | 3G | 4.26 | baseline (2 seeds) |
 | **Qwen/Qwen3.5-4B (thinking)** | featherweight | `hybrid` | 11.4G · 4B | `thinking` | **42.73** | 56.2 | 28.9% | 44.3 | 49.7 | 55.4 | 38.7 | 21.9 | 46.4 | 47.9% | 6007 | 24.03T | 4G | 3.73 | baseline (2 seeds) |
 | **google/gemma-4-E2B-it (direct)** | featherweight | `dense` | 10.3G · 5.12B | `direct` | **38.16** | 40.4 | 11.3% | 35.7 | 40.9 | 43.8 | 30.9 | 15.2 | 62.5 | 30.8% | 1408 | 3.28T | 0.75G | 3.71 | baseline (2 seeds) |
 | **nvidia/NVIDIA-Nemotron-3-Nano-4B (direct)** | featherweight | `hybrid` | 9.4G · 3.97B | `direct` | **34.93** | 34.8 | 0.3% | 28.6 | 38.5 | 28.6 | 22.1 | 33.0 | 58.9 | 38.9% | 160 | 0.63T | 2G | 3.72 | baseline (2 seeds) |
@@ -122,10 +129,12 @@ $$\text{VRAM}_{128\text{K}} = \frac{\text{total\_params} \times 2\text{ B} + \te
 
 | Weight Class | Architecture Track | Class Leader | Overall | Mode | VRAM @128K | Score/GiB | Tok/Case | Status |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Featherweight (≤ 16 GiB VRAM @128K) | `looped-hybrid` | **nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [4x last-loop] (thinking)** | **62.29** | `thinking` | 10.7G · 4.12B | 5.84 | 6139 | baseline (2 seeds) |
 | Featherweight (≤ 16 GiB VRAM @128K) | `hybrid` | **johnrobinsn/CogCore-Qwen3.5-4B (thinking)** | **57.99** | `thinking` | 11.4G · 4B | 5.06 | 3684 | baseline (2 seeds) |
 | Featherweight (≤ 16 GiB VRAM @128K) | `dense` | **google/gemma-4-E2B-it (thinking)** | **47.25** | `thinking` | 10.3G · 5.12B | 4.59 | 4833 | baseline (2 seeds) |
 | Lightweight (> 16 – 32 GiB VRAM @128K) | `dense` | **google/gemma-4-E4B-it (thinking)** | **62.04** | `thinking` | 16.9G · 8B | 3.67 | 5239 | baseline (2 seeds) |
 | Lightweight (> 16 – 32 GiB VRAM @128K) | `looped` | **Nanbeige/Nanbeige4.3-3B (thinking)** | **58.20** | `thinking` | 29.8G · 4.17B | 1.95 | 4891 | baseline (2 seeds) |
+| Middleweight (> 32 – 80 GiB VRAM @128K) | `dense` | **meta-models/Muse-Glimmer-1.5-30B (thinking)** | **70.30** | `thinking` | 57.1G · 29.78B | 1.23 | 3483 | baseline (2 seeds) |
 | Middleweight (> 32 – 80 GiB VRAM @128K) | `hybrid` | **Qwen/Qwen3.8-27B-FP8 (thinking)** | **67.53** | `thinking` | 58.3G · 27B | 1.16 | 3984 | baseline (2 seeds) |
 | Middleweight (> 32 – 80 GiB VRAM @128K) | `moe-looped` | **thinkingmachines/Inkling-2-Mini** | **64.17** | `thinking` | 53.2G · 26.4B | 1.21 | 4532 | baseline (2 seeds) |
 | Middleweight (> 32 – 80 GiB VRAM @128K) | `moe` | **openai/gpt-oss-20b (thinking)** | **50.80** | `thinking` | 42.1G · 21B | 1.21 | 4325 | baseline (2 seeds) |

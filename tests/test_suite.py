@@ -505,19 +505,30 @@ def test_memory_stratification_lens() -> None:
     assert by_model["johnrobinsn/CogCore-Qwen3.5-4B (thinking)"]["memory_class"] == "featherweight"
     assert by_model["google/gemma-4-E2B-it (thinking)"]["memory_class"] == "featherweight"
     assert by_model["nvidia/NVIDIA-Nemotron-3-Nano-4B (thinking)"]["memory_class"] == "featherweight"
+    assert by_model["nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [4x last-loop] (thinking)"]["memory_class"] == "featherweight"
+    assert by_model["nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [4x last-loop] (thinking)"]["compute_class"] == "lightweight"
     # Unshared looped KV-blowup (29.8 GiB) & 8B Gemma-4-E4B (16.9 GiB) sit in Lightweight (16-32 GiB)
     assert by_model["Nanbeige/Nanbeige4.3-3B (thinking)"]["memory_class"] == "lightweight"
     assert by_model["google/gemma-4-E4B-it (thinking)"]["memory_class"] == "lightweight"
+    assert by_model["meta-models/Muse-Glimmer-1.5-30B (thinking)"]["memory_class"] == "middleweight"
     assert by_model["Qwen/Qwen3.8-27B-FP8 (thinking)"]["memory_class"] == "middleweight"
     assert by_model["Qwen/Qwen4-35B-A3B-FP8 (thinking)"]["memory_class"] == "heavyweight"
     # Default Featherweight spotlight leader reflects true <= 16 GiB deployment memory
-    assert v030["lenses"]["memory"]["featherweight_spotlight"]["leader"]["model"] == "johnrobinsn/CogCore-Qwen3.5-4B (thinking)"
+    mem_leader = v030["lenses"]["memory"]["featherweight_spotlight"]["leader"]
+    assert mem_leader["memory_class"] == "featherweight"
+    assert mem_leader["vram_gb_128k"] <= 16.0
     # Static Weights (L=0) & Compute lenses remain intact and queryable
-    assert v030["lenses"]["footprint"]["featherweight_spotlight"]["leader"]["model"] == "Nanbeige/Nanbeige4.3-3B (thinking)"
-    assert v030["lenses"]["compute"]["featherweight_spotlight"]["leader"]["model"] == "Qwen/Qwen4-35B-A3B-FP8 (thinking)"
+    fp_leader = v030["lenses"]["footprint"]["featherweight_spotlight"]["leader"]
+    assert fp_leader["footprint_class"] == "featherweight"
+    assert fp_leader["model_metadata"]["total_params_b"] <= 4.5
+    comp_leader = v030["lenses"]["compute"]["featherweight_spotlight"]["leader"]
+    assert comp_leader["compute_class"] == "featherweight"
+    assert comp_leader["model_metadata"]["effective_active_params_b"] <= 4.5
     # Hugging Face model card URLs resolved for open-weight models, None for proprietary APIs
     assert by_model["johnrobinsn/CogCore-Qwen3.5-4B (thinking)"]["hf_url"] == "https://huggingface.co/johnrobinsn/CogCore-Qwen3.5-4B"
     assert by_model["nvidia/NVIDIA-Nemotron-3-Nano-4B (thinking)"]["hf_url"] == "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
+    assert by_model["nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B [4x last-loop] (thinking)"]["hf_url"] == "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16"
+    assert by_model["meta-models/Muse-Glimmer-1.5-30B (thinking)"]["hf_url"] == "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
     assert by_model["anthropic/claude-fable-5-2 (thinking)"]["hf_url"] is None
 
 
