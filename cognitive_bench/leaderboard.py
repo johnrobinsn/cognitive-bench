@@ -217,6 +217,20 @@ def _extract_int_fail_rate(rec: dict[str, Any]) -> float:
     return round(fails / max(1, tot) * 100.0, 2)
 
 
+def _extract_runtime_errors(rec: dict[str, Any]) -> int:
+    s = rec.get("summary") or {}
+    if s.get("runtime_errors") is not None:
+        return int(s["runtime_errors"])
+    cases = rec.get("cases")
+    if isinstance(cases, list):
+        return sum(
+            1
+            for c in cases
+            if isinstance(c, dict) and isinstance(c.get("details"), dict) and bool(c["details"].get("runtime_error"))
+        )
+    return 0
+
+
 def _extract_compute_per_case_t(rec: dict[str, Any]) -> float | None:
     s = rec.get("summary") or {}
     if s.get("compute_per_case_t") is not None:
@@ -375,6 +389,7 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                     "compute_per_case_t": _extract_compute_per_case_t(x),
                     "integrity_failures": int(xs.get("integrity_failures", 0)),
                     "integrity_failure_rate_pct": _extract_int_fail_rate(x),
+                    "runtime_errors": _extract_runtime_errors(x),
                     "non_loop_accuracy": _extract_non_loop_accuracy(x),
                     "wall_seconds": round(float(xs.get("wall_seconds", 0.0)), 1),
                     "eval_config": x.get("eval_config") or {},
@@ -425,6 +440,7 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                 "compute_per_case_t": round(med_cpc_t, 3) if med_cpc_t is not None else None,
                 "integrity_failures": round(med_int_fails, 1),
                 "integrity_failure_rate_pct": round(med_int_rate, 2),
+                "max_runtime_errors": max((_extract_runtime_errors(x) for x in counted), default=0),
                 "non_loop_accuracy": round(med_non_loop, 2) if med_non_loop is not None else None,
                 "weights_gb_bf16": weights_gb_bf16,
                 "kv_bytes_per_token": kv_b,

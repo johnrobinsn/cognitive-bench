@@ -51,6 +51,8 @@ async def run_task(
         integ_ok, integ_reason = check_turn_integrity(turn.content, turn.reasoning)
         if not integ_ok:
             details["integrity"] = integ_reason
+        if turn.finish_reason == "length":
+            details["truncated"] = True
         return CaseResult(
             case_id=task.case_id,
             pillar=task.pillar,
@@ -89,6 +91,8 @@ async def run_task(
     total_tcs = 0
     turns_used = 0
     integ_ok = True
+    integ_reason: str | None = None
+    any_truncated = False
     last_content = ""
 
     for t_idx in range(env.max_turns):
@@ -103,9 +107,13 @@ async def run_task(
         if t_idx == 0:
             first_ttft = turn.ttft_ms
         total_tcs += len(turn.tool_calls)
-        ok_i, _ = check_turn_integrity(turn.content, turn.reasoning)
+        ok_i, reason_i = check_turn_integrity(turn.content, turn.reasoning)
         if not ok_i:
             integ_ok = False
+            if integ_reason is None:
+                integ_reason = reason_i
+        if turn.finish_reason == "length":
+            any_truncated = True
         last_content = turn.content
 
         asst_msg: dict[str, Any] = {"role": "assistant", "content": turn.content}
@@ -141,6 +149,10 @@ async def run_task(
             trace.append({"turn": turns_used, "role": "tool", "name": tc.name, "content": out_text})
 
     score, passed, eff, details = env.grade_fn(last_content, trace)
+    if not integ_ok and integ_reason and "integrity" not in details:
+        details["integrity"] = integ_reason
+    if any_truncated:
+        details["truncated"] = True
     return CaseResult(
         case_id=task.case_id,
         pillar=task.pillar,

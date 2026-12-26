@@ -72,16 +72,33 @@ class OpenAICompatClient(BaseClient):
             payload["tool_choice"] = "auto"
 
         t0 = time.perf_counter()
-        r = await self._client.post(f"{self.base_url}/chat/completions", json=payload)
-        if r.status_code == 400 and ("maximum context length" in r.text or "max_tokens" in r.text):
-            m = re.search(r"maximum context length is (\d+).*?(\d+)\s+input tokens", r.text, flags=re.S)
-            if m:
-                avail = int(m.group(1)) - int(m.group(2)) - 64
-            else:
-                avail = max(256, max_tokens // 2)
-            if avail >= 128 and avail < max_tokens:
-                payload["max_tokens"] = avail
+        last_err: Exception | None = None
+        r: httpx.Response | None = None
+        for attempt in range(3):
+            try:
                 r = await self._client.post(f"{self.base_url}/chat/completions", json=payload)
+            except (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError, httpx.ReadError) as exc:
+                last_err = exc
+                if attempt < 2:
+                    await asyncio.sleep(2.0 * (attempt + 1))
+                    continue
+                raise
+            if r.status_code == 400 and ("maximum context length" in r.text or "max_tokens" in r.text):
+                m = re.search(r"maximum context length is (\d+).*?(\d+)\s+input tokens", r.text, flags=re.S)
+                if m:
+                    avail = int(m.group(1)) - int(m.group(2)) - 64
+                else:
+                    avail = max(256, max_tokens // 2)
+                if avail >= 128 and avail < max_tokens:
+                    payload["max_tokens"] = avail
+                    r = await self._client.post(f"{self.base_url}/chat/completions", json=payload)
+            if r.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                last_err = RuntimeError(f"HTTP {r.status_code} from {self.base_url}/chat/completions: {r.text[:400]}")
+                await asyncio.sleep(2.0 * (attempt + 1))
+                continue
+            break
+        if r is None:
+            raise RuntimeError(f"OpenAI-compat request failed: {last_err}")
         if r.status_code >= 400:
             raise RuntimeError(f"HTTP {r.status_code} from {self.base_url}/chat/completions: {r.text[:400]}")
         dt_ms = (time.perf_counter() - t0) * 1000.0

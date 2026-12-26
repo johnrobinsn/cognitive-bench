@@ -169,6 +169,9 @@ async def run_benchmark(
     avg_latency_ms = round(sum(r.latency_ms for r in results) / max(1, total_cases), 1)
     integrity_failures = sum(1 for r in results if not r.integrity_ok)
     integrity_failure_rate_pct = round(integrity_failures / max(1, total_cases) * 100.0, 2)
+    runtime_errors = sum(1 for r in results if isinstance(r.details, dict) and bool(r.details.get("runtime_error")))
+    runtime_error_rate_pct = round(runtime_errors / max(1, total_cases) * 100.0, 2)
+    truncations = sum(1 for r in results if isinstance(r.details, dict) and bool(r.details.get("truncated")))
     # Non-loop accuracy: equal-weight macro-average across pillars conditioned on integrity_ok == True
     non_loop_pillar_scores: list[float] = []
     for mod in mods:
@@ -247,6 +250,9 @@ async def run_benchmark(
             "tokens_per_case": tokens_per_case,
             "integrity_failures": integrity_failures,
             "integrity_failure_rate_pct": integrity_failure_rate_pct,
+            "truncations": truncations,
+            "runtime_errors": runtime_errors,
+            "runtime_error_rate_pct": runtime_error_rate_pct,
             "non_loop_accuracy": non_loop_accuracy,
             "wall_seconds": wall_s,
         },

@@ -19,7 +19,7 @@ Mainstream benchmarks make that question nearly impossible to measure cleanly:
 - **LLM-as-a-Judge benchmarks** introduce judge bias, reward verbosity, and miss subtle tool/state mistakes.
 - **Naive tool-calling benchmarks** grade final answers without penalizing redundant sequential calls, collateral mutations, or broken priority ordering.
 
-CognitiveBench isolates the **knowledge-free executive core** using **100% deterministic Python verifiers**, procedural seeding, and strict parameter/architecture stratification.
+CognitiveBench isolates the **trivia-free executive core** using **100% deterministic Python verifiers**, procedural seeding, and strict parameter/architecture stratification.
 
 ---
 
@@ -111,4 +111,4 @@ The interactive leaderboard provides a one-click toggle across all three lenses 
 | **PlanBench / ZebraLogic** | Planning or CSP logic (single axis) | Yes | Yes | No | No | No |
 | **`llm-exec-function`** | Prefrontal battery (Stroop/WCST/Hotel) | Yes | Yes | No | Yes | No |
 | **CoreCognition (ICML)** | Infant/Piagetian visual physics (MLLM) | Yes | Yes | No | No | No |
-| **CognitiveBench (Ours)** | **Unified knowledge-free cognitive core + agent efficiency** | **Yes** | **Yes** | **Yes** | **Yes** | **Yes** |
+| **CognitiveBench (Ours)** | **Unified trivia-free cognitive core + agent efficiency** | **Yes** | **Yes** | **Yes** | **Yes** | **Yes** |

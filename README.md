@@ -22,7 +22,7 @@ Most public benchmarks cannot answer that question:
 - **LLM-as-a-Judge** leaderboards reward verbose prose and miss subtle tool/state errors.
 - **Single-pass tool benchmarks** rarely penalize redundant sequential calls, orphaned rollback state, Stroop/habit failures, or silent rule-shift perseveration.
 
-CognitiveBench isolates the **knowledge-free executive core** with **zero trivia credit**, **zero LLM judges**, and **CI-verified `100.0%` Oracle (`1,176/1,176` across 7 formatting skins) / `0.00%` Dummy invariants**.
+CognitiveBench isolates the **trivia-free executive core** with **zero trivia credit**, **zero LLM judges**, and **CI-verified `100.0%` Oracle (`1,176/1,176` across 7 formatting skins) / `0.00%` Dummy invariants**.
 
 ---
 

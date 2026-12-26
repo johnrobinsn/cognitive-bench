@@ -70,10 +70,12 @@ def _render_report(console: Console, report: dict[str, Any]) -> None:
     )
     if_rate = s.get("integrity_failure_rate_pct")
     if_str = f"{s['integrity_failures']} ({if_rate:.1f}%)" if if_rate is not None else str(s["integrity_failures"])
+    rt_errs = int(s.get("runtime_errors", 0))
+    rt_str = f" | [bold red]Runtime Errs: {rt_errs}[/bold red]" if rt_errs > 0 else ""
     console.print(
         f"[bold green]OVERALL: {s['overall_score']:.2f} / 100[/bold green] "
         f"({s['passed']}/{s['total']} passed, {s['pass_rate_pct']:.1f}%)"
-        f"{cls_head}{eff_head}{spb_head}{cpc_head}{nl_head} | Integrity Fails: {if_str} | "
+        f"{cls_head}{eff_head}{spb_head}{cpc_head}{nl_head} | Integrity Fails: {if_str}{rt_str} | "
         f"Tokens: {s['total_completion_tokens']:,} | Wall: {s['wall_seconds']:.1f}s"
     )
 
@@ -81,7 +83,7 @@ def _render_report(console: Console, report: dict[str, Any]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="cognitive-bench",
-        description=f"CognitiveBench v{__version__} — Deterministic, knowledge-free evaluation of executive cognition & tool-use efficiency.",
+        description=f"CognitiveBench v{__version__} — Deterministic, trivia-free evaluation of executive cognition & tool-use efficiency.",
     )
     parser.add_argument("--provider", choices=("openai", "anthropic"), default="openai", help="API protocol: openai (default) or anthropic (/v1/messages)")
     parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1", help="API base URL")
@@ -102,7 +104,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Minimum per-turn max_tokens budget (default: 8192 for --reasoning-mode thinking, 4096 otherwise)",
     )
-    parser.add_argument("--timeout", type=float, default=240.0, help="Per-request HTTP read timeout in seconds")
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=None,
+        help="Per-request HTTP read timeout in seconds (default: 900s for --reasoning-mode thinking, 300s otherwise)",
+    )
     parser.add_argument("--arch", choices=VALID_ARCHS, default="unknown", help="Architecture track: dense, hybrid, moe, looped, looped-hybrid, moe-looped, proprietary")
     parser.add_argument("--active-params-b", type=float, default=None, help="Active parameter count per token in billions (for weight class & Score/ActiveB)")
     parser.add_argument("--total-params-b", type=float, default=None, help="Total parameter count in billions (defaults to active-params-b for dense/hybrid)")
@@ -133,6 +140,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.extra_body:
         extra_body = json.loads(args.extra_body)
 
+    resolved_timeout = float(args.timeout) if args.timeout is not None else (900.0 if args.reasoning_mode == "thinking" else 300.0)
+
     if args.oracle or args.dummy:
         client = DummyClient()
     else:
@@ -147,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
                 api_key=api_key,
                 base_url=base,
                 extra_body=extra_body,
-                timeout_s=args.timeout,
+                timeout_s=resolved_timeout,
             )
         else:
             client = OpenAICompatClient(
@@ -155,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.model,
                 api_key=args.api_key,
                 extra_body=extra_body,
-                timeout_s=args.timeout,
+                timeout_s=resolved_timeout,
             )
 
     console = Console()

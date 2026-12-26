@@ -560,6 +560,10 @@
           <option value="self-reported">Self-Reported</option>
         </select>
       </div>
+      <label class="f-group" style="cursor:pointer;user-select:none" title="Optional: collapse elastic loop/effort variants to the top-scoring operating point per base model (all variants shown by default)">
+        <input id="f-compact" type="checkbox" style="width:auto;margin:0;accent-color:var(--accent)" />
+        <span>Best variant / model</span>
+      </label>
       <div class="f-group" style="margin-left:auto">
         <input id="f-search" type="search" placeholder="Filter model name..." />
       </div>
@@ -667,6 +671,7 @@
     let paretoSelectedModel = null;
     let paretoSavedScrollY = 0;
     let lastParetoPts = [];
+    const expandedElasticFamilies = new Set();
 
     const ARCH_COLORS = {
       dense: "#38bdf8",
@@ -728,6 +733,8 @@
       let base = fullName.replace(/\s*\((thinking|direct)\)\s*$/i, "");
       if (base.includes("/")) base = base.split("/").pop();
       base = base
+        .replace(/^NVIDIA-Nemotron-Labs-/i, "")
+        .replace(/\s*\[(\d+x)\s+last-loop\]/i, " [$1]")
         .replace(/-FP8$/i, "")
         .replace(/-it$/i, "")
         .replace(/-Instruct$/i, "");
@@ -737,6 +744,18 @@
 
     function baseModelKey(fullName) {
       return fullName.replace(/\s*\((thinking|direct)\)\s*$/i, "").trim().toLowerCase();
+    }
+
+    function elasticFamilyKey(fullName) {
+      return fullName
+        .replace(/\s*\((thinking|direct)\)\s*$/i, "")
+        .replace(/\s*\[[^\]]+\]\s*$/, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function isElasticVariant(fullName) {
+      return /\s*\[[^\]]+\]/.test(String(fullName || ""));
     }
 
     function renderPareto(vdata) {
@@ -1032,6 +1051,29 @@
             const [a, b] = group;
             out.push(`<line x1="${a.px.toFixed(1)}" y1="${a.py.toFixed(1)}" x2="${b.px.toFixed(1)}" y2="${b.py.toFixed(1)}" stroke="rgba(147,164,189,0.24)" stroke-width="1.2" stroke-dasharray="2 3" />`);
           }
+        }
+      }
+
+      // Elastic depth / compute trajectory lines (e.g. Dory2.0-4B [1x] -> [2x] -> [4x])
+      {
+        const byElastic = new Map();
+        for (const p of pts) {
+          if (!isElasticVariant(p.r.model)) continue;
+          const ek = `${elasticFamilyKey(p.r.model)}::${p.mode}`;
+          if (!byElastic.has(ek)) byElastic.set(ek, []);
+          byElastic.get(ek).push(p);
+        }
+        for (const group of byElastic.values()) {
+          if (group.length < 2) continue;
+          const ordered = [...group].sort((a, b) => {
+            const la = Number((a.r.model_metadata || {}).loop_factor || 1);
+            const lb = Number((b.r.model_metadata || {}).loop_factor || 1);
+            if (la !== lb) return la - lb;
+            return (a.xVal - b.xVal) || (a.yVal - b.yVal);
+          });
+          const pathD = ordered.map((p, i) => `${i === 0 ? "M" : "L"}${p.px.toFixed(1)},${p.py.toFixed(1)}`).join(" ");
+          const col = ordered[0].color || "#f472b6";
+          out.push(`<path d="${pathD}" fill="none" stroke="${col}" stroke-opacity="0.72" stroke-width="2.1" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round" />`);
         }
       }
 
@@ -1404,10 +1446,13 @@
           ? "baseline"
           : escapeHtml(s.submitted_by || "anonymous");
         const dupBadge = s.is_duplicate_seed ? `<span class="pill dup" title="Duplicate seed — excluded from median; only the first run per seed counts">duplicate</span>` : "";
+        const rtErrBadge = (s.runtime_errors && s.runtime_errors > 0)
+          ? ` <span class="pill disputed" title="${s.runtime_errors} case(s) encountered HTTP/timeout runtime errors">⚠ ${s.runtime_errors} err</span>`
+          : "";
         return `
           <tr class="${s.is_duplicate_seed ? 'is-dup' : ''}">
             <td class="num">${escapeHtml(fmtUtcShort(s.timestamp_utc))}</td>
-            <td class="num"><span class="pill">${s.seed}</span>${dupBadge}</td>
+            <td class="num"><span class="pill">${s.seed}</span>${dupBadge}${rtErrBadge}</td>
             <td class="score-main">${Number(s.overall_score).toFixed(2)}</td>
             <td class="num">${s.passed}/${s.total}</td>
             <td class="num">${(p.p1_logic_math ?? 0).toFixed(1)}</td>
@@ -1678,8 +1723,9 @@
       const fo = document.getElementById("f-origin").value;
       const fs = document.getElementById("f-status").value;
       const fq = document.getElementById("f-search").value.trim().toLowerCase();
+      const fCompact = Boolean(document.getElementById("f-compact") && document.getElementById("f-compact").checked);
 
-      const filtered = vdata.rows.filter(r => {
+      let filtered = vdata.rows.filter(r => {
         const m = r.model_metadata;
         const wc = rowClass(r);
         if (fc !== "all" && wc !== fc) return false;
@@ -1690,6 +1736,32 @@
         if (fq && !r.model.toLowerCase().includes(fq)) return false;
         return true;
       });
+
+      // Optional opt-in compact mode: collapse elastic [1x/2x/4x] variants to best per (family, mode) unless expanded
+      const familyVariantsMap = new Map();
+      if (fCompact) {
+        const groups = new Map();
+        for (const r of filtered) {
+          if (!isElasticVariant(r.model)) continue;
+          const fk = `${elasticFamilyKey(r.model)}::${r.model_metadata.reasoning_mode}`;
+          if (!groups.has(fk)) groups.set(fk, []);
+          groups.get(fk).push(r);
+        }
+        const hiddenSet = new Set();
+        for (const [fk, grp] of groups.entries()) {
+          if (grp.length < 2) continue;
+          const best = [...grp].sort((a, b) => b.overall_score - a.overall_score)[0];
+          familyVariantsMap.set(best, { fk, count: grp.length - 1, expanded: expandedElasticFamilies.has(fk) });
+          if (!expandedElasticFamilies.has(fk)) {
+            for (const item of grp) {
+              if (item !== best) hiddenSet.add(item);
+            }
+          }
+        }
+        if (hiddenSet.size > 0) {
+          filtered = filtered.filter(r => !hiddenSet.has(r));
+        }
+      }
 
       filtered.sort((a, b) => {
         const va = getSortVal(a, sortKey);
@@ -1709,6 +1781,10 @@
         const isProp = m.arch === "proprietary";
         const rowCls = isProp ? "is-frontier" : (wc === "featherweight" ? "is-feather" : "");
         const runsBadge = (r.n_runs && r.n_runs > 1) ? `<span class="runs-badge" title="${r.n_runs} runs across ${r.n_seeds || 1} seed(s) — click to view log">${r.n_runs}×</span>` : "";
+        const famInfo = familyVariantsMap.get(r);
+        const famToggleHtml = famInfo
+          ? ` <button type="button" class="pill" data-expand-family="${escapeHtml(famInfo.fk)}" style="cursor:pointer;border:1px solid rgba(56,189,248,0.45);color:var(--accent);background:rgba(56,189,248,0.1)" title="Click to ${famInfo.expanded ? 'collapse' : 'expand'} other elastic loop/effort variants">${famInfo.expanded ? '− hide variants' : `+${famInfo.count} variants`}</button>`
+          : "";
         const compactParams = isProp ? 'closed' : rowParamsDisplay(r).replace(/\s*(?:tot|eff)\b/g, "");
         const compactStatus = r.verification_kind === "verified" ? "✓ verified" : (r.verification_kind === "disputed" ? "⚠ disputed" : "baseline");
         const nlStr = (r.non_loop_accuracy !== null && r.non_loop_accuracy !== undefined) ? r.non_loop_accuracy.toFixed(1) : "—";
@@ -1734,7 +1810,7 @@
               : rowParamsDisplay(r));
         return `
           <tr class="${rowCls}">
-            <td><button type="button" class="model-link" data-row-idx="${idx}" title="Click to inspect submission log & per-seed scores">${escapeHtml(r.model)}</button>${originFlagHtml(r.model)}${runsBadge}</td>
+            <td><button type="button" class="model-link" data-row-idx="${idx}" title="Click to inspect submission log & per-seed scores">${escapeHtml(r.model)}</button>${originFlagHtml(r.model)}${runsBadge}${famToggleHtml}</td>
             <td><span class="pill ${isProp ? 'frontier' : wc}">${isProp ? '★ frontier' : wc}</span> <span class="pill">${m.arch}</span></td>
             <td class="num" title="${escapeHtml(paramsTip)}">${compactParams}</td>
             <td><span class="pill">${m.reasoning_mode}</span>${profBadge}</td>
@@ -1758,6 +1834,15 @@
       }).join("");
       tbody.querySelectorAll("[data-row-idx]").forEach(btn => {
         btn.addEventListener("click", () => openSubmissionLog(filtered[Number(btn.dataset.rowIdx)]));
+      });
+      tbody.querySelectorAll("[data-expand-family]").forEach(btn => {
+        btn.addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          const fk = btn.dataset.expandFamily;
+          if (expandedElasticFamilies.has(fk)) expandedElasticFamilies.delete(fk);
+          else expandedElasticFamilies.add(fk);
+          render();
+        });
       });
     }
 
@@ -1821,6 +1906,8 @@
       ["f-class", "f-arch", "f-mode", "f-origin", "f-status", "f-search"].forEach(id => {
         document.getElementById(id).addEventListener("input", render);
       });
+      const fCompactEl = document.getElementById("f-compact");
+      if (fCompactEl) fCompactEl.addEventListener("change", render);
       document.querySelectorAll("th[data-sort]").forEach(th => {
         th.addEventListener("click", () => {
           const k = th.dataset.sort;

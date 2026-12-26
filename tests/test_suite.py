@@ -532,6 +532,36 @@ def test_memory_stratification_lens() -> None:
     assert by_model["anthropic/claude-fable-5-2 (thinking)"]["hf_url"] is None
 
 
+def test_runtime_error_validation_and_extraction(tmp_path: Path) -> None:
+    import json
+    from pathlib import Path
+    from cognitive_bench.leaderboard import _extract_runtime_errors
+    from cognitive_bench.validate import validate_scorecard
+
+    src = Path(__file__).resolve().parents[1] / "results" / "v0.3.0-rfc" / "dory2_4b_1x_thinking.json"
+    data = json.loads(src.read_text(encoding="utf-8"))
+    assert _extract_runtime_errors(data) == 0
+
+    # Inject 3 runtime errors (~1.8% <= 10%): allowed by default, rejected under strict mode
+    for c in data["cases"][:3]:
+        c["details"] = {"runtime_error": "ReadTimeout: "}
+    p_low = tmp_path / "low_rt_err.json"
+    p_low.write_text(json.dumps(data), encoding="utf-8")
+    assert _extract_runtime_errors(data) == 3
+    assert validate_scorecard(p_low, strict_runtime_errors=False) == []
+    strict_errs = validate_scorecard(p_low, strict_runtime_errors=True)
+    assert any("runtime_error" in e for e in strict_errs)
+
+    # Inject 25 runtime errors (~14.9% > 10%): rejected automatically even without strict mode
+    for c in data["cases"][:25]:
+        c["details"] = {"runtime_error": "ReadTimeout: "}
+    p_high = tmp_path / "high_rt_err.json"
+    p_high.write_text(json.dumps(data), encoding="utf-8")
+    high_errs = validate_scorecard(p_high, strict_runtime_errors=False)
+    assert any("exceeds 10% threshold" in e for e in high_errs)
+
+
+
 
 
 

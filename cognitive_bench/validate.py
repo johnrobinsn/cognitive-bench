@@ -39,7 +39,18 @@ def _expected_case_ids(seed: int) -> frozenset[str]:
     return frozenset(t.case_id for t in expected_tasks)
 
 
-def validate_scorecard(path: Path) -> list[str]:
+MAX_RUNTIME_ERROR_RATE_PCT = 10.0
+
+
+def count_runtime_errors(cases: list[dict]) -> int:
+    return sum(
+        1
+        for c in cases
+        if isinstance(c, dict) and isinstance(c.get("details"), dict) and bool(c["details"].get("runtime_error"))
+    )
+
+
+def validate_scorecard(path: Path, *, strict_runtime_errors: bool = False) -> list[str]:
     errors: list[str] = []
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -132,12 +143,26 @@ def validate_scorecard(path: Path) -> list[str]:
         if abs(got_overall - exp_overall) > 0.05:
             errors.append(f"{path}: overall_score {got_overall} != recomputed {exp_overall}")
 
+    rt_errs = count_runtime_errors(cases)
+    rt_rate_pct = round(rt_errs / max(1, len(cases)) * 100.0, 2)
+    if strict_runtime_errors and rt_errs > 0:
+        errors.append(f"{path}: {rt_errs}/{len(cases)} ({rt_rate_pct:.1f}%) runtime_error cases (strict mode)")
+    elif rt_rate_pct > MAX_RUNTIME_ERROR_RATE_PCT:
+        errors.append(
+            f"{path}: {rt_errs}/{len(cases)} ({rt_rate_pct:.1f}%) runtime_error cases exceeds {MAX_RUNTIME_ERROR_RATE_PCT:.0f}% threshold"
+        )
+
     return errors
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="cognitive-bench-validate", description="Validate submitted JSON scorecards.")
     ap.add_argument("results_dir", type=Path, nargs="?", default=Path("results"), help="Directory containing JSON scorecards")
+    ap.add_argument(
+        "--strict-runtime-errors",
+        action="store_true",
+        help="Fail validation on any scorecard with >= 1 runtime_error (default fails only above 10% and warns otherwise)",
+    )
     args = ap.parse_args(argv)
 
     files = sorted(args.results_dir.rglob("*.json"))
@@ -147,11 +172,19 @@ def main(argv: list[str] | None = None) -> int:
 
     all_errors: list[str] = []
     for f in files:
-        errs = validate_scorecard(f)
+        errs = validate_scorecard(f, strict_runtime_errors=args.strict_runtime_errors)
         if errs:
             all_errors.extend(errs)
         else:
-            print(f"OK: {f}")
+            rt_n = 0
+            try:
+                rt_n = count_runtime_errors(json.loads(f.read_text(encoding="utf-8")).get("cases") or [])
+            except Exception:
+                pass
+            if rt_n > 0:
+                print(f"OK (WARN: {rt_n} runtime_error case(s)): {f}")
+            else:
+                print(f"OK: {f}")
 
     if all_errors:
         print("\nValidation FAILED:", file=sys.stderr)
