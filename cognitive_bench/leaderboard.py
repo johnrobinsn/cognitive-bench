@@ -59,7 +59,7 @@ KNOWN_KV_SPECS: dict[str, tuple[int, str]] = {
     "nvidia/nvidia-nemotron-labs-dory2.0-4b [1x]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 1× depth, 8×128) · 24 KiB/tok"),
     "nvidia/nvidia-nemotron-labs-dory2.0-4b [2x last-loop]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 2× loop, last-loop KV sharing, 8×128) · 24 KiB/tok"),
     "nvidia/nvidia-nemotron-labs-dory2.0-4b [4x last-loop]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 4× loop, last-loop KV sharing, 8×128) · 24 KiB/tok"),
-    "johnrobinsn/cogcore-gemma4-e2b": (6144, "5 global GQA layers (1 KV head × 512, 30 SWA-512) · 6 KiB/tok"),
+    "johnrobinsn/cogcore-gemma4-e2b": (6144, "3 unique global layers (28 SWA-512 + 20 KV-shared, 1×512) · 6 KiB/tok"),
     "johnrobinsn/cogcore-qwen3.5-4b": (32768, "8 global GQA layers (24 linear DeltaNet, 4×256) · 32 KiB/tok"),
     "qwen/qwen3.5-4b": (32768, "8 global GQA layers (24 linear DeltaNet, 4×256) · 32 KiB/tok"),
     "thinkingmachines/inkling-2-mini": (32768, "8 eff. global layers (20 SWA-1024; 2 global in 3× loop core, 8×128) · 32 KiB/tok"),
