@@ -34,8 +34,8 @@ ARCHIVED_VERSION_CASE_COUNTS = {
 
 
 @functools.lru_cache(maxsize=16)
-def _expected_case_ids(seed: int) -> frozenset[str]:
-    _, expected_tasks = build_benchmark_tasks(seed=seed)
+def _expected_case_ids(seed: int, track: str = "core") -> frozenset[str]:
+    _, expected_tasks = build_benchmark_tasks(seed=seed, track=track)
     return frozenset(t.case_id for t in expected_tasks)
 
 
@@ -103,9 +103,23 @@ def validate_scorecard(path: Path, *, strict_runtime_errors: bool = False) -> li
     got_ids = [c.get("case_id") for c in cases]
     if len(got_ids) != len(set(got_ids)):
         errors.append(f"{path}: duplicate case_ids found")
+    track = str(data.get("track") or "core")
     sc_ver = str(data.get("version") or "")
-    if sc_ver == __version__:
-        expected_ids = _expected_case_ids(seed_for_check)
+    if track in ("omni", "omni-vision"):
+        from cognitive_bench.tracks.omni import OMNI_VERSION
+
+        if sc_ver == OMNI_VERSION:
+            expected_ids = _expected_case_ids(seed_for_check, track)
+            missing = expected_ids - set(got_ids)
+            extra = set(got_ids) - expected_ids
+            if missing:
+                errors.append(f"{path}: missing {len(missing)} {track} case_ids (e.g. {sorted(missing)[:3]})")
+            if extra:
+                errors.append(f"{path}: unexpected {len(extra)} {track} case_ids (e.g. {sorted(extra)[:3]})")
+        else:
+            errors.append(f"{path}: unknown {track} track version '{sc_ver}' (expected '{OMNI_VERSION}')")
+    elif sc_ver == __version__:
+        expected_ids = _expected_case_ids(seed_for_check, "core")
         missing = expected_ids - set(got_ids)
         extra = set(got_ids) - expected_ids
         if missing:
@@ -115,7 +129,7 @@ def validate_scorecard(path: Path, *, strict_runtime_errors: bool = False) -> li
     else:
         exp_archived_n = ARCHIVED_VERSION_CASE_COUNTS.get(sc_ver)
         if exp_archived_n is None:
-            exp_archived_n = len(_expected_case_ids(seed_for_check))
+            exp_archived_n = len(_expected_case_ids(seed_for_check, "core"))
         if len(got_ids) != exp_archived_n:
             errors.append(f"{path}: archived version '{sc_ver}' has {len(got_ids)} cases, expected {exp_archived_n}")
 
@@ -138,7 +152,26 @@ def validate_scorecard(path: Path, *, strict_runtime_errors: bool = False) -> li
             errors.append(f"{path}: pillar {pid} score {p.get('score')} != recomputed {exp_p}")
 
     if recomputed_pillar_scores:
-        exp_overall = round(sum(recomputed_pillar_scores.values()) / len(recomputed_pillar_scores), 2)
+        if track == "omni":
+            from cognitive_bench.pillars import PILLAR_MAP
+            from cognitive_bench.tracks.omni import OMNI_VISION_PILLAR_MAP, compute_omni_overall_score
+
+            core_vals = [sc for pid, sc in recomputed_pillar_scores.items() if pid in PILLAR_MAP]
+            vis_vals = [sc for pid, sc in recomputed_pillar_scores.items() if pid in OMNI_VISION_PILLAR_MAP]
+            if core_vals and vis_vals:
+                exp_core = round(sum(core_vals) / len(core_vals), 2)
+                exp_vis = round(sum(vis_vals) / len(vis_vals), 2)
+                exp_overall = compute_omni_overall_score(exp_core, exp_vis)
+                got_core = (data.get("summary") or {}).get("core_score")
+                got_vis = (data.get("summary") or {}).get("vision_score")
+                if got_core is not None and abs(float(got_core) - exp_core) > 0.05:
+                    errors.append(f"{path}: core_score {got_core} != recomputed {exp_core}")
+                if got_vis is not None and abs(float(got_vis) - exp_vis) > 0.05:
+                    errors.append(f"{path}: vision_score {got_vis} != recomputed {exp_vis}")
+            else:
+                exp_overall = round(sum(recomputed_pillar_scores.values()) / len(recomputed_pillar_scores), 2)
+        else:
+            exp_overall = round(sum(recomputed_pillar_scores.values()) / len(recomputed_pillar_scores), 2)
         got_overall = float((data.get("summary") or {}).get("overall_score", -1))
         if abs(got_overall - exp_overall) > 0.05:
             errors.append(f"{path}: overall_score {got_overall} != recomputed {exp_overall}")

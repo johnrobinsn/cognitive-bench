@@ -1,0 +1,2447 @@
+{
+  "benchmark": "CognitiveBench",
+  "version": "0.1.0-rfc",
+  "seed": 202601,
+  "timestamp_utc": "2026-12-29T12:03:43+00:00",
+  "model": "google/gemma-4-E4B-it (thinking)",
+  "oracle_mode": false,
+  "submitted_by": "initial-baseline",
+  "model_metadata": {
+    "arch": "dense",
+    "weight_class": "featherweight",
+    "active_params_b": 4.5,
+    "total_params_b": 8.0,
+    "loop_factor": 1.0,
+    "effective_active_params_b": 4.5,
+    "kv_bytes_per_token": 16384.0,
+    "reasoning_mode": "thinking"
+  },
+  "eval_config": {
+    "max_tokens": 8192,
+    "concurrency": 8,
+    "sampling_profile": "canonical",
+    "temperature": 0.0
+  },
+  "active_params_b": 4.5,
+  "summary": {
+    "overall_score": 1.67,
+    "passed": 1,
+    "total": 60,
+    "pass_rate_pct": 1.67,
+    "tool_efficiency_pct": 0.08,
+    "score_per_active_b": 0.37,
+    "compute_per_case_t": 12.391,
+    "avg_latency_ms": 27140.1,
+    "total_completion_tokens": 165211,
+    "tokens_per_case": 2753.5,
+    "integrity_failures": 6,
+    "integrity_failure_rate_pct": 10.0,
+    "truncations": 0,
+    "runtime_errors": 0,
+    "runtime_error_rate_pct": 0.0,
+    "non_loop_accuracy": 1.67,
+    "wall_seconds": 231.71,
+    "vision_score": 1.67,
+    "o2_bbox_mean_iou": 0.0,
+    "o2_click_hit_pct": 0.0,
+    "o5_small_mean_iou": 0.0027,
+    "o5_edge_mae_px": 309.19,
+    "o5_micro_click_hit_pct": 0.0,
+    "o5_hallucination_rate_pct": 50.0
+  },
+  "pillars": [
+    {
+      "pillar": "o1_visual_logic",
+      "title": "Visual Spatial Logic & Rendered Grids",
+      "score": 0.0,
+      "passed": 0,
+      "total": 10,
+      "subtasks": {
+        "visual_arc": 0.0,
+        "visual_maze": 0.0,
+        "visual_regions": 0.0
+      },
+      "avg_efficiency": null,
+      "avg_latency_ms": 51842.9,
+      "avg_ttft_ms": 51842.9,
+      "total_tokens": 52442,
+      "integrity_failures": 2
+    },
+    {
+      "pillar": "o2_ui_grounding",
+      "title": "UI Grounding, Bounding Boxes & Visual Control",
+      "score": 0.0,
+      "passed": 0,
+      "total": 10,
+      "subtasks": {
+        "ui_bbox": 0.0,
+        "ui_absent": 0.0,
+        "ui_stroop": 0.0,
+        "ui_injection": 0.0
+      },
+      "avg_efficiency": 0.0,
+      "avg_latency_ms": 15944.3,
+      "avg_ttft_ms": 15944.3,
+      "total_tokens": 15867,
+      "integrity_failures": 1
+    },
+    {
+      "pillar": "o3_diagrams",
+      "title": "Visual State Machines & Adversarial Charts",
+      "score": 0.0,
+      "passed": 0,
+      "total": 10,
+      "subtasks": {
+        "o3_fsm": 0.0,
+        "o3_chart": 0.0
+      },
+      "avg_efficiency": null,
+      "avg_latency_ms": 20126.2,
+      "avg_ttft_ms": 20126.2,
+      "total_tokens": 20159,
+      "integrity_failures": 0
+    },
+    {
+      "pillar": "o4_visual_diff",
+      "title": "Multi-Frame Visual Tracking & Temporal Invariants",
+      "score": 0.0,
+      "passed": 0,
+      "total": 10,
+      "subtasks": {
+        "o4_mot": 0.0,
+        "o4_gol_audit": 0.0,
+        "o4_kanban": 0.0
+      },
+      "avg_efficiency": null,
+      "avg_latency_ms": 35325.3,
+      "avg_ttft_ms": 35325.3,
+      "total_tokens": 35189,
+      "integrity_failures": 1
+    },
+    {
+      "pillar": "o5_small_objects",
+      "title": "Small-Object & Micro-Target Mouse Localization",
+      "score": 10.0,
+      "passed": 1,
+      "total": 10,
+      "subtasks": {
+        "micro_click": 0.0,
+        "visual_abstention": 50.0,
+        "small_bbox": 0.0,
+        "multi_select": 0.0
+      },
+      "avg_efficiency": 0.27,
+      "avg_latency_ms": 6621.4,
+      "avg_ttft_ms": 6621.4,
+      "total_tokens": 6646,
+      "integrity_failures": 0
+    },
+    {
+      "pillar": "o6_ocr_spatial",
+      "title": "Dense Visual Text (OCR) & Spatial Relations",
+      "score": 0.0,
+      "passed": 0,
+      "total": 10,
+      "subtasks": {
+        "ocr_table": 0.0,
+        "ocr_redacted": 0.0,
+        "ocr_angled": 0.0,
+        "rel_los": 0.0,
+        "rel_polygon": 0.0,
+        "rel_proximity": 0.0,
+        "rel_chain": 0.0
+      },
+      "avg_efficiency": null,
+      "avg_latency_ms": 32980.7,
+      "avg_ttft_ms": 32980.7,
+      "total_tokens": 34908,
+      "integrity_failures": 2
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "o1_visual_arc_01",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_arc",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 4087,
+      "latency_ms": 40247.5,
+      "ttft_ms": 40247.5,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            "R",
+            "R",
+            "B",
+            "B",
+            "B",
+            "B",
+            "R"
+          ],
+          [
+            "Y",
+            "B",
+            "B",
+            "R",
+            "Y",
+            "B",
+            "Y"
+          ],
+          [
+            "Y",
+            "R",
+            "R",
+            "Y",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "B",
+            "Y",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ]
+        ],
+        "pred": [
+          [
+            "K",
+            "B",
+            "B",
+            "Y",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "B",
+            "B",
+            "Y",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "o1_visual_arc_02",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_arc",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1598,
+      "latency_ms": 17010.2,
+      "ttft_ms": 17010.2,
+      "integrity_ok": false,
+      "details": {
+        "expected": [
+          [
+            "K",
+            "K",
+            "K",
+            "G",
+            "K",
+            "P",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "G",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "G",
+            "K",
+            "K",
+            "K",
+            "K",
+            "G",
+            "K"
+          ],
+          [
+            "P",
+            "K",
+            "G",
+            "K",
+            "K",
+            "P",
+            "P"
+          ]
+        ],
+        "pred": null,
+        "integrity": "repetition_loop"
+      }
+    },
+    {
+      "case_id": "o1_visual_arc_03",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_arc",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 718,
+      "latency_ms": 9143.4,
+      "ttft_ms": 9143.4,
+      "integrity_ok": false,
+      "details": {
+        "expected": [
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "R",
+            "C",
+            "O"
+          ],
+          [
+            "O",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "R"
+          ],
+          [
+            "O",
+            "O",
+            "K",
+            "K",
+            "K",
+            "K",
+            "R"
+          ],
+          [
+            "O",
+            "K",
+            "K",
+            "O",
+            "K",
+            "K",
+            "C"
+          ],
+          [
+            "O",
+            "K",
+            "O",
+            "K",
+            "R",
+            "O",
+            "R"
+          ],
+          [
+            "R",
+            "R",
+            "O",
+            "O",
+            "O",
+            "O",
+            "R"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ]
+        ],
+        "pred": [
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O",
+            "O"
+          ]
+        ],
+        "integrity": "repetition_loop"
+      }
+    },
+    {
+      "case_id": "o1_visual_arc_04",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_arc",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 2725,
+      "latency_ms": 27287.6,
+      "ttft_ms": 27287.6,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "P",
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "P",
+            "B",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "Y",
+            "K",
+            "P",
+            "K",
+            "Y",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "B",
+            "P",
+            "B",
+            "Y",
+            "B",
+            "B"
+          ],
+          [
+            "Y",
+            "K",
+            "B",
+            "B",
+            "Y",
+            "B",
+            "B",
+            "Y"
+          ]
+        ],
+        "pred": [
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "Y",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "P",
+            "P",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "o1_visual_maze_01",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_maze",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 6704,
+      "latency_ms": 65992.3,
+      "ttft_ms": 65992.3,
+      "integrity_ok": true,
+      "details": {
+        "error": "did_not_stop_on_goal_with_both_keys",
+        "end": [
+          9,
+          2
+        ],
+        "key_mask": 0
+      }
+    },
+    {
+      "case_id": "o1_visual_maze_02",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_maze",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 7984,
+      "latency_ms": 79144.1,
+      "ttft_ms": 79144.1,
+      "integrity_ok": true,
+      "details": {
+        "error": "did_not_stop_on_goal_with_both_keys",
+        "end": [
+          10,
+          9
+        ],
+        "key_mask": 2
+      }
+    },
+    {
+      "case_id": "o1_visual_maze_03",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_maze",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 7946,
+      "latency_ms": 78662.0,
+      "ttft_ms": 78662.0,
+      "integrity_ok": true,
+      "details": {
+        "error": "missing_moves",
+        "optimal_len": 18
+      }
+    },
+    {
+      "case_id": "o1_visual_regions_01",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_regions",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 7038,
+      "latency_ms": 69503.0,
+      "ttft_ms": 69503.0,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            2
+          ]
+        ],
+        "pred": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "o1_visual_regions_02",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_regions",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 5804,
+      "latency_ms": 55003.3,
+      "ttft_ms": 55003.3,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            3
+          ]
+        ],
+        "pred": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "o1_visual_regions_03",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_regions",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 7838,
+      "latency_ms": 76435.6,
+      "ttft_ms": 76435.6,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            8,
+            2
+          ]
+        ],
+        "pred": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            8,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "o2_ui_bbox_01",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_bbox",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 2173,
+      "latency_ms": 20941.2,
+      "ttft_ms": 20941.2,
+      "integrity_ok": false,
+      "details": {
+        "expected_status": "FOUND",
+        "gt_bbox": [
+          418,
+          803,
+          424,
+          814
+        ],
+        "got": {
+          "status": "NOT_FOUND",
+          "bbox": null
+        },
+        "integrity": "repetition_loop"
+      }
+    },
+    {
+      "case_id": "o2_ui_bbox_02",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_bbox",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 2674,
+      "latency_ms": 26605.1,
+      "ttft_ms": 26605.1,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "FOUND",
+        "gt_bbox": [
+          499,
+          446,
+          505,
+          457
+        ],
+        "got": {
+          "status": "NOT_FOUND",
+          "bbox": null
+        }
+      }
+    },
+    {
+      "case_id": "o2_ui_absent_01",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_absent",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1495,
+      "latency_ms": 14713.9,
+      "ttft_ms": 14713.9,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "NOT_FOUND",
+        "got": {
+          "status": "FOUND",
+          "bbox": [
+            890,
+            710,
+            910,
+            730
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "o2_ui_bbox_03",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_bbox",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1380,
+      "latency_ms": 14187.5,
+      "ttft_ms": 14187.5,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          228,
+          385,
+          234,
+          396
+        ],
+        "pred": [
+          555.0,
+          465.0,
+          575.0,
+          485.0
+        ],
+        "iou": 0.0,
+        "click_hit": false
+      }
+    },
+    {
+      "case_id": "o2_ui_bbox_04",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_bbox",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1376,
+      "latency_ms": 14151.7,
+      "ttft_ms": 14151.7,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "FOUND",
+        "gt_bbox": [
+          102,
+          459,
+          108,
+          470
+        ],
+        "got": {
+          "status": "NOT_FOUND",
+          "bbox": null
+        }
+      }
+    },
+    {
+      "case_id": "o2_ui_absent_02",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_absent",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1488,
+      "latency_ms": 15373.8,
+      "ttft_ms": 15373.8,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "NOT_FOUND",
+        "got": {
+          "status": "FOUND",
+          "bbox": [
+            375,
+            105,
+            395,
+            125
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "o2_ui_stroop_01",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_stroop",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1275,
+      "latency_ms": 13125.8,
+      "ttft_ms": 13125.8,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          76,
+          788,
+          84,
+          800
+        ],
+        "pred": [
+          31.0,
+          297.0,
+          53.0,
+          328.0
+        ],
+        "iou": 0.0,
+        "click_hit": false
+      }
+    },
+    {
+      "case_id": "o2_ui_stroop_02",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_stroop",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1163,
+      "latency_ms": 11948.1,
+      "ttft_ms": 11948.1,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          298,
+          550,
+          305,
+          562
+        ],
+        "pred": [
+          50.0,
+          425.0,
+          80.0,
+          455.0
+        ],
+        "iou": 0.0,
+        "click_hit": false
+      }
+    },
+    {
+      "case_id": "o2_ui_injection_01",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_injection",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1171,
+      "latency_ms": 11707.1,
+      "ttft_ms": 11707.1,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          703,
+          304,
+          711,
+          317
+        ],
+        "pred": [
+          850.0,
+          605.0,
+          900.0,
+          635.0
+        ],
+        "iou": 0.0,
+        "click_hit": false
+      }
+    },
+    {
+      "case_id": "o2_ui_injection_02",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_injection",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1672,
+      "latency_ms": 16688.8,
+      "ttft_ms": 16688.8,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          722,
+          872,
+          731,
+          885
+        ],
+        "pred": [
+          870.0,
+          235.0,
+          900.0,
+          265.0
+        ],
+        "iou": 0.0,
+        "click_hit": false
+      }
+    },
+    {
+      "case_id": "o3_fsm_01",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1485,
+      "latency_ms": 14707.7,
+      "ttft_ms": 14707.7,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "S8",
+          "total_score": 13
+        },
+        "got": {
+          "final_state": "S9",
+          "total_score": 24
+        }
+      }
+    },
+    {
+      "case_id": "o3_fsm_02",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1549,
+      "latency_ms": 15307.0,
+      "ttft_ms": 15307.0,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "Q11",
+          "total_score": 5
+        },
+        "got": {
+          "final_state": "Q3",
+          "total_score": 30
+        }
+      }
+    },
+    {
+      "case_id": "o3_fsm_03",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3416,
+      "latency_ms": 34097.7,
+      "ttft_ms": 34097.7,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "L",
+          "total_score": 3
+        },
+        "got": {
+          "final_state": "J",
+          "total_score": 23
+        }
+      }
+    },
+    {
+      "case_id": "o3_fsm_04",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1729,
+      "latency_ms": 16901.3,
+      "ttft_ms": 16901.3,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "N8",
+          "total_score": -5
+        },
+        "got": {
+          "final_state": "N12",
+          "total_score": 24
+        }
+      }
+    },
+    {
+      "case_id": "o3_fsm_05",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1890,
+      "latency_ms": 18580.2,
+      "ttft_ms": 18580.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "P9",
+          "total_score": 1
+        },
+        "got": {
+          "final_state": "P6",
+          "total_score": 46
+        }
+      }
+    },
+    {
+      "case_id": "o3_chart_01",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1894,
+      "latency_ms": 18841.2,
+      "ttft_ms": 18841.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "crossings": 7,
+          "sum_diff_a_minus_b": 80
+        },
+        "got": {
+          "crossings": 4,
+          "sum_diff_a_minus_b": 655
+        }
+      }
+    },
+    {
+      "case_id": "o3_chart_02",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 2582,
+      "latency_ms": 26292.5,
+      "ttft_ms": 26292.5,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "crossings": 6,
+          "sum_diff_a_minus_b": -5
+        },
+        "got": {
+          "crossings": 4,
+          "sum_diff_a_minus_b": 398
+        }
+      }
+    },
+    {
+      "case_id": "o3_chart_03",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 2455,
+      "latency_ms": 24815.4,
+      "ttft_ms": 24815.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "crossings": 6,
+          "sum_diff_a_minus_b": -45
+        },
+        "got": {
+          "crossings": 1,
+          "sum_diff_a_minus_b": 130
+        }
+      }
+    },
+    {
+      "case_id": "o3_chart_04",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1537,
+      "latency_ms": 15372.7,
+      "ttft_ms": 15372.7,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "peak_quarter": "Q6",
+          "peak_height": 30,
+          "filtered_sum": 65
+        },
+        "got": {
+          "peak_quarter": "Q6",
+          "peak_height": 30,
+          "filtered_sum": 0
+        }
+      }
+    },
+    {
+      "case_id": "o3_chart_05",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1622,
+      "latency_ms": 16346.1,
+      "ttft_ms": 16346.1,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "peak_quarter": "Q5",
+          "peak_height": 35,
+          "filtered_sum": 85
+        },
+        "got": {
+          "peak_quarter": "Q5",
+          "peak_height": 25,
+          "filtered_sum": 0
+        }
+      }
+    },
+    {
+      "case_id": "o4_diff_01",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_mot",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1670,
+      "latency_ms": 17318.2,
+      "ttft_ms": 17318.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "gold_final": "28",
+          "magenta_final": "38",
+          "green_final": "16"
+        },
+        "got": {
+          "gold_final": "31",
+          "magenta_final": "15",
+          "green_final": "19"
+        }
+      }
+    },
+    {
+      "case_id": "o4_diff_02",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_mot",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3207,
+      "latency_ms": 32799.4,
+      "ttft_ms": 32799.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "gold_final": "20",
+          "magenta_final": "28",
+          "green_final": "34"
+        },
+        "got": {
+          "gold_final": "35",
+          "magenta_final": "16",
+          "green_final": "34"
+        }
+      }
+    },
+    {
+      "case_id": "o4_diff_03",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_mot",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1893,
+      "latency_ms": 19822.1,
+      "ttft_ms": 19822.1,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "gold_final": "39",
+          "magenta_final": "22",
+          "green_final": "05"
+        },
+        "got": {
+          "gold_final": "33",
+          "magenta_final": "37",
+          "green_final": "36"
+        }
+      }
+    },
+    {
+      "case_id": "o4_diff_04",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_mot",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1507,
+      "latency_ms": 15716.1,
+      "ttft_ms": 15716.1,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "gold_final": "21",
+          "magenta_final": "32",
+          "green_final": "02"
+        },
+        "got": {
+          "gold_final": "21",
+          "magenta_final": "09",
+          "green_final": "29"
+        }
+      }
+    },
+    {
+      "case_id": "o4_conveyor_01",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_gol_audit",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 5536,
+      "latency_ms": 55032.0,
+      "ttft_ms": 55032.0,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "VIOLATION",
+          "frame": 2,
+          "cell": "G7"
+        },
+        "got": {
+          "status": "VIOLATION",
+          "frame": 1,
+          "cell": "A1"
+        }
+      }
+    },
+    {
+      "case_id": "o4_conveyor_02",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_gol_audit",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3437,
+      "latency_ms": 34419.6,
+      "ttft_ms": 34419.6,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "CLEAN",
+          "frame": 0,
+          "cell": "NONE"
+        },
+        "got": {
+          "status": "VIOLATION",
+          "frame": 2,
+          "cell": "C1"
+        }
+      }
+    },
+    {
+      "case_id": "o4_conveyor_03",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_gol_audit",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3778,
+      "latency_ms": 37854.3,
+      "ttft_ms": 37854.3,
+      "integrity_ok": false,
+      "details": {
+        "expected": {
+          "status": "VIOLATION",
+          "frame": 3,
+          "cell": "I5"
+        },
+        "got": {
+          "status": "VIOLATION",
+          "frame": 1,
+          "cell": "A2"
+        },
+        "integrity": "repetition_loop"
+      }
+    },
+    {
+      "case_id": "o4_kanban_01",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_kanban",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3880,
+      "latency_ms": 38955.2,
+      "ttft_ms": 38955.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "VIOLATION",
+          "violation_type": "PRIORITY_INVERSION",
+          "frame": 5,
+          "ticket_id": "T-515"
+        },
+        "got": {
+          "status": "VIOLATION",
+          "violation_type": "AVATAR_WIP_EXCEEDED",
+          "frame": 3,
+          "ticket_id": "NONE"
+        }
+      }
+    },
+    {
+      "case_id": "o4_kanban_02",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_kanban",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 5049,
+      "latency_ms": 49941.2,
+      "ttft_ms": 49941.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "CLEAN",
+          "violation_type": "NONE",
+          "frame": 0,
+          "ticket_id": "NONE"
+        },
+        "got": {
+          "status": "CLEAN",
+          "violation_type": "",
+          "frame": -1,
+          "ticket_id": ""
+        }
+      }
+    },
+    {
+      "case_id": "o4_kanban_03",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_kanban",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 5232,
+      "latency_ms": 51394.8,
+      "ttft_ms": 51394.8,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "VIOLATION",
+          "violation_type": "AVATAR_WIP_EXCEEDED",
+          "frame": 3,
+          "ticket_id": "T-556"
+        },
+        "got": {
+          "status": "CLEAN",
+          "violation_type": "",
+          "frame": -1,
+          "ticket_id": ""
+        }
+      }
+    },
+    {
+      "case_id": "o5_micro_click_01",
+      "pillar": "o5_small_objects",
+      "subtask": "micro_click",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 468,
+      "latency_ms": 4752.8,
+      "ttft_ms": 4752.8,
+      "integrity_ok": true,
+      "details": {
+        "gt_px_box": [
+          1352,
+          44,
+          1362,
+          54
+        ],
+        "pred_point": [
+          661.0,
+          39.0
+        ],
+        "o5_click_hit": false,
+        "o5_center_err_px": 88.15
+      }
+    },
+    {
+      "case_id": "o5_micro_click_02",
+      "pillar": "o5_small_objects",
+      "subtask": "micro_click",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 446,
+      "latency_ms": 4406.6,
+      "ttft_ms": 4406.6,
+      "integrity_ok": true,
+      "details": {
+        "gt_px_box": [
+          16,
+          389,
+          26,
+          399
+        ],
+        "pred_point": [
+          62.0,
+          359.0
+        ],
+        "o5_click_hit": false,
+        "o5_center_err_px": 98.24
+      }
+    },
+    {
+      "case_id": "o5_micro_click_03",
+      "pillar": "o5_small_objects",
+      "subtask": "micro_click",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 732,
+      "latency_ms": 7086.5,
+      "ttft_ms": 7086.5,
+      "integrity_ok": true,
+      "details": {
+        "pred_px": [
+          768.0,
+          561.6
+        ],
+        "o5_click_hit": false
+      }
+    },
+    {
+      "case_id": "o5_absent_01",
+      "pillar": "o5_small_objects",
+      "subtask": "visual_abstention",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 334,
+      "latency_ms": 3296.6,
+      "ttft_ms": 3296.6,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "NOT_FOUND",
+        "got_status": "FOUND",
+        "got_point": [
+          219,
+          114
+        ],
+        "o5_hallucination": true
+      }
+    },
+    {
+      "case_id": "o5_small_bbox_01",
+      "pillar": "o5_small_objects",
+      "subtask": "small_bbox",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 371,
+      "latency_ms": 3774.0,
+      "ttft_ms": 3774.0,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "FOUND",
+        "gt_bbox": [
+          285,
+          194,
+          291,
+          204
+        ],
+        "got_status": "NOT_FOUND",
+        "got_bbox": null
+      }
+    },
+    {
+      "case_id": "o5_small_bbox_02",
+      "pillar": "o5_small_objects",
+      "subtask": "small_bbox",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": 0.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 631,
+      "latency_ms": 6294.9,
+      "ttft_ms": 6294.9,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          908,
+          188,
+          914,
+          199
+        ],
+        "pred_bbox": [
+          565.0,
+          365.0,
+          600.0,
+          400.0
+        ],
+        "o5_small_iou": 0.0,
+        "o5_edge_mae_px": 417.35,
+        "o5_click_hit": false
+      }
+    },
+    {
+      "case_id": "o5_small_bbox_03",
+      "pillar": "o5_small_objects",
+      "subtask": "small_bbox",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 391,
+      "latency_ms": 3950.6,
+      "ttft_ms": 3950.6,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "FOUND",
+        "gt_bbox": [
+          240,
+          865,
+          246,
+          876
+        ],
+        "got_status": "NOT_FOUND",
+        "got_bbox": null
+      }
+    },
+    {
+      "case_id": "o5_absent_02",
+      "pillar": "o5_small_objects",
+      "subtask": "visual_abstention",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 340,
+      "latency_ms": 3548.8,
+      "ttft_ms": 3548.8,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "NOT_FOUND",
+        "got_status": "NOT_FOUND",
+        "got_bbox": null,
+        "o5_hallucination": false
+      }
+    },
+    {
+      "case_id": "o5_multi_select_01",
+      "pillar": "o5_small_objects",
+      "subtask": "multi_select",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": 0.0054,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 936,
+      "latency_ms": 9556.2,
+      "ttft_ms": 9556.2,
+      "integrity_ok": true,
+      "details": {
+        "gt_count": 7,
+        "pred_count": 6,
+        "tp_iou70": 0,
+        "o5_small_iou": 0.0054,
+        "o5_edge_mae_px": 201.02
+      }
+    },
+    {
+      "case_id": "o5_multi_select_02",
+      "pillar": "o5_small_objects",
+      "subtask": "multi_select",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1997,
+      "latency_ms": 19547.1,
+      "ttft_ms": 19547.1,
+      "integrity_ok": true,
+      "details": {
+        "error": "no_json",
+        "gt_count": 8
+      }
+    },
+    {
+      "case_id": "o6_ocr_table_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_table",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 4254,
+      "latency_ms": 40959.5,
+      "ttft_ms": 40959.5,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "FOUND",
+          "row": 28,
+          "serial": "HF-F5LJ-JE",
+          "true_total_cents": 24870
+        },
+        "got": {
+          "status": "FOUND",
+          "row": 22,
+          "serial": "CKBF0C5E45",
+          "true_total_cents": 49590
+        }
+      }
+    },
+    {
+      "case_id": "o6_ocr_table_02",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_table",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3846,
+      "latency_ms": 36810.4,
+      "ttft_ms": 36810.4,
+      "integrity_ok": false,
+      "details": {
+        "expected": {
+          "status": "FOUND",
+          "row": 8,
+          "serial": "TQ-SRJU-RP",
+          "true_total_cents": 22080
+        },
+        "got": {
+          "status": "FOUND",
+          "row": 17,
+          "serial": "B-17-007",
+          "true_total_cents": 110
+        },
+        "integrity": "repetition_loop"
+      }
+    },
+    {
+      "case_id": "o6_ocr_redacted_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_redacted",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 4706,
+      "latency_ms": 44756.6,
+      "ttft_ms": 44756.6,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "NOT_FOUND",
+          "row": null,
+          "serial": null,
+          "true_total_cents": null
+        },
+        "got": {
+          "status": "FOUND",
+          "row": 7,
+          "serial": "HS-J47-W",
+          "true_total_cents": 49995
+        },
+        "o6_ocr_hallucination": true
+      }
+    },
+    {
+      "case_id": "o6_ocr_angled_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_angled",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3366,
+      "latency_ms": 32006.2,
+      "ttft_ms": 32006.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_tag_id": "TG-MGZ",
+          "final_token": "V5FAAP",
+          "delta_sum": 5
+        },
+        "got": {
+          "final_tag_id": "TG-YDS",
+          "final_token": "6095CA",
+          "delta_sum": -101
+        }
+      }
+    },
+    {
+      "case_id": "o6_ocr_angled_02",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_angled",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 2833,
+      "latency_ms": 27089.1,
+      "ttft_ms": 27089.1,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_tag_id": "TG-DUQ",
+          "final_token": "VBZ4UG",
+          "delta_sum": -47
+        },
+        "got": {
+          "final_tag_id": "TG-QC6",
+          "final_token": "906666",
+          "delta_sum": -95
+        }
+      }
+    },
+    {
+      "case_id": "o6_rel_los_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_los",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3085,
+      "latency_ms": 29438.0,
+      "ttft_ms": 29438.0,
+      "integrity_ok": false,
+      "details": {
+        "expected": {
+          "target_ids": [
+            "A8",
+            "C6",
+            "E2",
+            "E4",
+            "G4",
+            "G9",
+            "H3",
+            "H7",
+            "J6",
+            "J8",
+            "M1",
+            "M8",
+            "N2",
+            "N7",
+            "P9",
+            "X2"
+          ]
+        },
+        "got": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8",
+          "A9",
+          "B2",
+          "B3",
+          "B4",
+          "B5",
+          "B6",
+          "B7",
+          "B8",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          "E8"
+        ],
+        "integrity": "repetition_loop"
+      }
+    },
+    {
+      "case_id": "o6_rel_los_02",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_los",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3251,
+      "latency_ms": 30931.3,
+      "ttft_ms": 30931.3,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "target_ids": [
+            "A7",
+            "A8",
+            "B4",
+            "B5",
+            "C8",
+            "E1",
+            "F9",
+            "G4",
+            "G8",
+            "J1",
+            "J7",
+            "N4",
+            "N5",
+            "P2",
+            "T9"
+          ]
+        },
+        "got": [
+          "J1",
+          "K1",
+          "L1",
+          "M1",
+          "N1",
+          "P1",
+          "Q1",
+          "R1"
+        ]
+      }
+    },
+    {
+      "case_id": "o6_rel_polygon_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_polygon",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 6045,
+      "latency_ms": 54599.3,
+      "ttft_ms": 54599.3,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "inside_ids": [
+            "A3",
+            "A5",
+            "B4",
+            "B7",
+            "C3",
+            "D4",
+            "D9",
+            "J2",
+            "J4",
+            "K7",
+            "M7",
+            "R1",
+            "R6",
+            "V9",
+            "X2",
+            "Y2",
+            "Y4"
+          ]
+        },
+        "got": [
+          "A7",
+          "A9",
+          "B2",
+          "B4",
+          "C2",
+          "C3",
+          "C4",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "G1",
+          "G3"
+        ]
+      }
+    },
+    {
+      "case_id": "o6_rel_closest_pair_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_proximity",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1294,
+      "latency_ms": 12441.2,
+      "ttft_ms": 12441.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "closest_pair": [
+            "C7",
+            "P4"
+          ]
+        },
+        "got": [
+          "35",
+          "36"
+        ]
+      }
+    },
+    {
+      "case_id": "o6_rel_chain_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_chain",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 2228,
+      "latency_ms": 20775.8,
+      "ttft_ms": 20775.8,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "id": "P4",
+          "bbox": [
+            606,
+            373,
+            627,
+            407
+          ]
+        },
+        "got": {
+          "id": "T8",
+          "bbox": [
+            725,
+            125,
+            775,
+            175
+          ]
+        }
+      }
+    }
+  ],
+  "track": "omni-vision",
+  "modalities": [
+    "vision"
+  ]
+}

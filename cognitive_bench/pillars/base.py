@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import dataclasses
 import json
 from typing import Any, Callable
@@ -24,6 +25,18 @@ class BenchTask:
     env_factory: Callable[[], InteractiveEnv] | None = None
     max_tokens: int = 2048
     oracle_single: Callable[[], ModelTurn] | None = None
+    # Optional multimodal PNG/image attachments: list of (mime_type, raw_bytes)
+    user_images: list[tuple[str, bytes]] = dataclasses.field(default_factory=list)
+
+
+def _build_user_content(prompt: str, images: list[tuple[str, bytes]]) -> Any:
+    if not images:
+        return prompt
+    blocks: list[dict[str, Any]] = [{"type": "text", "text": prompt}]
+    for mime, raw in images:
+        b64 = base64.b64encode(raw).decode("ascii")
+        blocks.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
+    return blocks
 
 
 async def run_task(
@@ -40,7 +53,7 @@ async def run_task(
         assert task.grade_single is not None
         messages = [
             {"role": "system", "content": task.system_prompt},
-            {"role": "user", "content": task.user_prompt},
+            {"role": "user", "content": _build_user_content(task.user_prompt, task.user_images)},
         ]
         if oracle:
             assert task.oracle_single is not None
@@ -82,7 +95,7 @@ async def run_task(
     env = task.env_factory()
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": task.system_prompt},
-        {"role": "user", "content": task.user_prompt},
+        {"role": "user", "content": _build_user_content(task.user_prompt, task.user_images)},
     ]
     trace: list[dict[str, Any]] = [{"role": "user", "content": task.user_prompt}]
     total_tok = 0

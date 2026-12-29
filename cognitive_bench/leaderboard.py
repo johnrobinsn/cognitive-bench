@@ -59,6 +59,7 @@ KNOWN_KV_SPECS: dict[str, tuple[int, str]] = {
     "nvidia/nvidia-nemotron-labs-dory2.0-4b [1x]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 1× depth, 8×128) · 24 KiB/tok"),
     "nvidia/nvidia-nemotron-labs-dory2.0-4b [2x last-loop]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 2× loop, last-loop KV sharing, 8×128) · 24 KiB/tok"),
     "nvidia/nvidia-nemotron-labs-dory2.0-4b [4x last-loop]": (24576, "6 global GQA layers (23 GDP + 23 MLP, 4× loop, last-loop KV sharing, 8×128) · 24 KiB/tok"),
+    "johnrobinsn/cogcore-gemma4-e2b": (6144, "5 global GQA layers (1 KV head × 512, 30 SWA-512) · 6 KiB/tok"),
     "johnrobinsn/cogcore-qwen3.5-4b": (32768, "8 global GQA layers (24 linear DeltaNet, 4×256) · 32 KiB/tok"),
     "qwen/qwen3.5-4b": (32768, "8 global GQA layers (24 linear DeltaNet, 4×256) · 32 KiB/tok"),
     "thinkingmachines/inkling-2-mini": (32768, "8 eff. global layers (20 SWA-1024; 2 global in 3× loop core, 8×128) · 32 KiB/tok"),
@@ -243,7 +244,12 @@ def _extract_compute_per_case_t(rec: dict[str, Any]) -> float | None:
     return None
 
 
-def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None = None) -> list[dict[str, Any]]:
+def aggregate_submissions(
+    records: list[dict[str, Any]],
+    *,
+    version: str | None = None,
+    track: str = "core",
+) -> list[dict[str, Any]]:
     """Group multi-seed runs by (model, reasoning_mode, version, sampling_profile).
 
     Anti-gaming & independent-verification consensus rule:
@@ -260,6 +266,8 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
     groups: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for r in records:
         if r.get("benchmark") != "CognitiveBench" or r.get("oracle_mode"):
+            continue
+        if str(r.get("track") or "core") != track:
             continue
         ver = str(r.get("version") or "0.1.0-rfc")
         if version is not None and ver != version:
@@ -349,6 +357,14 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
         med_int_rate = _median_of_seed_medians(counted, _extract_int_fail_rate) or 0.0
         med_non_loop = _median_of_seed_medians(counted, _extract_non_loop_accuracy)
         med_cpc_t = _median_of_seed_medians(counted, _extract_compute_per_case_t)
+        med_core_score = _median_of_seed_medians(counted, lambda x: x["summary"].get("core_score"))
+        med_vision_score = _median_of_seed_medians(counted, lambda x: x["summary"].get("vision_score"))
+        med_bbox_iou = _median_of_seed_medians(counted, lambda x: x["summary"].get("o2_bbox_mean_iou"))
+        med_click_hit = _median_of_seed_medians(counted, lambda x: x["summary"].get("o2_click_hit_pct"))
+        med_o5_iou = _median_of_seed_medians(counted, lambda x: x["summary"].get("o5_small_mean_iou"))
+        med_o5_mae = _median_of_seed_medians(counted, lambda x: x["summary"].get("o5_edge_mae_px"))
+        med_o5_click = _median_of_seed_medians(counted, lambda x: x["summary"].get("o5_micro_click_hit_pct"))
+        med_o5_hall = _median_of_seed_medians(counted, lambda x: x["summary"].get("o5_hallucination_rate_pct"))
 
         meta = rep.get("model_metadata") or {}
         arch = str(meta.get("arch", "unknown"))
@@ -378,6 +394,12 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
                     "is_duplicate_seed": is_dup,
                     "counted": not is_dup,
                     "overall_score": round(float(xs["overall_score"]), 2),
+                    "core_score": round(float(xs["core_score"]), 2) if xs.get("core_score") is not None else None,
+                    "vision_score": round(float(xs["vision_score"]), 2) if xs.get("vision_score") is not None else None,
+                    "o2_bbox_mean_iou": round(float(xs["o2_bbox_mean_iou"]), 4) if xs.get("o2_bbox_mean_iou") is not None else None,
+                    "o5_small_mean_iou": round(float(xs["o5_small_mean_iou"]), 4) if xs.get("o5_small_mean_iou") is not None else None,
+                    "o5_edge_mae_px": round(float(xs["o5_edge_mae_px"]), 2) if xs.get("o5_edge_mae_px") is not None else None,
+                    "o5_hallucination_rate_pct": round(float(xs["o5_hallucination_rate_pct"]), 1) if xs.get("o5_hallucination_rate_pct") is not None else None,
                     "passed": int(xs.get("passed", 0)),
                     "total": int(xs.get("total", 0)),
                     "pass_rate_pct": round(float(xs.get("pass_rate_pct", 0.0)), 1),
@@ -411,58 +433,223 @@ def aggregate_submissions(records: list[dict[str, Any]], *, version: str | None 
         memory_cls = _classify_vram_gb(vram_gb_128k, arch)
         sp_vram = round(med_overall / vram_gb_128k, 2) if (vram_gb_128k is not None and vram_gb_128k > 0) else None
         hf_url = _resolve_hf_url(str(rep["model"]), meta)
-        aggregated.append(
-            {
-                "model": rep["model"],
-                "hf_url": hf_url,
-                "version": ver,
-                "sampling_profile": sprof,
-                "seed": seeds[0] if seeds else 202601,
-                "seeds": seeds,
-                "n_seeds": n_seeds,
-                "n_runs": n_runs,
-                "n_total_submissions": n_total_submissions,
-                "model_metadata": meta,
-                "memory_class": memory_cls,
-                "footprint_class": footprint_cls,
-                "compute_class": compute_cls,
-                "params_display": _fmt_params(meta, primary="compute"),
-                "params_display_footprint": _fmt_params(meta, primary="footprint"),
-                "params_display_memory": _fmt_vram_memory(vram_gb_128k, tot_b, arch),
-                "overall_score": med_overall,
-                "score_min": round(min(scores), 2),
-                "score_max": round(max(scores), 2),
-                "passed": int(round(med_pass)),
-                "total": int(round(med_total)),
-                "pillars": med_pillars,
-                "tool_efficiency_pct": round(med_eff, 1) if med_eff is not None else None,
-                "tokens_per_case": round(med_tok, 0),
-                "compute_per_case_t": round(med_cpc_t, 3) if med_cpc_t is not None else None,
-                "integrity_failures": round(med_int_fails, 1),
-                "integrity_failure_rate_pct": round(med_int_rate, 2),
-                "max_runtime_errors": max((_extract_runtime_errors(x) for x in counted), default=0),
-                "non_loop_accuracy": round(med_non_loop, 2) if med_non_loop is not None else None,
-                "weights_gb_bf16": weights_gb_bf16,
-                "kv_bytes_per_token": kv_b,
-                "kv_kb_per_token": kv_kib,
-                "kv_gb_128k": kv_gb_128k,
-                "vram_gb_128k": vram_gb_128k,
-                "kv_tier": kv_tier,
-                "kv_note": kv_note,
-                "score_per_active_b": spb_eff,
-                "score_per_total_b": spb_tot,
-                "score_per_vram_gb": sp_vram,
-                "verification": status,
-                "verification_kind": status_kind,
-                "n_independent_runs": n_indep,
-                "submitters": submitters,
-                "score_spread": spread,
-                "submissions": submissions_log,
-            }
-        )
+        entry_dict: dict[str, Any] = {
+            "model": rep["model"],
+            "hf_url": hf_url,
+            "version": ver,
+            "sampling_profile": sprof,
+            "seed": seeds[0] if seeds else 202601,
+            "seeds": seeds,
+            "n_seeds": n_seeds,
+            "n_runs": n_runs,
+            "n_total_submissions": n_total_submissions,
+            "model_metadata": meta,
+            "memory_class": memory_cls,
+            "footprint_class": footprint_cls,
+            "compute_class": compute_cls,
+            "params_display": _fmt_params(meta, primary="compute"),
+            "params_display_footprint": _fmt_params(meta, primary="footprint"),
+            "params_display_memory": _fmt_vram_memory(vram_gb_128k, tot_b, arch),
+            "overall_score": med_overall,
+            "score_min": round(min(scores), 2),
+            "score_max": round(max(scores), 2),
+            "passed": int(round(med_pass)),
+            "total": int(round(med_total)),
+            "pillars": med_pillars,
+            "tool_efficiency_pct": round(med_eff, 1) if med_eff is not None else None,
+            "tokens_per_case": round(med_tok, 0),
+            "compute_per_case_t": round(med_cpc_t, 3) if med_cpc_t is not None else None,
+            "integrity_failures": round(med_int_fails, 1),
+            "integrity_failure_rate_pct": round(med_int_rate, 2),
+            "max_runtime_errors": max((_extract_runtime_errors(x) for x in counted), default=0),
+            "non_loop_accuracy": round(med_non_loop, 2) if med_non_loop is not None else None,
+            "weights_gb_bf16": weights_gb_bf16,
+            "kv_bytes_per_token": kv_b,
+            "kv_kb_per_token": kv_kib,
+            "kv_gb_128k": kv_gb_128k,
+            "vram_gb_128k": vram_gb_128k,
+            "kv_tier": kv_tier,
+            "kv_note": kv_note,
+            "score_per_active_b": spb_eff,
+            "score_per_total_b": spb_tot,
+            "score_per_vram_gb": sp_vram,
+            "verification": status,
+            "verification_kind": status_kind,
+            "n_independent_runs": n_indep,
+            "submitters": submitters,
+            "score_spread": spread,
+            "submissions": submissions_log,
+        }
+        if track != "core":
+            entry_dict["track"] = track
+            if med_core_score is not None:
+                entry_dict["core_score"] = round(med_core_score, 2)
+            if med_vision_score is not None:
+                entry_dict["vision_score"] = round(med_vision_score, 2)
+            if med_bbox_iou is not None:
+                entry_dict["o2_bbox_mean_iou"] = round(med_bbox_iou, 4)
+            if med_click_hit is not None:
+                entry_dict["o2_click_hit_pct"] = round(med_click_hit, 1)
+            if med_o5_iou is not None:
+                entry_dict["o5_small_mean_iou"] = round(med_o5_iou, 4)
+            if med_o5_mae is not None:
+                entry_dict["o5_edge_mae_px"] = round(med_o5_mae, 2)
+            if med_o5_click is not None:
+                entry_dict["o5_micro_click_hit_pct"] = round(med_o5_click, 1)
+            if med_o5_hall is not None:
+                entry_dict["o5_hallucination_rate_pct"] = round(med_o5_hall, 1)
+        aggregated.append(entry_dict)
 
     aggregated.sort(key=lambda r: r["overall_score"], reverse=True)
     return aggregated
+
+
+def compose_omni_record(core_rec: dict[str, Any], vision_rec: dict[str, Any]) -> dict[str, Any]:
+    """Compose a matching Core (P1-P6) + Omni-Vision (O1-O5) scorecard pair into a 70/30 Omni superset record."""
+    from cognitive_bench.tracks.omni import (
+        OMNI_CORE_WEIGHT,
+        OMNI_VISION_WEIGHT,
+        compute_omni_overall_score,
+    )
+
+    core_pillars = list(core_rec.get("pillars") or [])
+    vis_pillars = list(vision_rec.get("pillars") or [])
+    all_pillars = core_pillars + vis_pillars
+
+    cs = core_rec.get("summary") or {}
+    vs = vision_rec.get("summary") or {}
+    core_score = (
+        round(sum(float(p["score"]) for p in core_pillars) / len(core_pillars), 2)
+        if core_pillars
+        else round(float(cs.get("overall_score", 0.0)), 2)
+    )
+    vision_score = (
+        round(sum(float(p["score"]) for p in vis_pillars) / len(vis_pillars), 2)
+        if vis_pillars
+        else round(float(vs.get("overall_score", 0.0)), 2)
+    )
+    overall = compute_omni_overall_score(core_score, vision_score)
+
+    passed = int(cs.get("passed", 0)) + int(vs.get("passed", 0))
+    total = int(cs.get("total", 0)) + int(vs.get("total", 0))
+    total_tok = int(cs.get("total_completion_tokens", 0)) + int(vs.get("total_completion_tokens", 0))
+    tok_per_case = round(total_tok / max(1, total), 1)
+    int_fails = int(cs.get("integrity_failures", 0)) + int(vs.get("integrity_failures", 0))
+    rt_errs = _extract_runtime_errors(core_rec) + _extract_runtime_errors(vision_rec)
+    all_cases = list(core_rec.get("cases") or []) + list(vision_rec.get("cases") or [])
+
+    meta = dict(core_rec.get("model_metadata") or vision_rec.get("model_metadata") or {})
+    eff_b = meta.get("effective_active_params_b") or meta.get("active_params_b")
+    cpc_t = round((float(eff_b) * tok_per_case) / 1000.0, 3) if (eff_b and float(eff_b) > 0) else None
+
+    return {
+        "benchmark": "CognitiveBench",
+        "track": "omni",
+        "modalities": ["text", "vision"],
+        "version": str(vision_rec.get("version") or "0.1.0-rfc"),
+        "core_version": str(core_rec.get("version") or ""),
+        "weighting": {"core": OMNI_CORE_WEIGHT, "vision": OMNI_VISION_WEIGHT},
+        "seed": int(vision_rec.get("seed", core_rec.get("seed", 202601))),
+        "timestamp_utc": max(str(core_rec.get("timestamp_utc") or ""), str(vision_rec.get("timestamp_utc") or "")),
+        "model": str(vision_rec.get("model") or core_rec.get("model")),
+        "oracle_mode": False,
+        "submitted_by": str(vision_rec.get("submitted_by") or core_rec.get("submitted_by") or "anonymous"),
+        "verified_baseline": bool(core_rec.get("verified_baseline") and vision_rec.get("verified_baseline")),
+        "model_metadata": meta,
+        "eval_config": dict(vision_rec.get("eval_config") or core_rec.get("eval_config") or {}),
+        "_source_file": f"{core_rec.get('_source_file', 'core')} + {vision_rec.get('_source_file', 'omni-vision')}",
+        "summary": {
+            "overall_score": overall,
+            "core_score": core_score,
+            "vision_score": vision_score,
+            "o2_bbox_mean_iou": vs.get("o2_bbox_mean_iou"),
+            "o2_click_hit_pct": vs.get("o2_click_hit_pct"),
+            "o5_small_mean_iou": vs.get("o5_small_mean_iou"),
+            "o5_edge_mae_px": vs.get("o5_edge_mae_px"),
+            "o5_micro_click_hit_pct": vs.get("o5_micro_click_hit_pct"),
+            "o5_hallucination_rate_pct": vs.get("o5_hallucination_rate_pct"),
+            "passed": passed,
+            "total": total,
+            "pass_rate_pct": round(passed / max(1, total) * 100.0, 2),
+            "tool_efficiency_pct": cs.get("tool_efficiency_pct"),
+            "compute_per_case_t": cpc_t,
+            "total_completion_tokens": total_tok,
+            "tokens_per_case": tok_per_case,
+            "integrity_failures": int_fails,
+            "integrity_failure_rate_pct": round(int_fails / max(1, total) * 100.0, 2),
+            "runtime_errors": rt_errs,
+            "wall_seconds": round(float(cs.get("wall_seconds", 0.0)) + float(vs.get("wall_seconds", 0.0)), 2),
+        },
+        "pillars": all_pillars,
+        "cases": all_cases,
+    }
+
+
+def aggregate_omni_submissions(
+    records: list[dict[str, Any]],
+    *,
+    omni_version: str | None = None,
+    core_version: str | None = None,
+) -> list[dict[str, Any]]:
+    """Aggregate CognitiveBench-Omni superset entries (direct 218-case runs + composed Core + Omni-Vision pairs).
+
+    Eligibility: requires both Core (P1-P6) and Vision (O1-O5), and excludes models with vision_score <= 0.0.
+    """
+    direct_omni: list[dict[str, Any]] = []
+    direct_keys: set[tuple[str, str, str, int, str]] = set()
+    core_by_key: dict[tuple[str, str, str, int], list[dict[str, Any]]] = defaultdict(list)
+    vision_runs: list[dict[str, Any]] = []
+
+    def _base_key(rec: dict[str, Any]) -> tuple[str, str, str, int]:
+        meta = rec.get("model_metadata") or {}
+        ecfg = rec.get("eval_config") or {}
+        return (
+            str(rec.get("model", "")),
+            str(meta.get("reasoning_mode", "auto")),
+            str(ecfg.get("sampling_profile") or "canonical"),
+            int(rec.get("seed", 0)),
+        )
+
+    for r in records:
+        if r.get("benchmark") != "CognitiveBench" or r.get("oracle_mode"):
+            continue
+        tr = str(r.get("track") or "core")
+        ver = str(r.get("version") or "")
+        sub = str(r.get("submitted_by") or "anonymous").strip().lower()
+        if tr == "omni":
+            if omni_version is not None and ver != omni_version:
+                continue
+            direct_omni.append(r)
+            direct_keys.add((*_base_key(r), sub))
+        elif tr == "core":
+            if core_version is not None and ver != core_version:
+                continue
+            core_by_key[_base_key(r)].append(r)
+        elif tr == "omni-vision":
+            if omni_version is not None and ver != omni_version:
+                continue
+            vision_runs.append(r)
+
+    composed: list[dict[str, Any]] = []
+    for vr in vision_runs:
+        bk = _base_key(vr)
+        sub = str(vr.get("submitted_by") or "anonymous").strip().lower()
+        if (*bk, sub) in direct_keys:
+            continue
+        core_cands = core_by_key.get(bk) or []
+        if not core_cands:
+            continue
+        same_sub = [c for c in core_cands if str(c.get("submitted_by") or "anonymous").strip().lower() == sub]
+        chosen_core = (
+            sorted(same_sub, key=lambda c: str(c.get("version") or ""), reverse=True)[0]
+            if same_sub
+            else sorted(core_cands, key=lambda c: (str(c.get("version") or ""), str(c.get("timestamp_utc") or "")), reverse=True)[0]
+        )
+        composed.append(compose_omni_record(chosen_core, vr))
+
+    entries = aggregate_submissions(direct_omni + composed, version=omni_version, track="omni")
+    # Exclude any model that scores 0.0 on Vision (prevents text-only / broken-vision models from ranking on Core alone)
+    return [e for e in entries if (e.get("vision_score") or 0.0) > 0.0]
 
 
 def _build_lens_view(rows: list[dict[str, Any]], lens: str) -> dict[str, Any]:
@@ -522,7 +709,13 @@ def build_leaderboard_payload(results_dir: Path) -> dict[str, Any]:
         rec["_source_file"] = rel
         raw_records.append(rec)
     versions = sorted(
-        {str(r.get("version") or "0.1.0-rfc") for r in raw_records if r.get("benchmark") == "CognitiveBench" and not r.get("oracle_mode")},
+        {
+            str(r.get("version") or "0.1.0-rfc")
+            for r in raw_records
+            if r.get("benchmark") == "CognitiveBench"
+            and not r.get("oracle_mode")
+            and str(r.get("track") or "core") == "core"
+        },
         reverse=True,
     )
     by_version: dict[str, Any] = {}
@@ -547,7 +740,47 @@ def build_leaderboard_payload(results_dir: Path) -> dict[str, Any]:
             "class_leaders": mem_view["class_leaders"],
             "rows": rows,
         }
-    return {"benchmark": "CognitiveBench", "versions": versions, "by_version": by_version}
+    payload: dict[str, Any] = {"benchmark": "CognitiveBench", "versions": versions, "by_version": by_version}
+    omni_versions = sorted(
+        {
+            str(r.get("version") or "0.1.0-rfc")
+            for r in raw_records
+            if r.get("benchmark") == "CognitiveBench"
+            and not r.get("oracle_mode")
+            and str(r.get("track") or "core") in ("omni", "omni-vision")
+        },
+        reverse=True,
+    )
+    if omni_versions:
+        omni_by_ver: dict[str, Any] = {}
+        for over in omni_versions:
+            orows = aggregate_omni_submissions(raw_records, omni_version=over)
+            if not orows:
+                continue
+            omem = _build_lens_view(orows, "memory")
+            ofp = _build_lens_view(orows, "footprint")
+            ocp = _build_lens_view(orows, "compute")
+            oseeds = sorted({s for r in orows for s in (r.get("seeds") or [r.get("seed", 202601)])})
+            omni_by_ver[over] = {
+                "version": over,
+                "track": "omni",
+                "seed": oseeds[0] if oseeds else 202601,
+                "seeds": oseeds,
+                "aggregation": "median_of_seed_medians",
+                "default_lens": "memory",
+                "lenses": {"memory": omem, "footprint": ofp, "compute": ocp},
+                "featherweight_spotlight": omem["featherweight_spotlight"],
+                "class_leaders": omem["class_leaders"],
+                "rows": orows,
+            }
+        if omni_by_ver:
+            payload["tracks"] = {
+                "omni": {
+                    "versions": list(omni_by_ver.keys()),
+                    "by_version": omni_by_ver,
+                }
+            }
+    return payload
 
 
 def render_markdown_leaderboard(results_dir: Path, *, version: str | None = None, stratify: str = "memory") -> str:

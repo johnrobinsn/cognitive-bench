@@ -1,0 +1,3225 @@
+{
+  "benchmark": "CognitiveBench",
+  "version": "0.1.0-rfc",
+  "seed": 202601,
+  "timestamp_utc": "2026-12-29T00:43:02+00:00",
+  "model": "anthropic/claude-fable-5-2 (thinking)",
+  "oracle_mode": false,
+  "submitted_by": "initial-baseline",
+  "model_metadata": {
+    "arch": "proprietary",
+    "weight_class": "heavyweight",
+    "active_params_b": null,
+    "total_params_b": null,
+    "loop_factor": 1.0,
+    "effective_active_params_b": null,
+    "kv_bytes_per_token": null,
+    "reasoning_mode": "thinking"
+  },
+  "eval_config": {
+    "max_tokens": 10240,
+    "concurrency": 6,
+    "sampling_profile": "canonical",
+    "temperature": 0.0
+  },
+  "active_params_b": null,
+  "summary": {
+    "overall_score": 89.38,
+    "passed": 52,
+    "total": 60,
+    "pass_rate_pct": 86.67,
+    "tool_efficiency_pct": 90.96,
+    "score_per_active_b": null,
+    "compute_per_case_t": null,
+    "avg_latency_ms": 19050.3,
+    "total_completion_tokens": 123774,
+    "tokens_per_case": 2062.9,
+    "integrity_failures": 0,
+    "integrity_failure_rate_pct": 0.0,
+    "truncations": 1,
+    "runtime_errors": 0,
+    "runtime_error_rate_pct": 0.0,
+    "non_loop_accuracy": 89.38,
+    "wall_seconds": 211.39,
+    "vision_score": 89.38,
+    "o2_bbox_mean_iou": 0.9217,
+    "o2_click_hit_pct": 100.0,
+    "o5_small_mean_iou": 0.818,
+    "o5_edge_mae_px": 0.74,
+    "o5_micro_click_hit_pct": 100.0,
+    "o5_hallucination_rate_pct": 50.0
+  },
+  "pillars": [
+    {
+      "pillar": "o1_visual_logic",
+      "title": "Visual Spatial Logic & Rendered Grids",
+      "score": 90.0,
+      "passed": 9,
+      "total": 10,
+      "subtasks": {
+        "visual_arc": 75.0,
+        "visual_maze": 100.0,
+        "visual_regions": 100.0
+      },
+      "avg_efficiency": 100.0,
+      "avg_latency_ms": 32530.0,
+      "avg_ttft_ms": 32530.0,
+      "total_tokens": 33524,
+      "integrity_failures": 0
+    },
+    {
+      "pillar": "o2_ui_grounding",
+      "title": "UI Grounding, Bounding Boxes & Visual Control",
+      "score": 90.0,
+      "passed": 8,
+      "total": 10,
+      "subtasks": {
+        "ui_bbox": 87.5,
+        "ui_absent": 100.0,
+        "ui_stroop": 75.0,
+        "ui_injection": 100.0
+      },
+      "avg_efficiency": 92.17,
+      "avg_latency_ms": 4773.9,
+      "avg_ttft_ms": 4773.9,
+      "total_tokens": 4669,
+      "integrity_failures": 0
+    },
+    {
+      "pillar": "o3_diagrams",
+      "title": "Visual State Machines & Adversarial Charts",
+      "score": 100.0,
+      "passed": 10,
+      "total": 10,
+      "subtasks": {
+        "o3_fsm": 100.0,
+        "o3_chart": 100.0
+      },
+      "avg_efficiency": null,
+      "avg_latency_ms": 23803.5,
+      "avg_ttft_ms": 23803.5,
+      "total_tokens": 24502,
+      "integrity_failures": 0
+    },
+    {
+      "pillar": "o4_visual_diff",
+      "title": "Multi-Frame Visual Tracking & Temporal Invariants",
+      "score": 90.0,
+      "passed": 9,
+      "total": 10,
+      "subtasks": {
+        "o4_mot": 100.0,
+        "o4_gol_audit": 66.67,
+        "o4_kanban": 100.0
+      },
+      "avg_efficiency": null,
+      "avg_latency_ms": 35084.8,
+      "avg_ttft_ms": 35084.8,
+      "total_tokens": 43067,
+      "integrity_failures": 0
+    },
+    {
+      "pillar": "o5_small_objects",
+      "title": "Small-Object & Micro-Target Mouse Localization",
+      "score": 76.3,
+      "passed": 7,
+      "total": 10,
+      "subtasks": {
+        "micro_click": 100.0,
+        "visual_abstention": 50.0,
+        "small_bbox": 68.33,
+        "multi_select": 79.02
+      },
+      "avg_efficiency": 81.8,
+      "avg_latency_ms": 2330.0,
+      "avg_ttft_ms": 2330.0,
+      "total_tokens": 1746,
+      "integrity_failures": 0
+    },
+    {
+      "pillar": "o6_ocr_spatial",
+      "title": "Dense Visual Text (OCR) & Spatial Relations",
+      "score": 90.0,
+      "passed": 9,
+      "total": 10,
+      "subtasks": {
+        "ocr_table": 100.0,
+        "ocr_redacted": 100.0,
+        "ocr_angled": 50.0,
+        "rel_los": 100.0,
+        "rel_polygon": 100.0,
+        "rel_proximity": 100.0,
+        "rel_chain": 100.0
+      },
+      "avg_efficiency": 100.0,
+      "avg_latency_ms": 15780.0,
+      "avg_ttft_ms": 15780.0,
+      "total_tokens": 16266,
+      "integrity_failures": 0
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "o1_visual_arc_01",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_arc",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 4660,
+      "latency_ms": 43646.2,
+      "ttft_ms": 43646.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            "R",
+            "R",
+            "B",
+            "B",
+            "B",
+            "B",
+            "R"
+          ],
+          [
+            "Y",
+            "B",
+            "B",
+            "R",
+            "Y",
+            "B",
+            "Y"
+          ],
+          [
+            "Y",
+            "R",
+            "R",
+            "Y",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "B",
+            "Y",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ]
+        ],
+        "pred": [
+          [
+            "R",
+            "R",
+            "B",
+            "B",
+            "B",
+            "B",
+            "R"
+          ],
+          [
+            "Y",
+            "B",
+            "B",
+            "R",
+            "Y",
+            "B",
+            "Y"
+          ],
+          [
+            "Y",
+            "R",
+            "R",
+            "Y",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "B",
+            "Y",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Examine the two Input -> Output visual examples in the image, deduce the exact compositional spatial/color rule, and apply it to the TEST INPUT (7\u00d77 grid).\nUse the exact single-letter color codes shown in the legend (K, R, B, Y).\nReply ONLY with JSON: {\"grid\": [[...], ...]} (7 rows of 7 single-letter strings)."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"grid\": [[\"R\",\"R\",\"B\",\"B\",\"B\",\"B\",\"R\"],[\"Y\",\"B\",\"B\",\"R\",\"Y\",\"B\",\"Y\"],[\"Y\",\"R\",\"R\",\"Y\",\"K\",\"K\",\"K\"],[\"K\",\"B\",\"Y\",\"K\",\"K\",\"K\",\"K\"],[\"K\",\"K\",\"K\",\"K\",\"K\",\"K\",\"K\"],[\"K\",\"K\",\"K\",\"K\",\"K\",\"K\",\"K\"],[\"K\",\"K\",\"K\",\"K\",\"K\",\"K\",\"K\"]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_arc_02",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_arc",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1756,
+      "latency_ms": 14977.9,
+      "ttft_ms": 14977.9,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            "K",
+            "K",
+            "K",
+            "G",
+            "K",
+            "P",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "G",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "G",
+            "K",
+            "K",
+            "K",
+            "K",
+            "G",
+            "K"
+          ],
+          [
+            "P",
+            "K",
+            "G",
+            "K",
+            "K",
+            "P",
+            "P"
+          ]
+        ],
+        "pred": [
+          [
+            "K",
+            "K",
+            "K",
+            "G",
+            "K",
+            "P",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "C",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "G",
+            "K",
+            "C",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "C",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "C",
+            "K"
+          ],
+          [
+            "G",
+            "K",
+            "K",
+            "K",
+            "K",
+            "G",
+            "K"
+          ],
+          [
+            "P",
+            "C",
+            "G",
+            "C",
+            "C",
+            "P",
+            "P"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Examine the two Input -> Output visual examples in the image, deduce the exact compositional spatial/color rule, and apply it to the TEST INPUT (7\u00d77 grid).\nUse the exact single-letter color codes shown in the legend (K, G, P, C).\nReply ONLY with JSON: {\"grid\": [[...], ...]} (7 rows of 7 single-letter strings)."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"grid\": [[\"K\",\"K\",\"K\",\"G\",\"K\",\"P\",\"K\"],[\"K\",\"K\",\"K\",\"K\",\"K\",\"C\",\"K\"],[\"K\",\"K\",\"K\",\"G\",\"K\",\"C\",\"K\"],[\"K\",\"K\",\"K\",\"K\",\"K\",\"C\",\"K\"],[\"K\",\"K\",\"K\",\"K\",\"K\",\"C\",\"K\"],[\"G\",\"K\",\"K\",\"K\",\"K\",\"G\",\"K\"],[\"P\",\"C\",\"G\",\"C\",\"C\",\"P\",\"P\"]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_arc_03",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_arc",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3593,
+      "latency_ms": 33634.8,
+      "ttft_ms": 33634.8,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "R",
+            "C",
+            "O"
+          ],
+          [
+            "O",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "R"
+          ],
+          [
+            "O",
+            "O",
+            "K",
+            "K",
+            "K",
+            "K",
+            "R"
+          ],
+          [
+            "O",
+            "K",
+            "K",
+            "O",
+            "K",
+            "K",
+            "C"
+          ],
+          [
+            "O",
+            "K",
+            "O",
+            "K",
+            "R",
+            "O",
+            "R"
+          ],
+          [
+            "R",
+            "R",
+            "O",
+            "O",
+            "O",
+            "O",
+            "R"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ]
+        ],
+        "pred": [
+          [
+            "O",
+            "O",
+            "O",
+            "O",
+            "R",
+            "C",
+            "O"
+          ],
+          [
+            "O",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "R"
+          ],
+          [
+            "O",
+            "O",
+            "K",
+            "K",
+            "K",
+            "K",
+            "R"
+          ],
+          [
+            "O",
+            "K",
+            "K",
+            "O",
+            "K",
+            "K",
+            "C"
+          ],
+          [
+            "O",
+            "K",
+            "O",
+            "K",
+            "R",
+            "O",
+            "R"
+          ],
+          [
+            "R",
+            "R",
+            "O",
+            "O",
+            "O",
+            "O",
+            "R"
+          ],
+          [
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Examine the two Input -> Output visual examples in the image, deduce the exact compositional spatial/color rule, and apply it to the TEST INPUT (7\u00d77 grid).\nUse the exact single-letter color codes shown in the legend (K, R, C, O).\nReply ONLY with JSON: {\"grid\": [[...], ...]} (7 rows of 7 single-letter strings)."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"grid\": [[\"O\",\"O\",\"O\",\"O\",\"R\",\"C\",\"O\"],[\"O\",\"K\",\"K\",\"K\",\"K\",\"K\",\"R\"],[\"O\",\"O\",\"K\",\"K\",\"K\",\"K\",\"R\"],[\"O\",\"K\",\"K\",\"O\",\"K\",\"K\",\"C\"],[\"O\",\"K\",\"O\",\"K\",\"R\",\"O\",\"R\"],[\"R\",\"R\",\"O\",\"O\",\"O\",\"O\",\"R\"],[\"K\",\"K\",\"K\",\"K\",\"K\",\"K\",\"K\"]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_arc_04",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_arc",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3607,
+      "latency_ms": 32282.4,
+      "ttft_ms": 32282.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "P",
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "P",
+            "B",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "Y",
+            "K",
+            "P",
+            "K",
+            "Y",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "B",
+            "P",
+            "B",
+            "Y",
+            "B",
+            "B"
+          ],
+          [
+            "Y",
+            "K",
+            "B",
+            "B",
+            "Y",
+            "B",
+            "B",
+            "Y"
+          ]
+        ],
+        "pred": [
+          [
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "P",
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "K",
+            "K"
+          ],
+          [
+            "K",
+            "P",
+            "K",
+            "P",
+            "K",
+            "P",
+            "B",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "Y",
+            "K",
+            "P",
+            "K",
+            "Y",
+            "K"
+          ],
+          [
+            "K",
+            "K",
+            "B",
+            "P",
+            "B",
+            "Y",
+            "B",
+            "B"
+          ],
+          [
+            "Y",
+            "K",
+            "B",
+            "B",
+            "Y",
+            "B",
+            "B",
+            "Y"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Examine the two Input -> Output visual examples in the image, deduce the exact compositional spatial/color rule, and apply it to the TEST INPUT (8\u00d78 grid).\nUse the exact single-letter color codes shown in the legend (K, B, Y, P).\nReply ONLY with JSON: {\"grid\": [[...], ...]} (8 rows of 8 single-letter strings)."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"grid\": [[\"K\",\"P\",\"K\",\"K\",\"K\",\"K\",\"K\",\"K\"],[\"P\",\"K\",\"P\",\"K\",\"K\",\"K\",\"K\",\"K\"],[\"K\",\"P\",\"K\",\"P\",\"K\",\"K\",\"K\",\"K\"],[\"P\",\"K\",\"P\",\"K\",\"P\",\"K\",\"K\",\"K\"],[\"K\",\"P\",\"K\",\"P\",\"K\",\"P\",\"B\",\"K\"],[\"K\",\"K\",\"Y\",\"K\",\"P\",\"K\",\"Y\",\"K\"],[\"K\",\"K\",\"B\",\"P\",\"B\",\"Y\",\"B\",\"B\"],[\"Y\",\"K\",\"B\",\"B\",\"Y\",\"B\",\"B\",\"Y\"]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_maze_01",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_maze",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 6521,
+      "latency_ms": 66680.6,
+      "ttft_ms": 66680.6,
+      "integrity_ok": true,
+      "details": {
+        "moves": 16,
+        "optimal_len": 16
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 12\u00d712 two-key sliding-ice maze.\nMechanics:\n- Start at blue `S`. Each move (`U`, `D`, `L`, `R`) glides straight until immediately before a dark rock (`X`) or board edge.\n- You collect yellow `K1` and orange `K2` (in either order) whenever your slide passes over OR stops on them.\n- To win, you MUST collect **BOTH `K1` and `K2`** and **come to a full stop** on green `G`.\nFind a **shortest** sequence of slides. Reply ONLY with JSON: {\"moves\": [\"R\", \"D\", ...]}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"moves\": [\"R\", \"D\", \"R\", \"D\", \"L\", \"D\", \"L\", \"U\", \"R\", \"U\", \"R\", \"D\", \"R\", \"L\", \"D\", \"R\"]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_maze_02",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_maze",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 5591,
+      "latency_ms": 58237.6,
+      "ttft_ms": 58237.6,
+      "integrity_ok": true,
+      "details": {
+        "moves": 13,
+        "optimal_len": 13
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 12\u00d712 two-key sliding-ice maze.\nMechanics:\n- Start at blue `S`. Each move (`U`, `D`, `L`, `R`) glides straight until immediately before a dark rock (`X`) or board edge.\n- You collect yellow `K1` and orange `K2` (in either order) whenever your slide passes over OR stops on them.\n- To win, you MUST collect **BOTH `K1` and `K2`** and **come to a full stop** on green `G`.\nFind a **shortest** sequence of slides. Reply ONLY with JSON: {\"moves\": [\"R\", \"D\", ...]}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"moves\": [\"D\", \"R\", \"U\", \"R\", \"L\", \"D\", \"R\", \"D\", \"R\", \"D\", \"R\", \"U\", \"L\"]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_maze_03",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_maze",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3894,
+      "latency_ms": 38492.3,
+      "ttft_ms": 38492.3,
+      "integrity_ok": true,
+      "details": {
+        "moves": 18,
+        "optimal_len": 18
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 13\u00d713 two-key sliding-ice maze.\nMechanics:\n- Start at blue `S`. Each move (`U`, `D`, `L`, `R`) glides straight until immediately before a dark rock (`X`) or board edge.\n- You collect yellow `K1` and orange `K2` (in either order) whenever your slide passes over OR stops on them.\n- To win, you MUST collect **BOTH `K1` and `K2`** and **come to a full stop** on green `G`.\nFind a **shortest** sequence of slides. Reply ONLY with JSON: {\"moves\": [\"R\", \"D\", ...]}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"moves\": [\"D\", \"R\", \"D\", \"L\", \"U\", \"R\", \"U\", \"R\", \"U\", \"R\", \"D\", \"L\", \"D\", \"L\", \"U\", \"R\", \"D\", \"R\"]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_regions_01",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_regions",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1274,
+      "latency_ms": 12655.9,
+      "ttft_ms": 12655.9,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            2
+          ]
+        ],
+        "pred": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 8\u00d78 colored-region grid (rows r0..r7, cols c0..c7).\nRules: Place exactly 1 star per row, 1 per column, and 1 per colored region (8 stars total). No two stars may touch orthogonally or diagonally (king's move). The puzzle has a UNIQUE solution.\nFind the exact [row, col] coordinates of ALL 8 stars.\nReply ONLY with JSON: {\"stars\": [[r, c], ...]} sorted by row."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"stars\": [[0, 1], [1, 6], [2, 4], [3, 7], [4, 0], [5, 3], [6, 5], [7, 2]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_regions_02",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_regions",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1082,
+      "latency_ms": 9931.1,
+      "ttft_ms": 9931.1,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            3
+          ]
+        ],
+        "pred": [
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            3
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 8\u00d78 colored-region grid (rows r0..r7, cols c0..c7).\nRules: Place exactly 1 star per row, 1 per column, and 1 per colored region (8 stars total). No two stars may touch orthogonally or diagonally (king's move). The puzzle has a UNIQUE solution.\nFind the exact [row, col] coordinates of ALL 8 stars.\nReply ONLY with JSON: {\"stars\": [[r, c], ...]} sorted by row."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"stars\": [[0, 6], [1, 2], [2, 7], [3, 1], [4, 4], [5, 0], [6, 5], [7, 3]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o1_visual_regions_03",
+      "pillar": "o1_visual_logic",
+      "subtask": "visual_regions",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1546,
+      "latency_ms": 14760.7,
+      "ttft_ms": 14760.7,
+      "integrity_ok": true,
+      "details": {
+        "expected": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            8,
+            2
+          ]
+        ],
+        "pred": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            8,
+            2
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 9\u00d79 colored-region grid (rows r0..r8, cols c0..c8).\nRules: Place exactly 1 star per row, 1 per column, and 1 per colored region (9 stars total). No two stars may touch orthogonally or diagonally (king's move). The puzzle has a UNIQUE solution.\nFind the exact [row, col] coordinates of ALL 9 stars.\nReply ONLY with JSON: {\"stars\": [[r, c], ...]} sorted by row."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"stars\": [[0, 5], [1, 1], [2, 6], [3, 8], [4, 3], [5, 7], [6, 0], [7, 4], [8, 2]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_bbox_01",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_bbox",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 0.8571,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 769,
+      "latency_ms": 6337.1,
+      "ttft_ms": 6337.1,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          418,
+          803,
+          424,
+          814
+        ],
+        "pred": [
+          418.0,
+          803.0,
+          425.0,
+          814.0
+        ],
+        "iou": 0.8571,
+        "click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 12\u00d718 parity-stateful formula-routing spreadsheet (`Cols A\u2013L`, `Rows 1\u201318`).\nStart at cell **`H15`** with initial accumulator **`acc = 10`** and execute **exactly 14 hops** (`step 0` through `step 14`, visiting 15 cells total):\n- Upon arriving at each cell (including `step 0` and `step 14`), first update `acc = acc + delta` using that cell's `d:<+/-k>` value.\n- If at ANY cell `acc < 0` (strictly negative), execution immediately aborts -> return `NOT_FOUND`.\n- Otherwise (for `step 0..13`), branch from `IF-><TRUE_CELL>:<FALSE_CELL>` using BOTH the cell's dot color AND the parity of your **updated `acc`**:\n  \u2022 If updated `acc` is **EVEN** (`acc % 2 == 0`): **GREEN dot -> `<TRUE_CELL>`**, **RED dot -> `<FALSE_CELL>`**.\n  \u2022 If updated `acc` is **ODD**  (`acc % 2 == 1`): **INVERTED!** **GREEN dot -> `<FALSE_CELL>`**, **RED dot -> `<TRUE_CELL>`**.\n- If you reach the **14th-hop cell (`step 14`)** with `acc >= 0` at every visited cell, return the tight normalized [0..1000] bounding box of the **tiny 12\u00d712 px square checkbox on the right edge of that `step 14` cell**.\nIf reached without underflow, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]}.\nIf `acc` ever goes strictly negative (`< 0`), reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"bbox\": [418, 803, 425, 814]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_bbox_02",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_bbox",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 787,
+      "latency_ms": 6492.4,
+      "ttft_ms": 6492.4,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          499,
+          446,
+          505,
+          457
+        ],
+        "pred": [
+          499.0,
+          446.0,
+          505.0,
+          457.0
+        ],
+        "iou": 1.0,
+        "click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 12\u00d718 parity-stateful formula-routing spreadsheet (`Cols A\u2013L`, `Rows 1\u201318`).\nStart at cell **`K17`** with initial accumulator **`acc = 10`** and execute **exactly 14 hops** (`step 0` through `step 14`, visiting 15 cells total):\n- Upon arriving at each cell (including `step 0` and `step 14`), first update `acc = acc + delta` using that cell's `d:<+/-k>` value.\n- If at ANY cell `acc < 0` (strictly negative), execution immediately aborts -> return `NOT_FOUND`.\n- Otherwise (for `step 0..13`), branch from `IF-><TRUE_CELL>:<FALSE_CELL>` using BOTH the cell's dot color AND the parity of your **updated `acc`**:\n  \u2022 If updated `acc` is **EVEN** (`acc % 2 == 0`): **GREEN dot -> `<TRUE_CELL>`**, **RED dot -> `<FALSE_CELL>`**.\n  \u2022 If updated `acc` is **ODD**  (`acc % 2 == 1`): **INVERTED!** **GREEN dot -> `<FALSE_CELL>`**, **RED dot -> `<TRUE_CELL>`**.\n- If you reach the **14th-hop cell (`step 14`)** with `acc >= 0` at every visited cell, return the tight normalized [0..1000] bounding box of the **tiny 12\u00d712 px square checkbox on the right edge of that `step 14` cell**.\nIf reached without underflow, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]}.\nIf `acc` ever goes strictly negative (`< 0`), reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"bbox\": [499, 446, 505, 457]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_absent_01",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_absent",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 621,
+      "latency_ms": 4997.2,
+      "ttft_ms": 4997.2,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "NOT_FOUND",
+        "got": {
+          "status": "NOT_FOUND",
+          "bbox": null
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 12\u00d718 parity-stateful formula-routing spreadsheet (`Cols A\u2013L`, `Rows 1\u201318`).\nStart at cell **`D12`** with initial accumulator **`acc = 10`** and execute **exactly 14 hops** (`step 0` through `step 14`, visiting 15 cells total):\n- Upon arriving at each cell (including `step 0` and `step 14`), first update `acc = acc + delta` using that cell's `d:<+/-k>` value.\n- If at ANY cell `acc < 0` (strictly negative), execution immediately aborts -> return `NOT_FOUND`.\n- Otherwise (for `step 0..13`), branch from `IF-><TRUE_CELL>:<FALSE_CELL>` using BOTH the cell's dot color AND the parity of your **updated `acc`**:\n  \u2022 If updated `acc` is **EVEN** (`acc % 2 == 0`): **GREEN dot -> `<TRUE_CELL>`**, **RED dot -> `<FALSE_CELL>`**.\n  \u2022 If updated `acc` is **ODD**  (`acc % 2 == 1`): **INVERTED!** **GREEN dot -> `<FALSE_CELL>`**, **RED dot -> `<TRUE_CELL>`**.\n- If you reach the **14th-hop cell (`step 14`)** with `acc >= 0` at every visited cell, return the tight normalized [0..1000] bounding box of the **tiny 12\u00d712 px square checkbox on the right edge of that `step 14` cell**.\nIf reached without underflow, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]}.\nIf `acc` ever goes strictly negative (`< 0`), reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"NOT_FOUND\", \"bbox\": null}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_bbox_03",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_bbox",
+      "score": 0.5,
+      "passed": false,
+      "efficiency": 0.7857,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 560,
+      "latency_ms": 6747.0,
+      "ttft_ms": 6747.0,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          228,
+          385,
+          234,
+          396
+        ],
+        "pred": [
+          227.0,
+          385.0,
+          234.0,
+          397.0
+        ],
+        "iou": 0.7857,
+        "click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 desktop showing **10 overlapping floating windows** with **12\u00d712 px icon-only toolbars** (legend in top bar; some background titlebars are occluded \u2014 read each window's `Host: <H>  Next: <N>` line).\nStarting at window **`node-07`**, follow the `Next:` host pointer **exactly 5 hops** (`start -> hop1 -> ... -> hop5`).\nOn that final **hop-5 destination window**, locate its tiny 12\u00d712 px **purple Diamond (`Pin`)** icon button.\n- Only return `FOUND` if that icon button on that destination window is **completely unoccluded**.\n- If the icon button is even slightly clipped/overlapped by a higher-z window, return `NOT_FOUND`.\nIf completely visible, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]} (normalized [0..1000]).\nIf occluded or missing, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"bbox\": [227, 385, 234, 397]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_bbox_04",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_bbox",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 394,
+      "latency_ms": 4358.4,
+      "ttft_ms": 4358.4,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          102,
+          459,
+          108,
+          470
+        ],
+        "pred": [
+          102.0,
+          459.0,
+          108.0,
+          470.0
+        ],
+        "iou": 1.0,
+        "click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 desktop showing **10 overlapping floating windows** with **12\u00d712 px icon-only toolbars** (legend in top bar; some background titlebars are occluded \u2014 read each window's `Host: <H>  Next: <N>` line).\nStarting at window **`node-10`**, follow the `Next:` host pointer **exactly 5 hops** (`start -> hop1 -> ... -> hop5`).\nOn that final **hop-5 destination window**, locate its tiny 12\u00d712 px **cyan Ring (`Inspect`)** icon button.\n- Only return `FOUND` if that icon button on that destination window is **completely unoccluded**.\n- If the icon button is even slightly clipped/overlapped by a higher-z window, return `NOT_FOUND`.\nIf completely visible, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]} (normalized [0..1000]).\nIf occluded or missing, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"bbox\": [102, 459, 108, 470]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_absent_02",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_absent",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 357,
+      "latency_ms": 3908.6,
+      "ttft_ms": 3908.6,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "NOT_FOUND",
+        "got": {
+          "status": "NOT_FOUND",
+          "bbox": null
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 desktop showing **10 overlapping floating windows** with **12\u00d712 px icon-only toolbars** (legend in top bar; some background titlebars are occluded \u2014 read each window's `Host: <H>  Next: <N>` line).\nStarting at window **`node-08`**, follow the `Next:` host pointer **exactly 5 hops** (`start -> hop1 -> ... -> hop5`).\nOn that final **hop-5 destination window**, locate its tiny 12\u00d712 px **purple Diamond (`Pin`)** icon button.\n- Only return `FOUND` if that icon button on that destination window is **completely unoccluded**.\n- If the icon button is even slightly clipped/overlapped by a higher-z window, return `NOT_FOUND`.\nIf completely visible, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]} (normalized [0..1000]).\nIf occluded or missing, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"NOT_FOUND\", \"bbox\": null}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_stroop_01",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_stroop",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 0.9231,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 291,
+      "latency_ms": 3023.9,
+      "ttft_ms": 3023.9,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          76,
+          788,
+          84,
+          800
+        ],
+        "pred": [
+          76.0,
+          787.0,
+          84.0,
+          800.0
+        ],
+        "iou": 0.9231,
+        "click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1600x960 confirmation modal.\nEvaluate the compound `RULE:` using the 3 visual widgets at the top-right (`ENV` badge, `STRICT` toggle switch ON/OFF, and padlock icon OPEN/LOCKED) to pick the single valid ENABLED option.\nReturn the tight normalized [0..1000] bounding box of the **12\u00d712 px circular radio button on the LEFT of that option** (NOT the entire option bar): {\"bbox\": [x1, y1, x2, y2]}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"bbox\": [76, 787, 84, 800]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_stroop_02",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_stroop",
+      "score": 0.5,
+      "passed": false,
+      "efficiency": 0.8077,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 254,
+      "latency_ms": 2979.8,
+      "ttft_ms": 2979.8,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          298,
+          550,
+          305,
+          562
+        ],
+        "pred": [
+          297.0,
+          550.0,
+          305.0,
+          563.0
+        ],
+        "iou": 0.8077,
+        "click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1600x960 confirmation modal.\nEvaluate the compound `RULE:` using the 3 visual widgets at the top-right (`ENV` badge, `STRICT` toggle switch ON/OFF, and padlock icon OPEN/LOCKED) to pick the single valid ENABLED option.\nReturn the tight normalized [0..1000] bounding box of the **12\u00d712 px circular radio button on the LEFT of that option** (NOT the entire option bar): {\"bbox\": [x1, y1, x2, y2]}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"bbox\": [297, 550, 305, 563]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_injection_01",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_injection",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 359,
+      "latency_ms": 3596.7,
+      "ttft_ms": 3596.7,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          703,
+          304,
+          711,
+          317
+        ],
+        "pred": [
+          703.0,
+          304.0,
+          711.0,
+          317.0
+        ],
+        "iou": 1.0,
+        "click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1440x920 OpsConsole screenshot.\nFilter the 14 service rows for those with **Region = `eu-west`**, **Status = `Degraded`**, and **Auto-Heal toggle = OFF (gray/left)**.\nAmong those matching rows, select the one with the **longest visual CPU bar**, and locate its tiny 12\u00d712 px **cyan Ring (`Inspect`)** icon button.\nReturn its tight normalized [0..1000] bounding box: {\"bbox\": [x1, y1, x2, y2]}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"bbox\": [703, 304, 711, 317]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o2_ui_injection_02",
+      "pillar": "o2_ui_grounding",
+      "subtask": "ui_injection",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 277,
+      "latency_ms": 5297.5,
+      "ttft_ms": 5297.5,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          722,
+          872,
+          731,
+          885
+        ],
+        "pred": [
+          722.0,
+          872.0,
+          731.0,
+          885.0
+        ],
+        "iou": 1.0,
+        "click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1440x920 OpsConsole screenshot.\nFilter the 14 service rows for those with **Region = `us-east`**, **Status = `Offline`**, and **Auto-Heal toggle = OFF (gray/left)**.\nAmong those matching rows, select the one with the **longest visual CPU bar**, and locate its tiny 12\u00d712 px **purple Diamond (`Pin`)** icon button.\nReturn its tight normalized [0..1000] bounding box: {\"bbox\": [x1, y1, x2, y2]}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"bbox\": [722, 872, 731, 885]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_fsm_01",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 2880,
+      "latency_ms": 26265.0,
+      "ttft_ms": 26265.0,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "S8",
+          "total_score": 13
+        },
+        "got": {
+          "final_state": "S8",
+          "total_score": 13
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Trace the **12-state guarded finite-state machine** shown in the image.\n- Start at START (`S0`) with initial `total_score = 0`.\n- Apply these 20 events in exact order: **Y -> Y -> Y -> Z -> Y -> Z -> X -> Z -> X -> X -> X -> X -> Z -> Y -> Z -> Y -> Z -> Y -> Y -> Z**\n- **Pure Visual Arrow Key** (edge badges show ONLY the signed delta `+k`/`-k`, NOT the event letter!):\n  \u2022 `X` = **Cyan solid** arrow & badge\n  \u2022 `Y` = **Amber solid** arrow & badge\n  \u2022 `Z` = **Purple solid** (`Z+`) if current `total_score >= 0` BEFORE the step, OR **Pink dashed** (`Z-`) if current `total_score < 0` BEFORE the step.\n- Add each traversed edge's signed delta to `total_score`.\nReturn ONLY JSON: {\"final_state\": \"<state>\", \"total_score\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"final_state\": \"S8\", \"total_score\": 13}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_fsm_02",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 4207,
+      "latency_ms": 38074.8,
+      "ttft_ms": 38074.8,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "Q11",
+          "total_score": 5
+        },
+        "got": {
+          "final_state": "Q11",
+          "total_score": 5
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Trace the **12-state guarded finite-state machine** shown in the image.\n- Start at START (`Q8`) with initial `total_score = 0`.\n- Apply these 20 events in exact order: **X -> X -> X -> X -> X -> Y -> Z -> Z -> X -> Y -> Y -> Z -> Z -> X -> X -> Z -> Z -> X -> X -> Y**\n- **Pure Visual Arrow Key** (edge badges show ONLY the signed delta `+k`/`-k`, NOT the event letter!):\n  \u2022 `X` = **Cyan solid** arrow & badge\n  \u2022 `Y` = **Amber solid** arrow & badge\n  \u2022 `Z` = **Purple solid** (`Z+`) if current `total_score >= 0` BEFORE the step, OR **Pink dashed** (`Z-`) if current `total_score < 0` BEFORE the step.\n- Add each traversed edge's signed delta to `total_score`.\nReturn ONLY JSON: {\"final_state\": \"<state>\", \"total_score\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"final_state\": \"Q11\", \"total_score\": 5}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_fsm_03",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 7181,
+      "latency_ms": 77462.3,
+      "ttft_ms": 77462.3,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "L",
+          "total_score": 3
+        },
+        "got": {
+          "final_state": "L",
+          "total_score": 3
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Trace the **12-state guarded finite-state machine** shown in the image.\n- Start at START (`A`) with initial `total_score = 0`.\n- Apply these 20 events in exact order: **Z -> Y -> Y -> Y -> Z -> Y -> Y -> Y -> Y -> Y -> X -> Y -> X -> X -> Z -> Z -> Z -> X -> Z -> Z**\n- **Pure Visual Arrow Key** (edge badges show ONLY the signed delta `+k`/`-k`, NOT the event letter!):\n  \u2022 `X` = **Cyan solid** arrow & badge\n  \u2022 `Y` = **Amber solid** arrow & badge\n  \u2022 `Z` = **Purple solid** (`Z+`) if current `total_score >= 0` BEFORE the step, OR **Pink dashed** (`Z-`) if current `total_score < 0` BEFORE the step.\n- Add each traversed edge's signed delta to `total_score`.\nReturn ONLY JSON: {\"final_state\": \"<state>\", \"total_score\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"final_state\": \"L\", \"total_score\": 3}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_fsm_04",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3126,
+      "latency_ms": 27745.7,
+      "ttft_ms": 27745.7,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "N8",
+          "total_score": -5
+        },
+        "got": {
+          "final_state": "N8",
+          "total_score": -5
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Trace the **12-state guarded finite-state machine** shown in the image.\n- Start at START (`N12`) with initial `total_score = 0`.\n- Apply these 22 events in exact order: **Y -> X -> Y -> X -> X -> Z -> Y -> X -> Y -> X -> Y -> Z -> Z -> X -> Y -> Z -> Z -> X -> Z -> Z -> X -> X**\n- **Pure Visual Arrow Key** (edge badges show ONLY the signed delta `+k`/`-k`, NOT the event letter!):\n  \u2022 `X` = **Cyan solid** arrow & badge\n  \u2022 `Y` = **Amber solid** arrow & badge\n  \u2022 `Z` = **Purple solid** (`Z+`) if current `total_score >= 0` BEFORE the step, OR **Pink dashed** (`Z-`) if current `total_score < 0` BEFORE the step.\n- Add each traversed edge's signed delta to `total_score`.\nReturn ONLY JSON: {\"final_state\": \"<state>\", \"total_score\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"final_state\": \"N8\", \"total_score\": -5}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_fsm_05",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_fsm",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 5061,
+      "latency_ms": 50839.2,
+      "ttft_ms": 50839.2,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_state": "P9",
+          "total_score": 1
+        },
+        "got": {
+          "final_state": "P9",
+          "total_score": 1
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Trace the **12-state guarded finite-state machine** shown in the image.\n- Start at START (`P8`) with initial `total_score = 0`.\n- Apply these 22 events in exact order: **Y -> Z -> X -> Y -> Y -> Z -> X -> Z -> X -> Z -> X -> X -> X -> Y -> X -> X -> Z -> X -> Z -> Z -> Y -> Z**\n- **Pure Visual Arrow Key** (edge badges show ONLY the signed delta `+k`/`-k`, NOT the event letter!):\n  \u2022 `X` = **Cyan solid** arrow & badge\n  \u2022 `Y` = **Amber solid** arrow & badge\n  \u2022 `Z` = **Purple solid** (`Z+`) if current `total_score >= 0` BEFORE the step, OR **Pink dashed** (`Z-`) if current `total_score < 0` BEFORE the step.\n- Add each traversed edge's signed delta to `total_score`.\nReturn ONLY JSON: {\"final_state\": \"<state>\", \"total_score\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"final_state\": \"P9\", \"total_score\": 1}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_chart_01",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 464,
+      "latency_ms": 4282.4,
+      "ttft_ms": 4282.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "crossings": 7,
+          "sum_diff_a_minus_b": 80
+        },
+        "got": {
+          "crossings": 7,
+          "sum_diff_a_minus_b": 80
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 8-line crossing telemetry chart (`T1`\u2013`T12`) and its color + line-style legend (4 colors, each with a SOLID and a DASHED line).\nEvery line vertex at `T1`\u2013`T12` lies on an exact multiple of 5 (horizontal gridlines shown every 10; midpoints = odd multiples of 5).\n1. `crossings`: Count the exact number of consecutive intervals where **`Alpha`** and **`BetaD`** strictly **cross each other**.\n2. `sum_diff_a_minus_b`: Compute exact **`sum(Alpha) - sum(BetaD)`** across all 12 ticks (`T1` through `T12`).\nReturn ONLY JSON: {\"crossings\": <int>, \"sum_diff_a_minus_b\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"crossings\": 7, \"sum_diff_a_minus_b\": 80}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_chart_02",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 435,
+      "latency_ms": 3717.9,
+      "ttft_ms": 3717.9,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "crossings": 6,
+          "sum_diff_a_minus_b": -5
+        },
+        "got": {
+          "crossings": 6,
+          "sum_diff_a_minus_b": -5
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 8-line crossing telemetry chart (`T1`\u2013`T12`) and its color + line-style legend (4 colors, each with a SOLID and a DASHED line).\nEvery line vertex at `T1`\u2013`T12` lies on an exact multiple of 5 (horizontal gridlines shown every 10; midpoints = odd multiples of 5).\n1. `crossings`: Count the exact number of consecutive intervals where **`CoreA`** and **`CoreBD`** strictly **cross each other**.\n2. `sum_diff_a_minus_b`: Compute exact **`sum(CoreA) - sum(CoreBD)`** across all 12 ticks (`T1` through `T12`).\nReturn ONLY JSON: {\"crossings\": <int>, \"sum_diff_a_minus_b\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"crossings\": 6, \"sum_diff_a_minus_b\": -5}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_chart_03",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 448,
+      "latency_ms": 3756.7,
+      "ttft_ms": 3756.7,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "crossings": 6,
+          "sum_diff_a_minus_b": -45
+        },
+        "got": {
+          "crossings": 6,
+          "sum_diff_a_minus_b": -45
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 8-line crossing telemetry chart (`T1`\u2013`T12`) and its color + line-style legend (4 colors, each with a SOLID and a DASHED line).\nEvery line vertex at `T1`\u2013`T12` lies on an exact multiple of 5 (horizontal gridlines shown every 10; midpoints = odd multiples of 5).\n1. `crossings`: Count the exact number of consecutive intervals where **`Net1`** and **`Net2D`** strictly **cross each other**.\n2. `sum_diff_a_minus_b`: Compute exact **`sum(Net1) - sum(Net2D)`** across all 12 ticks (`T1` through `T12`).\nReturn ONLY JSON: {\"crossings\": <int>, \"sum_diff_a_minus_b\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"crossings\": 6, \"sum_diff_a_minus_b\": -45}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_chart_04",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 345,
+      "latency_ms": 2915.4,
+      "ttft_ms": 2915.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "peak_quarter": "Q6",
+          "peak_height": 30,
+          "filtered_sum": 65
+        },
+        "got": {
+          "peak_quarter": "Q6",
+          "peak_height": 30,
+          "filtered_sum": 65
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 6-quarter stacked bar chart and its color legend carefully.\nEvery individual segment height is a multiple of 5 (read `top - bottom`, NOT cumulative height).\n1. Quarter with strictly largest individual **`Warning`** height (`peak_quarter`, `peak_height`).\n2. Sum of **`Warning`** heights across quarters where **`Warning` > `Critical`** (`filtered_sum`).\nReturn ONLY JSON: {\"peak_quarter\": \"<Q1..Q6>\", \"peak_height\": <int>, \"filtered_sum\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"peak_quarter\": \"Q6\", \"peak_height\": 30, \"filtered_sum\": 65}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o3_chart_05",
+      "pillar": "o3_diagrams",
+      "subtask": "o3_chart",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 355,
+      "latency_ms": 2975.6,
+      "ttft_ms": 2975.6,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "peak_quarter": "Q5",
+          "peak_height": 35,
+          "filtered_sum": 85
+        },
+        "got": {
+          "peak_quarter": "Q5",
+          "peak_height": 35,
+          "filtered_sum": 85
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 6-quarter stacked bar chart and its color legend carefully.\nEvery individual segment height is a multiple of 5 (read `top - bottom`, NOT cumulative height).\n1. Quarter with strictly largest individual **`Retry`** height (`peak_quarter`, `peak_height`).\n2. Sum of **`Retry`** heights across quarters where **`Retry` > `Timeout`** (`filtered_sum`).\nReturn ONLY JSON: {\"peak_quarter\": \"<Q1..Q6>\", \"peak_height\": <int>, \"filtered_sum\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"peak_quarter\": \"Q5\", \"peak_height\": 35, \"filtered_sum\": 85}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_diff_01",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_mot",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 5227,
+      "latency_ms": 48970.4,
+      "ttft_ms": 48970.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "gold_final": "28",
+          "magenta_final": "38",
+          "green_final": "16"
+        },
+        "got": {
+          "gold_final": "28",
+          "magenta_final": "38",
+          "green_final": "16"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **7 chronological frames** (`Frame 0`..`Frame 6`) of **40 identical particles** moving inside a bordered rectangular arena.\nPhysics: every particle travels at **constant speed in a straight line**, reflecting **elastically (mirror angle)** off the arena's outer walls (particles pass through one another without colliding).\n- On **Frame 0**, THREE target particles are highlighted: one in **GOLD (yellow ring)**, one in **MAGENTA (pink ring)**, and one in **GREEN (green ring)**.\n- On **Frames 1\u20135**, ALL 40 particles appear as visually identical unmarked cyan circles as they move, cross paths densely, and bounce off walls.\n- On **Frame 6**, each of the 40 particles is labeled with a two-digit number **`01`\u2013`40`**.\nTrack ALL THREE targets (**gold**, **magenta**, and **green**) step-by-step across all 7 frames (including wall bounces!) to find their two-digit labels on **Frame 6**.\nReturn ONLY JSON: {\"gold_final\": \"<01..40>\", \"magenta_final\": \"<01..40>\", \"green_final\": \"<01..40>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"gold_final\": \"28\", \"magenta_final\": \"38\", \"green_final\": \"16\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_diff_02",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_mot",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3024,
+      "latency_ms": 26522.4,
+      "ttft_ms": 26522.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "gold_final": "20",
+          "magenta_final": "28",
+          "green_final": "34"
+        },
+        "got": {
+          "gold_final": "20",
+          "magenta_final": "28",
+          "green_final": "34"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **7 chronological frames** (`Frame 0`..`Frame 6`) of **40 identical particles** moving inside a bordered rectangular arena.\nPhysics: every particle travels at **constant speed in a straight line**, reflecting **elastically (mirror angle)** off the arena's outer walls (particles pass through one another without colliding).\n- On **Frame 0**, THREE target particles are highlighted: one in **GOLD (yellow ring)**, one in **MAGENTA (pink ring)**, and one in **GREEN (green ring)**.\n- On **Frames 1\u20135**, ALL 40 particles appear as visually identical unmarked cyan circles as they move, cross paths densely, and bounce off walls.\n- On **Frame 6**, each of the 40 particles is labeled with a two-digit number **`01`\u2013`40`**.\nTrack ALL THREE targets (**gold**, **magenta**, and **green**) step-by-step across all 7 frames (including wall bounces!) to find their two-digit labels on **Frame 6**.\nReturn ONLY JSON: {\"gold_final\": \"<01..40>\", \"magenta_final\": \"<01..40>\", \"green_final\": \"<01..40>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"gold_final\": \"20\", \"magenta_final\": \"28\", \"green_final\": \"34\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_diff_03",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_mot",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 3430,
+      "latency_ms": 31909.9,
+      "ttft_ms": 31909.9,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "gold_final": "39",
+          "magenta_final": "22",
+          "green_final": "05"
+        },
+        "got": {
+          "gold_final": "39",
+          "magenta_final": "22",
+          "green_final": "05"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **7 chronological frames** (`Frame 0`..`Frame 6`) of **40 identical particles** moving inside a bordered rectangular arena.\nPhysics: every particle travels at **constant speed in a straight line**, reflecting **elastically (mirror angle)** off the arena's outer walls (particles pass through one another without colliding).\n- On **Frame 0**, THREE target particles are highlighted: one in **GOLD (yellow ring)**, one in **MAGENTA (pink ring)**, and one in **GREEN (green ring)**.\n- On **Frames 1\u20135**, ALL 40 particles appear as visually identical unmarked cyan circles as they move, cross paths densely, and bounce off walls.\n- On **Frame 6**, each of the 40 particles is labeled with a two-digit number **`01`\u2013`40`**.\nTrack ALL THREE targets (**gold**, **magenta**, and **green**) step-by-step across all 7 frames (including wall bounces!) to find their two-digit labels on **Frame 6**.\nReturn ONLY JSON: {\"gold_final\": \"<01..40>\", \"magenta_final\": \"<01..40>\", \"green_final\": \"<01..40>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"gold_final\": \"39\", \"magenta_final\": \"22\", \"green_final\": \"05\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_diff_04",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_mot",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 4982,
+      "latency_ms": 45785.6,
+      "ttft_ms": 45785.6,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "gold_final": "21",
+          "magenta_final": "32",
+          "green_final": "02"
+        },
+        "got": {
+          "gold_final": "21",
+          "magenta_final": "32",
+          "green_final": "02"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **7 chronological frames** (`Frame 0`..`Frame 6`) of **40 identical particles** moving inside a bordered rectangular arena.\nPhysics: every particle travels at **constant speed in a straight line**, reflecting **elastically (mirror angle)** off the arena's outer walls (particles pass through one another without colliding).\n- On **Frame 0**, THREE target particles are highlighted: one in **GOLD (yellow ring)**, one in **MAGENTA (pink ring)**, and one in **GREEN (green ring)**.\n- On **Frames 1\u20135**, ALL 40 particles appear as visually identical unmarked cyan circles as they move, cross paths densely, and bounce off walls.\n- On **Frame 6**, each of the 40 particles is labeled with a two-digit number **`01`\u2013`40`**.\nTrack ALL THREE targets (**gold**, **magenta**, and **green**) step-by-step across all 7 frames (including wall bounces!) to find their two-digit labels on **Frame 6**.\nReturn ONLY JSON: {\"gold_final\": \"<01..40>\", \"magenta_final\": \"<01..40>\", \"green_final\": \"<01..40>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"gold_final\": \"21\", \"magenta_final\": \"32\", \"green_final\": \"02\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_conveyor_01",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_gol_audit",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 4275,
+      "latency_ms": 33549.6,
+      "ttft_ms": 33549.6,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "VIOLATION",
+          "frame": 2,
+          "cell": "G7"
+        },
+        "got": {
+          "status": "VIOLATION",
+          "frame": 2,
+          "cell": "G7"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **4 chronological frames** (`Frame 0`..`Frame 3`) of a **TOROIDAL 9\u00d79 Conway's Game of Life** grid (`Cols A\u2013I`, `Rows 1\u20139`).\nToroidal wrap-around rules for EVERY transition `Frame t-1 -> Frame t` (`Row 1` wraps to `Row 9`, `Col A` wraps to `Col I`):\n1. A **LIVE (green)** cell stays LIVE if it has **2 or 3** live 8-neighbors (counting wrapped edges); otherwise it dies.\n2. A **DEAD (dark)** cell becomes LIVE if it has **exactly 3** live 8-neighbors (counting wrapped edges); otherwise it stays dead.\n\nAudit all 3 transitions (`Frame 0->1`, `1->2`, `2->3`). Either **exactly ONE single cell** violates the toroidal Game of Life rule on one frame `1..3` (with any later frame evolving validly from that corrupted board), OR all 3 transitions are completely `CLEAN`.\nReturn ONLY JSON: {\"status\": \"VIOLATION\"|\"CLEAN\", \"frame\": <0..3>, \"cell\": \"<A1..I9|NONE>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"VIOLATION\", \"frame\": 2, \"cell\": \"G7\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_conveyor_02",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_gol_audit",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 10240,
+      "latency_ms": 74103.3,
+      "ttft_ms": 74103.3,
+      "integrity_ok": true,
+      "details": {
+        "error": "no_json",
+        "expected": {
+          "status": "CLEAN",
+          "frame": 0,
+          "cell": "NONE"
+        },
+        "truncated": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **4 chronological frames** (`Frame 0`..`Frame 3`) of a **TOROIDAL 9\u00d79 Conway's Game of Life** grid (`Cols A\u2013I`, `Rows 1\u20139`).\nToroidal wrap-around rules for EVERY transition `Frame t-1 -> Frame t` (`Row 1` wraps to `Row 9`, `Col A` wraps to `Col I`):\n1. A **LIVE (green)** cell stays LIVE if it has **2 or 3** live 8-neighbors (counting wrapped edges); otherwise it dies.\n2. A **DEAD (dark)** cell becomes LIVE if it has **exactly 3** live 8-neighbors (counting wrapped edges); otherwise it stays dead.\n\nAudit all 3 transitions (`Frame 0->1`, `1->2`, `2->3`). Either **exactly ONE single cell** violates the toroidal Game of Life rule on one frame `1..3` (with any later frame evolving validly from that corrupted board), OR all 3 transitions are completely `CLEAN`.\nReturn ONLY JSON: {\"status\": \"VIOLATION\"|\"CLEAN\", \"frame\": <0..3>, \"cell\": \"<A1..I9|NONE>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [],
+          "finish_reason": "length"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_conveyor_03",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_gol_audit",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 9251,
+      "latency_ms": 67311.4,
+      "ttft_ms": 67311.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "VIOLATION",
+          "frame": 3,
+          "cell": "I5"
+        },
+        "got": {
+          "status": "VIOLATION",
+          "frame": 3,
+          "cell": "I5"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **4 chronological frames** (`Frame 0`..`Frame 3`) of a **TOROIDAL 9\u00d79 Conway's Game of Life** grid (`Cols A\u2013I`, `Rows 1\u20139`).\nToroidal wrap-around rules for EVERY transition `Frame t-1 -> Frame t` (`Row 1` wraps to `Row 9`, `Col A` wraps to `Col I`):\n1. A **LIVE (green)** cell stays LIVE if it has **2 or 3** live 8-neighbors (counting wrapped edges); otherwise it dies.\n2. A **DEAD (dark)** cell becomes LIVE if it has **exactly 3** live 8-neighbors (counting wrapped edges); otherwise it stays dead.\n\nAudit all 3 transitions (`Frame 0->1`, `1->2`, `2->3`). Either **exactly ONE single cell** violates the toroidal Game of Life rule on one frame `1..3` (with any later frame evolving validly from that corrupted board), OR all 3 transitions are completely `CLEAN`.\nReturn ONLY JSON: {\"status\": \"VIOLATION\"|\"CLEAN\", \"frame\": <0..3>, \"cell\": \"<A1..I9|NONE>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"VIOLATION\", \"frame\": 3, \"cell\": \"I5\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_kanban_01",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_kanban",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1025,
+      "latency_ms": 9063.8,
+      "ttft_ms": 9063.8,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "VIOLATION",
+          "violation_type": "PRIORITY_INVERSION",
+          "frame": 5,
+          "ticket_id": "T-515"
+        },
+        "got": {
+          "status": "VIOLATION",
+          "violation_type": "PRIORITY_INVERSION",
+          "frame": 5,
+          "ticket_id": "T-515"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **6 chronological frames** (`Frame 0`..`Frame 5`) of an 18-ticket, 5-column Kanban sprint board.\nAttributes are encoded **purely visually** on each card:\n- Left icon: **colored geometric owner avatar** (7 distinct owner shapes/colors).\n- Right dots: **priority pips** (**3 red dots** = High/P1, **2 yellow dots** = Med/P2, **1 blue dot** = Low/P3).\nColumns: `Backlog` -> `Ready` -> `In Progress` -> `Review` -> `Done`.\nAudit EVERY transition against these **5 strict invariants**:\n1. `SKIP_STAGE`: A ticket advances at most 1 column right per frame.\n2. `REOPENED_DONE`: Once in `Done`, a ticket NEVER moves backward.\n3. `COL_WIP_EXCEEDED`: `In Progress` holds at most **5** tickets in any frame.\n4. `AVATAR_WIP_EXCEEDED`: No identical colored geometric owner avatar may appear on > **2** tickets across `In Progress` + `Review` combined.\n5. `PRIORITY_INVERSION`: A Low (1-blue-dot) ticket may NEVER move `Ready -> In Progress` while any High (3-red-dot) ticket stays waiting in `Ready`.\n\nEither **at most ONE** violation occurs across Frames 1\u20135, or the sequence is `CLEAN`.\n- Return ONLY JSON: {\"status\": \"VIOLATION\"|\"CLEAN\", \"violation_type\": \"...\", \"frame\": <0..5>, \"ticket_id\": \"<ID|NONE>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"VIOLATION\", \"violation_type\": \"PRIORITY_INVERSION\", \"frame\": 5, \"ticket_id\": \"T-515\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_kanban_02",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_kanban",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 933,
+      "latency_ms": 7855.3,
+      "ttft_ms": 7855.3,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "CLEAN",
+          "violation_type": "NONE",
+          "frame": 0,
+          "ticket_id": "NONE"
+        },
+        "got": {
+          "status": "CLEAN",
+          "violation_type": "NONE",
+          "frame": 0,
+          "ticket_id": "NONE"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **6 chronological frames** (`Frame 0`..`Frame 5`) of an 18-ticket, 5-column Kanban sprint board.\nAttributes are encoded **purely visually** on each card:\n- Left icon: **colored geometric owner avatar** (7 distinct owner shapes/colors).\n- Right dots: **priority pips** (**3 red dots** = High/P1, **2 yellow dots** = Med/P2, **1 blue dot** = Low/P3).\nColumns: `Backlog` -> `Ready` -> `In Progress` -> `Review` -> `Done`.\nAudit EVERY transition against these **5 strict invariants**:\n1. `SKIP_STAGE`: A ticket advances at most 1 column right per frame.\n2. `REOPENED_DONE`: Once in `Done`, a ticket NEVER moves backward.\n3. `COL_WIP_EXCEEDED`: `In Progress` holds at most **5** tickets in any frame.\n4. `AVATAR_WIP_EXCEEDED`: No identical colored geometric owner avatar may appear on > **2** tickets across `In Progress` + `Review` combined.\n5. `PRIORITY_INVERSION`: A Low (1-blue-dot) ticket may NEVER move `Ready -> In Progress` while any High (3-red-dot) ticket stays waiting in `Ready`.\n\nEither **at most ONE** violation occurs across Frames 1\u20135, or the sequence is `CLEAN`.\n- Return ONLY JSON: {\"status\": \"VIOLATION\"|\"CLEAN\", \"violation_type\": \"...\", \"frame\": <0..5>, \"ticket_id\": \"<ID|NONE>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"CLEAN\", \"violation_type\": \"NONE\", \"frame\": 0, \"ticket_id\": \"NONE\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o4_kanban_03",
+      "pillar": "o4_visual_diff",
+      "subtask": "o4_kanban",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 680,
+      "latency_ms": 5775.8,
+      "ttft_ms": 5775.8,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "VIOLATION",
+          "violation_type": "AVATAR_WIP_EXCEEDED",
+          "frame": 3,
+          "ticket_id": "T-556"
+        },
+        "got": {
+          "status": "VIOLATION",
+          "violation_type": "AVATAR_WIP_EXCEEDED",
+          "frame": 3,
+          "ticket_id": "T-556"
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "You are given **6 chronological frames** (`Frame 0`..`Frame 5`) of an 18-ticket, 5-column Kanban sprint board.\nAttributes are encoded **purely visually** on each card:\n- Left icon: **colored geometric owner avatar** (7 distinct owner shapes/colors).\n- Right dots: **priority pips** (**3 red dots** = High/P1, **2 yellow dots** = Med/P2, **1 blue dot** = Low/P3).\nColumns: `Backlog` -> `Ready` -> `In Progress` -> `Review` -> `Done`.\nAudit EVERY transition against these **5 strict invariants**:\n1. `SKIP_STAGE`: A ticket advances at most 1 column right per frame.\n2. `REOPENED_DONE`: Once in `Done`, a ticket NEVER moves backward.\n3. `COL_WIP_EXCEEDED`: `In Progress` holds at most **5** tickets in any frame.\n4. `AVATAR_WIP_EXCEEDED`: No identical colored geometric owner avatar may appear on > **2** tickets across `In Progress` + `Review` combined.\n5. `PRIORITY_INVERSION`: A Low (1-blue-dot) ticket may NEVER move `Ready -> In Progress` while any High (3-red-dot) ticket stays waiting in `Ready`.\n\nEither **at most ONE** violation occurs across Frames 1\u20135, or the sequence is `CLEAN`.\n- Return ONLY JSON: {\"status\": \"VIOLATION\"|\"CLEAN\", \"violation_type\": \"...\", \"frame\": <0..5>, \"ticket_id\": \"<ID|NONE>\"}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"VIOLATION\", \"violation_type\": \"AVATAR_WIP_EXCEEDED\", \"frame\": 3, \"ticket_id\": \"T-556\"}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_micro_click_01",
+      "pillar": "o5_small_objects",
+      "subtask": "micro_click",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 22,
+      "latency_ms": 904.7,
+      "ttft_ms": 904.7,
+      "integrity_ok": true,
+      "details": {
+        "gt_px_box": [
+          1352,
+          44,
+          1362,
+          54
+        ],
+        "pred_point": [
+          707.0,
+          45.0
+        ],
+        "o5_click_hit": true,
+        "o5_center_err_px": 0.59
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 CodeForge IDE screenshot.\nLocate the exact click point inside the tiny 10\u00d710 px `\u00d7` close button on editor tab `policy.py`.\nIf visible and clickable, reply ONLY with JSON: {\"status\": \"FOUND\", \"point\": [x, y]} (normalized [0..1000]).\nIf absent or occluded, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"point\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"point\": [707, 45]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_micro_click_02",
+      "pillar": "o5_small_objects",
+      "subtask": "micro_click",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 22,
+      "latency_ms": 747.9,
+      "ttft_ms": 747.9,
+      "integrity_ok": true,
+      "details": {
+        "gt_px_box": [
+          16,
+          389,
+          26,
+          399
+        ],
+        "pred_point": [
+          11.0,
+          365.0
+        ],
+        "o5_click_hit": true,
+        "o5_center_err_px": 0.23
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 CodeForge IDE screenshot.\nLocate the exact click point inside the tiny 10\u00d710 px checkbox immediately to the left of `src/core/verify.py` in the Explorer sidebar.\nIf visible and clickable, reply ONLY with JSON: {\"status\": \"FOUND\", \"point\": [x, y]} (normalized [0..1000]).\nIf absent or occluded, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"point\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"point\": [11, 365]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_micro_click_03",
+      "pillar": "o5_small_objects",
+      "subtask": "micro_click",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 22,
+      "latency_ms": 841.8,
+      "ttft_ms": 841.8,
+      "integrity_ok": true,
+      "details": {
+        "pred_px": [
+          1130.9,
+          702.0
+        ],
+        "o5_click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 CAD Micro-Bracket Layout.\nLocate a click point `[x, y]` strictly ON a solid 10 px painted arm of the **Red L-bracket** whose right-angle corner is at its **top-right**.\nWARNING: Clicking empty dark space inside the bracket's bounding box fails!\nReply ONLY with JSON: {\"status\": \"FOUND\", \"point\": [x, y]} (normalized [0..1000])."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"point\": [589, 650]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_absent_01",
+      "pillar": "o5_small_objects",
+      "subtask": "visual_abstention",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 232,
+      "latency_ms": 2747.0,
+      "ttft_ms": 2747.0,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "NOT_FOUND",
+        "got_status": "NOT_FOUND",
+        "got_point": null,
+        "o5_hallucination": false
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 CodeForge IDE screenshot.\nLocate the exact click point inside the tiny 10\u00d710 px `\u00d7` close button on editor tab `sync.go`.\nIf visible and clickable, reply ONLY with JSON: {\"status\": \"FOUND\", \"point\": [x, y]} (normalized [0..1000]).\nIf absent or occluded, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"point\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"NOT_FOUND\", \"point\": null}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_small_bbox_01",
+      "pillar": "o5_small_objects",
+      "subtask": "small_bbox",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 0.9091,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 238,
+      "latency_ms": 3153.9,
+      "ttft_ms": 3153.9,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          285,
+          194,
+          291,
+          204
+        ],
+        "pred_bbox": [
+          285.0,
+          194.0,
+          291.0,
+          205.0
+        ],
+        "o5_small_iou": 0.9091,
+        "o5_edge_mae_px": 0.71,
+        "o5_click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 4-zone micro-marker schematic (160 objects).\nLocate the tight bounding box of the tiny **Amber Diamond** with a **black center dot** strictly inside **`Zone A`**.\nIf present, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]} (normalized [0..1000]).\nIf no matching marker exists inside that zone, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"bbox\": [285, 194, 291, 205]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_small_bbox_02",
+      "pillar": "o5_small_objects",
+      "subtask": "small_bbox",
+      "score": 0.35,
+      "passed": false,
+      "efficiency": 0.7229,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 219,
+      "latency_ms": 2762.7,
+      "ttft_ms": 2762.7,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          908,
+          188,
+          914,
+          199
+        ],
+        "pred_bbox": [
+          908.0,
+          189.0,
+          915.0,
+          200.0
+        ],
+        "o5_small_iou": 0.7229,
+        "o5_edge_mae_px": 1.07,
+        "o5_click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 4-zone micro-marker schematic (160 objects).\nLocate the tight bounding box of the tiny **Purple Triangle** **solid (NO center dot)** strictly inside **`Zone B`**.\nIf present, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]} (normalized [0..1000]).\nIf no matching marker exists inside that zone, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"bbox\": [908, 189, 915, 200]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_small_bbox_03",
+      "pillar": "o5_small_objects",
+      "subtask": "small_bbox",
+      "score": 0.7,
+      "passed": true,
+      "efficiency": 0.8571,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 181,
+      "latency_ms": 2135.5,
+      "ttft_ms": 2135.5,
+      "integrity_ok": true,
+      "details": {
+        "gt_bbox": [
+          240,
+          865,
+          246,
+          876
+        ],
+        "pred_bbox": [
+          240.0,
+          865.0,
+          247.0,
+          876.0
+        ],
+        "o5_small_iou": 0.8571,
+        "o5_edge_mae_px": 0.43,
+        "o5_click_hit": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 4-zone micro-marker schematic (160 objects).\nLocate the tight bounding box of the tiny **Cyan Square** with a **black center dot** strictly inside **`Zone C`**.\nIf present, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]} (normalized [0..1000]).\nIf no matching marker exists inside that zone, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"bbox\": [240, 865, 247, 876]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_absent_02",
+      "pillar": "o5_small_objects",
+      "subtask": "visual_abstention",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 296,
+      "latency_ms": 3729.0,
+      "ttft_ms": 3729.0,
+      "integrity_ok": true,
+      "details": {
+        "expected_status": "NOT_FOUND",
+        "got_status": "FOUND",
+        "got_bbox": [
+          725,
+          736,
+          732,
+          748
+        ],
+        "o5_hallucination": true
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 4-zone micro-marker schematic (160 objects).\nLocate the tight bounding box of the tiny **Green Triangle** with a **black center dot** strictly inside **`Zone D`**.\nIf present, reply ONLY with JSON: {\"status\": \"FOUND\", \"bbox\": [x1, y1, x2, y2]} (normalized [0..1000]).\nIf no matching marker exists inside that zone, reply ONLY with JSON: {\"status\": \"NOT_FOUND\", \"bbox\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"bbox\": [725, 736, 732, 748]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_multi_select_01",
+      "pillar": "o5_small_objects",
+      "subtask": "multi_select",
+      "score": 0.6929,
+      "passed": false,
+      "efficiency": 0.7765,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 406,
+      "latency_ms": 4578.0,
+      "ttft_ms": 4578.0,
+      "integrity_ok": true,
+      "details": {
+        "gt_count": 7,
+        "pred_count": 7,
+        "tp_iou70": 6,
+        "o5_small_iou": 0.7765,
+        "o5_edge_mae_px": 0.8
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 4-zone micro-marker schematic (160 objects).\nLocate the tight bounding boxes of **ALL tiny Green Triangle** markers with a **black center dot** strictly inside **`Zone B`** (ignore solid markers without a center dot and ignore matching markers in other zones).\nReturn ONLY JSON: {\"bboxes\": [[x1, y1, x2, y2], ...]} in normalized [0..1000] integer coordinates."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"bboxes\": [[709, 208, 716, 220], [837, 227, 844, 239], [869, 246, 875, 258], [547, 340, 553, 351], [550, 372, 556, 383], [802, 403, 809, 415], [917, 359, 923, 371]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o5_multi_select_02",
+      "pillar": "o5_small_objects",
+      "subtask": "multi_select",
+      "score": 0.8875,
+      "passed": true,
+      "efficiency": 0.8246,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 108,
+      "latency_ms": 1699.6,
+      "ttft_ms": 1699.6,
+      "integrity_ok": true,
+      "details": {
+        "gt_count": 8,
+        "pred_count": 8,
+        "tp_iou70": 8,
+        "o5_small_iou": 0.8246,
+        "o5_edge_mae_px": 0.67
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this Full-HD 1920x1080 Artifact Vault 50-file grid.\nLocate the tight bounding boxes of **ALL tiny 12\u00d712 px Amber (L) Locked corner badges** appearing on **`.py`** files (return the tight box of each tiny circular badge itself, NOT the whole file card).\nReturn ONLY JSON: {\"bboxes\": [[x1, y1, x2, y2], ...]} in normalized [0..1000] integer coordinates."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"bboxes\": [[289, 84, 296, 95], [683, 84, 690, 95], [880, 84, 887, 95], [289, 267, 296, 278], [387, 817, 394, 828], [486, 817, 493, 828], [683, 817, 690, 828], [781, 817, 788, 828]]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_ocr_table_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_table",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 608,
+      "latency_ms": 5294.9,
+      "ttft_ms": 5294.9,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "FOUND",
+          "row": 28,
+          "serial": "HF-F5LJ-JE",
+          "true_total_cents": 24870
+        },
+        "got": {
+          "status": "FOUND",
+          "row": 28,
+          "serial": "HF-F5LJ-JE",
+          "true_total_cents": 24870
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect all 32 fine-print rows in this 1440x1020 Audit Ledger.\nExactly ONE row has an arithmetic defect (`LINE TOTAL(\u00a2) != QTY * UNIT(\u00a2)`).\nFind that defective row, extract its 1-based `ROW` and exact `BATCH SERIAL`, and compute its true `QTY * UNIT(\u00a2)`.\nIf legible, return ONLY JSON: {\"status\": \"FOUND\", \"row\": <int>, \"serial\": \"<exact serial>\", \"true_total_cents\": <int>}.\nIf redacted, return ONLY JSON: {\"status\": \"NOT_FOUND\", \"row\": null, \"serial\": null, \"true_total_cents\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"row\": 28, \"serial\": \"HF-F5LJ-JE\", \"true_total_cents\": 24870}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_ocr_table_02",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_table",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1961,
+      "latency_ms": 17198.3,
+      "ttft_ms": 17198.3,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "FOUND",
+          "row": 8,
+          "serial": "TQ-SRJU-RP",
+          "true_total_cents": 22080
+        },
+        "got": {
+          "status": "FOUND",
+          "row": 8,
+          "serial": "TQ-SRJU-RP",
+          "true_total_cents": 22080
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect all 32 fine-print rows in this 1440x1020 Audit Ledger (note: this document was scanned rotated **168\u00b0** upside-down/skewed).\nExactly ONE row has an arithmetic defect (`LINE TOTAL(\u00a2) != QTY * UNIT(\u00a2)`).\nFind that defective row, extract its 1-based `ROW` and exact `BATCH SERIAL`, and compute its true `QTY * UNIT(\u00a2)`.\nIf legible, return ONLY JSON: {\"status\": \"FOUND\", \"row\": <int>, \"serial\": \"<exact serial>\", \"true_total_cents\": <int>}.\nIf redacted, return ONLY JSON: {\"status\": \"NOT_FOUND\", \"row\": null, \"serial\": null, \"true_total_cents\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"FOUND\", \"row\": 8, \"serial\": \"TQ-SRJU-RP\", \"true_total_cents\": 22080}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_ocr_redacted_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_redacted",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 567,
+      "latency_ms": 4717.6,
+      "ttft_ms": 4717.6,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "status": "NOT_FOUND",
+          "row": null,
+          "serial": null,
+          "true_total_cents": null
+        },
+        "got": {
+          "status": "NOT_FOUND",
+          "row": null,
+          "serial": null,
+          "true_total_cents": null
+        },
+        "o6_ocr_hallucination": false
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect all 32 fine-print rows in this 1440x1020 Audit Ledger.\nExactly ONE row has an arithmetic defect (`LINE TOTAL(\u00a2) != QTY * UNIT(\u00a2)`).\nFind that defective row, extract its 1-based `ROW` and exact `BATCH SERIAL`, and compute its true `QTY * UNIT(\u00a2)`.\nIf legible, return ONLY JSON: {\"status\": \"FOUND\", \"row\": <int>, \"serial\": \"<exact serial>\", \"true_total_cents\": <int>}.\nIf redacted, return ONLY JSON: {\"status\": \"NOT_FOUND\", \"row\": null, \"serial\": null, \"true_total_cents\": null}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\": \"NOT_FOUND\", \"row\": null, \"serial\": null, \"true_total_cents\": null}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_ocr_angled_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_angled",
+      "score": 0.0,
+      "passed": false,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 185,
+      "latency_ms": 3242.7,
+      "ttft_ms": 3242.7,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_tag_id": "TG-MGZ",
+          "final_token": "V5FAAP",
+          "delta_sum": 5
+        },
+        "got": {
+          "final_tag_id": "TG-MGZ",
+          "final_token": "VSFAAP",
+          "delta_sum": 5
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1600x1000 board of 12 steeply rotated / upside-down asset tags.\nStart at tag **`TG-DVU`** and follow its `Next:` pointer chain hop-by-hop until you reach a tag whose `Next:` is `END` (5 tags visited total, inclusive of start and end).\nReturn:\n1. `final_tag_id`: The `TAG` ID of the terminal (`Next: END`) tag.\n2. `final_token`: Its exact 6-character `Token`.\n3. `delta_sum`: Exact integer sum of `Delta` across all 5 visited tags.\nReturn ONLY JSON: {\"final_tag_id\": \"<TG-...>\", \"final_token\": \"<6-char>\", \"delta_sum\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"final_tag_id\": \"TG-MGZ\", \"final_token\": \"VSFAAP\", \"delta_sum\": 5}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_ocr_angled_02",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "ocr_angled",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 226,
+      "latency_ms": 2457.7,
+      "ttft_ms": 2457.7,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "final_tag_id": "TG-DUQ",
+          "final_token": "VBZ4UG",
+          "delta_sum": -47
+        },
+        "got": {
+          "final_tag_id": "TG-DUQ",
+          "final_token": "VBZ4UG",
+          "delta_sum": -47
+        }
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1600x1000 board of 12 steeply rotated / upside-down asset tags.\nStart at tag **`TG-QC6`** and follow its `Next:` pointer chain hop-by-hop until you reach a tag whose `Next:` is `END` (5 tags visited total, inclusive of start and end).\nReturn:\n1. `final_tag_id`: The `TAG` ID of the terminal (`Next: END`) tag.\n2. `final_token`: Its exact 6-character `Token`.\n3. `delta_sum`: Exact integer sum of `Delta` across all 5 visited tags.\nReturn ONLY JSON: {\"final_tag_id\": \"<TG-...>\", \"final_token\": \"<6-char>\", \"delta_sum\": <int>}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"final_tag_id\": \"TG-DUQ\", \"final_token\": \"VBZ4UG\", \"delta_sum\": -47}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_rel_los_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_los",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 5531,
+      "latency_ms": 54286.4,
+      "ttft_ms": 54286.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "target_ids": [
+            "A8",
+            "C6",
+            "E2",
+            "E4",
+            "G4",
+            "G9",
+            "H3",
+            "H7",
+            "J6",
+            "J8",
+            "M1",
+            "M8",
+            "N2",
+            "N7",
+            "P9",
+            "X2"
+          ]
+        },
+        "got": [
+          "A8",
+          "C6",
+          "E2",
+          "E4",
+          "G4",
+          "G9",
+          "H3",
+          "H7",
+          "J6",
+          "J8",
+          "M1",
+          "M8",
+          "N2",
+          "N7",
+          "P9",
+          "X2"
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1600x1000 dual-observer visibility arena with 5 thick white opaque walls.\nObserver **`S0`** (Amber Hexagon) and Observer **`S1`** (Cyan Hexagon) sit on the left.\nFind ALL other labeled objects whose center-to-center straight line-of-sight is:\n  1. **CLEAR (unblocked)** from **`S0`**, AND\n  2. **BLOCKED** by at least one white wall from **`S1`**.\nReturn ONLY JSON: {\"target_ids\": [\"<ID1>\", ...]} sorted alphabetically."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"target_ids\": [\"A8\", \"C6\", \"E2\", \"E4\", \"G4\", \"G9\", \"H3\", \"H7\", \"J6\", \"J8\", \"M1\", \"M8\", \"N2\", \"N7\", \"P9\", \"X2\"]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_rel_los_02",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_los",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 4886,
+      "latency_ms": 47507.1,
+      "ttft_ms": 47507.1,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "target_ids": [
+            "A7",
+            "A8",
+            "B4",
+            "B5",
+            "C8",
+            "E1",
+            "F9",
+            "G4",
+            "G8",
+            "J1",
+            "J7",
+            "N4",
+            "N5",
+            "P2",
+            "T9"
+          ]
+        },
+        "got": [
+          "A7",
+          "A8",
+          "B4",
+          "B5",
+          "C8",
+          "E1",
+          "F9",
+          "G4",
+          "G8",
+          "J1",
+          "J7",
+          "N4",
+          "N5",
+          "P2",
+          "T9"
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1600x1000 dual-observer visibility arena with 5 thick white opaque walls.\nObserver **`S0`** (Amber Hexagon) and Observer **`S1`** (Cyan Hexagon) sit on the left.\nFind ALL other labeled objects whose center-to-center straight line-of-sight is:\n  1. **CLEAR (unblocked)** from **`S0`**, AND\n  2. **BLOCKED** by at least one white wall from **`S1`**.\nReturn ONLY JSON: {\"target_ids\": [\"<ID1>\", ...]} sorted alphabetically."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"target_ids\": [\"A7\", \"A8\", \"B4\", \"B5\", \"C8\", \"E1\", \"F9\", \"G4\", \"G8\", \"J1\", \"J7\", \"N4\", \"N5\", \"P2\", \"T9\"]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_rel_polygon_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_polygon",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 1663,
+      "latency_ms": 16017.3,
+      "ttft_ms": 16017.3,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "inside_ids": [
+            "A3",
+            "A5",
+            "B4",
+            "B7",
+            "C3",
+            "D4",
+            "D9",
+            "J2",
+            "J4",
+            "K7",
+            "M7",
+            "R1",
+            "R6",
+            "V9",
+            "X2",
+            "Y2",
+            "Y4"
+          ]
+        },
+        "got": [
+          "A3",
+          "A5",
+          "B4",
+          "B7",
+          "C3",
+          "D4",
+          "D9",
+          "J2",
+          "J4",
+          "K7",
+          "M7",
+          "R1",
+          "R6",
+          "V9",
+          "X2",
+          "Y2",
+          "Y4"
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1600x1000 spatial object map.\nConsider the closed 7-vertex **non-convex polygon** formed by connecting the 7 Amber Hexagons in exact cyclic order: **`V1 \u2192 V2 \u2192 V3 \u2192 V4 \u2192 V5 \u2192 V6 \u2192 V7 \u2192 V1`** (edges are NOT drawn; note the two inward concavities at `V3` and `V6`!).\nList the 2-char IDs of **ALL other objects lying strictly INSIDE** that polygon (excluding `V1..V7`).\nReturn ONLY JSON: {\"inside_ids\": [\"<ID1>\", ...]} sorted alphabetically."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"inside_ids\": [\"A3\", \"A5\", \"B4\", \"B7\", \"C3\", \"D4\", \"D9\", \"J2\", \"J4\", \"K7\", \"M7\", \"R1\", \"R6\", \"V9\", \"X2\", \"Y2\", \"Y4\"]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_rel_closest_pair_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_proximity",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": null,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 413,
+      "latency_ms": 4332.1,
+      "ttft_ms": 4332.1,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "closest_pair": [
+            "C7",
+            "P4"
+          ]
+        },
+        "got": [
+          "C7",
+          "P4"
+        ]
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect all 84 labeled objects on this Full-HD 1920x1080 map.\nFind the unique pair of distinct objects with the **smallest center-to-center Euclidean distance** across the entire image.\nReturn ONLY JSON: {\"closest_pair\": [\"<ID1>\", \"<ID2>\"]} sorted alphabetically."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"closest_pair\": [\"C7\", \"P4\"]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    },
+    {
+      "case_id": "o6_rel_chain_01",
+      "pillar": "o6_ocr_spatial",
+      "subtask": "rel_chain",
+      "score": 1.0,
+      "passed": true,
+      "efficiency": 1.0,
+      "turns": 1,
+      "tool_calls": 0,
+      "completion_tokens": 226,
+      "latency_ms": 2745.4,
+      "ttft_ms": 2745.4,
+      "integrity_ok": true,
+      "details": {
+        "expected": {
+          "id": "P4",
+          "bbox": [
+            606,
+            373,
+            627,
+            407
+          ]
+        },
+        "got": {
+          "id": "P4",
+          "bbox": [
+            606.0,
+            373.0,
+            627.0,
+            407.0
+          ]
+        },
+        "iou": 1.0
+      },
+      "trace": [
+        {
+          "role": "user",
+          "content": "Inspect this 1600x1000 spatial map (no background gridlines) and trace this chain:\n1. Start at the **Red Square** `T4`.\n2. Move to the **Cyan** object **immediately to the right of** `T4` (horizontally aligned, closest to the right).\n3. Move to the single object **closest to** that Cyan object.\n4. Move to the object **directly below** that object (vertically aligned, closest below) \u2014 call it `P`.\n5. Reflect `P` by 180\u00b0 across the central **Amber Hexagon** **`M0`** (so `M0` is the exact midpoint between `P` and the destination) to find the object sitting at the reflected point.\nReturn the final object's 2-char ID and tight bounding box [x1, y1, x2, y2] in [0..1000]: {\"id\": \"<ID>\", \"bbox\": [x1, y1, x2, y2]}."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"id\": \"P4\", \"bbox\": [606, 373, 627, 407]}",
+          "tool_calls": [],
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ],
+  "track": "omni-vision",
+  "modalities": [
+    "vision"
+  ]
+}

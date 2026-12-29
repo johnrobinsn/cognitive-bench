@@ -20,6 +20,7 @@ DEFAULT_PUBLIC_SEED = 202601
 VALID_ARCHS = ("dense", "hybrid", "moe", "looped", "looped-hybrid", "moe-looped", "proprietary", "unknown")
 VALID_REASONING_MODES = ("direct", "thinking", "auto")
 VALID_SAMPLING_PROFILES = ("canonical", "recommended")
+VALID_TRACKS = ("core", "omni", "omni-vision")
 
 
 def classify_weight_class(
@@ -64,7 +65,24 @@ def resolve_pillars(pillar_names: list[str] | None) -> list[Any]:
     return selected
 
 
-def build_benchmark_tasks(seed: int = DEFAULT_PUBLIC_SEED, pillars: list[str] | None = None) -> tuple[list[Any], list[BenchTask]]:
+def build_benchmark_tasks(
+    seed: int = DEFAULT_PUBLIC_SEED,
+    pillars: list[str] | None = None,
+    *,
+    track: str = "core",
+) -> tuple[list[Any], list[BenchTask]]:
+    if track in ("omni", "omni-vision"):
+        try:
+            from cognitive_bench.tracks.omni import build_omni_superset_tasks, build_omni_vision_tasks
+        except ImportError as exc:
+            raise RuntimeError(
+                "CognitiveBench-Omni requires Pillow. Install with: pip install -e '.[omni]'"
+            ) from exc
+        if track == "omni":
+            return build_omni_superset_tasks(seed=seed, pillars=pillars)
+        return build_omni_vision_tasks(seed=seed, pillars=pillars)
+    if track != "core":
+        raise ValueError(f"Unknown track '{track}'. Valid options: {', '.join(VALID_TRACKS)}")
     mods = resolve_pillars(pillars)
     tasks: list[BenchTask] = []
     for mod in mods:
@@ -77,6 +95,7 @@ async def run_benchmark(
     *,
     seed: int = DEFAULT_PUBLIC_SEED,
     pillars: list[str] | None = None,
+    track: str = "core",
     concurrency: int = 8,
     oracle: bool = False,
     model_label: str | None = None,
@@ -97,7 +116,7 @@ async def run_benchmark(
     resolved_max_tokens = max_tokens if max_tokens is not None else (8192 if reasoning_mode == "thinking" else 4096)
     resolved_profile = sampling_profile if sampling_profile in VALID_SAMPLING_PROFILES else "canonical"
     resolved_temp = float(temperature) if temperature is not None else (0.6 if resolved_profile == "recommended" else 0.0)
-    mods, tasks = build_benchmark_tasks(seed=seed, pillars=pillars)
+    mods, tasks = build_benchmark_tasks(seed=seed, pillars=pillars, track=track)
     title_by_id = {m.PILLAR_ID: m.PILLAR_TITLE for m in mods}
     sem = asyncio.Semaphore(max(1, concurrency))
     t0 = time.perf_counter()
@@ -158,8 +177,22 @@ async def run_benchmark(
             )
         )
 
-    # Equal-weight macro-average across pillars (0..100)
+    # Equal-weight macro-average across pillars (0..100); Omni superset uses 70% Core + 30% Vision
     overall_score = round(sum(ps.score for ps in pillar_summaries) / max(1, len(pillar_summaries)), 2)
+    omni_core_score: float | None = None
+    omni_vision_score: float | None = None
+    if track in ("omni", "omni-vision"):
+        from cognitive_bench.tracks.omni import OMNI_VISION_PILLAR_MAP, compute_omni_overall_score
+
+        core_ps = [ps.score for ps in pillar_summaries if ps.pillar in PILLAR_MAP]
+        vis_ps = [ps.score for ps in pillar_summaries if ps.pillar in OMNI_VISION_PILLAR_MAP]
+        if core_ps:
+            omni_core_score = round(sum(core_ps) / len(core_ps), 2)
+        if vis_ps:
+            omni_vision_score = round(sum(vis_ps) / len(vis_ps), 2)
+        if track == "omni" and omni_core_score is not None and omni_vision_score is not None:
+            overall_score = compute_omni_overall_score(omni_core_score, omni_vision_score)
+
     total_passed = sum(r.passed for r in results)
     total_cases = len(results)
     all_effs = [r.efficiency for r in results if r.efficiency is not None]
@@ -172,17 +205,34 @@ async def run_benchmark(
     runtime_errors = sum(1 for r in results if isinstance(r.details, dict) and bool(r.details.get("runtime_error")))
     runtime_error_rate_pct = round(runtime_errors / max(1, total_cases) * 100.0, 2)
     truncations = sum(1 for r in results if isinstance(r.details, dict) and bool(r.details.get("truncated")))
-    # Non-loop accuracy: equal-weight macro-average across pillars conditioned on integrity_ok == True
-    non_loop_pillar_scores: list[float] = []
+    # Non-loop accuracy: macro-average across pillars conditioned on integrity_ok == True (70/30 for Omni superset)
+    non_loop_by_pid: dict[str, float] = {}
     for mod in mods:
         clean_prs = [r for r in by_pillar[mod.PILLAR_ID] if r.integrity_ok]
         if clean_prs:
-            non_loop_pillar_scores.append(round(sum(r.score for r in clean_prs) / len(clean_prs) * 100.0, 2))
-    non_loop_accuracy = (
-        round(sum(non_loop_pillar_scores) / len(non_loop_pillar_scores), 2)
-        if non_loop_pillar_scores
-        else 0.0
-    )
+            non_loop_by_pid[mod.PILLAR_ID] = round(sum(r.score for r in clean_prs) / len(clean_prs) * 100.0, 2)
+    if track == "omni":
+        from cognitive_bench.tracks.omni import OMNI_VISION_PILLAR_MAP, compute_omni_overall_score
+
+        nl_core = [sc for pid, sc in non_loop_by_pid.items() if pid in PILLAR_MAP]
+        nl_vis = [sc for pid, sc in non_loop_by_pid.items() if pid in OMNI_VISION_PILLAR_MAP]
+        if nl_core and nl_vis:
+            non_loop_accuracy = compute_omni_overall_score(
+                round(sum(nl_core) / len(nl_core), 2),
+                round(sum(nl_vis) / len(nl_vis), 2),
+            )
+        else:
+            non_loop_accuracy = (
+                round(sum(non_loop_by_pid.values()) / len(non_loop_by_pid), 2)
+                if non_loop_by_pid
+                else 0.0
+            )
+    else:
+        non_loop_accuracy = (
+            round(sum(non_loop_by_pid.values()) / len(non_loop_by_pid), 2)
+            if non_loop_by_pid
+            else 0.0
+        )
     weight_class, eff_active_b = classify_weight_class(
         arch=arch,
         active_params_b=active_params_b,
@@ -212,7 +262,7 @@ async def run_benchmark(
             d.pop("trace", None)
         case_dicts.append(d)
 
-    return {
+    report: dict[str, Any] = {
         "benchmark": "CognitiveBench",
         "version": __version__,
         "seed": seed,
@@ -259,3 +309,69 @@ async def run_benchmark(
         "pillars": [dataclasses.asdict(ps) for ps in pillar_summaries],
         "cases": case_dicts,
     }
+    if track in ("omni", "omni-vision"):
+        from cognitive_bench.tracks.omni import (
+            OMNI_CORE_WEIGHT,
+            OMNI_VERSION,
+            OMNI_VISION_WEIGHT,
+        )
+
+        report["track"] = track
+        report["modalities"] = ["text", "vision"] if track == "omni" else ["vision"]
+        report["version"] = OMNI_VERSION
+        if track == "omni":
+            report["core_version"] = __version__
+            report["weighting"] = {"core": OMNI_CORE_WEIGHT, "vision": OMNI_VISION_WEIGHT}
+        if omni_core_score is not None:
+            report["summary"]["core_score"] = omni_core_score
+        if omni_vision_score is not None:
+            report["summary"]["vision_score"] = omni_vision_score
+        ious = [
+            float(r.details["iou"])
+            for r in results
+            if r.pillar == "o2_ui_grounding" and isinstance(r.details, dict) and r.details.get("iou") is not None
+        ]
+        clicks = [
+            bool(r.details["click_hit"])
+            for r in results
+            if r.pillar == "o2_ui_grounding" and isinstance(r.details, dict) and "click_hit" in r.details
+        ]
+        if ious:
+            report["summary"]["o2_bbox_mean_iou"] = round(sum(ious) / len(ious), 4)
+        if clicks:
+            report["summary"]["o2_click_hit_pct"] = round(sum(1 for c in clicks if c) / len(clicks) * 100.0, 2)
+
+        # O5 Small-Object & Micro-Target diagnostics
+        o5_ious = [
+            float(r.details["o5_small_iou"])
+            for r in results
+            if isinstance(r.details, dict) and r.details.get("o5_small_iou") is not None
+        ]
+        o5_maes = [
+            float(r.details["o5_edge_mae_px"])
+            for r in results
+            if isinstance(r.details, dict) and r.details.get("o5_edge_mae_px") is not None
+        ]
+        o5_clicks = [
+            bool(r.details["o5_click_hit"])
+            for r in results
+            if isinstance(r.details, dict) and "o5_click_hit" in r.details
+        ]
+        o5_halls = [
+            bool(r.details["o5_hallucination"])
+            for r in results
+            if isinstance(r.details, dict) and "o5_hallucination" in r.details
+        ]
+        if o5_ious:
+            report["summary"]["o5_small_mean_iou"] = round(sum(o5_ious) / len(o5_ious), 4)
+        if o5_maes:
+            report["summary"]["o5_edge_mae_px"] = round(sum(o5_maes) / len(o5_maes), 2)
+        if o5_clicks:
+            report["summary"]["o5_micro_click_hit_pct"] = round(
+                sum(1 for c in o5_clicks if c) / len(o5_clicks) * 100.0, 2
+            )
+        if o5_halls:
+            report["summary"]["o5_hallucination_rate_pct"] = round(
+                sum(1 for h in o5_halls if h) / len(o5_halls) * 100.0, 2
+            )
+    return report

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CognitiveBench-Omni — Multimodal Executive Cognition &amp; Vision Benchmark</title>
+  <meta name="description" content="Proper multimodal superset of Core CognitiveBench: 70% Core (P1–P6) + 30% Vision (O1–O6) across 228 procedural cases with pixel-exact verifiers and zero-vision exclusion." />
+  <link rel="stylesheet" href="../assets/board.css" />
+</head>
+<body class="track-omni" data-track="omni" data-data-url="../data/leaderboard.json">
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1 id="brand-title">Cognitive<span>Bench</span> <span style="color:var(--accent-2);font-weight:700">Omni</span></h1>
+        <p class="subtitle" id="brand-subtitle">
+          Proper multimodal superset of Core CognitiveBench: <strong>70% Core (P1–P6) + 30% Vision (O1–O6)</strong> across <strong>228 procedural cases</strong> — zero trivia, pixel-exact verifiers, micro-target computer-use localization, and strict zero-vision exclusion.
+        </p>
+        <nav class="track-bar" aria-label="Benchmark Leaderboards">
+          <a class="track-btn" id="track-core" data-track="core" href="../">
+            Core <span class="track-pill">P1–P6 · Text &amp; Tools</span>
+          </a>
+          <a class="track-btn active" id="track-omni" data-track="omni" href="./" aria-current="page">
+            ✦ Omni <span class="track-pill">70% Core + 30% Vision</span>
+          </a>
+        </nav>
+        <div class="badges">
+          <span class="badge rfc" id="ver-badge">omni v0.1.0-rfc</span>
+          <span class="badge green">Oracle Verified: 100.0%</span>
+          <span class="badge">Dummy Floor: 0.00%</span>
+          <span class="badge" id="cases-badge">12 Pillars · 228 Procedural Cases (70/30)</span>
+          <span class="badge omni" id="omni-gate-badge">Zero-Vision Models Excluded</span>
+        </div>
+      </div>
+      <div class="version-box">
+        <label for="version-select">Benchmark Version</label>
+        <select id="version-select"></select>
+        <div style="font-size:0.75rem;color:var(--muted)" id="seed-info">Public seed: 202601</div>
+      </div>
+    </header>
+
+    <section class="spotlight" id="spotlight-box">
+      <div class="spotlight-head">
+        <h2>⚡ Featherweight Spotlight <span class="pill featherweight" id="spot-pill">≤ 16 GiB VRAM @128K</span></h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);">Stratify by:</span>
+          <div class="lens-toggle" role="group" aria-label="Weight class stratification lens">
+            <button type="button" class="lens-btn active" id="lens-memory" data-lens="memory">Memory (VRAM @128K)</button>
+            <button type="button" class="lens-btn" id="lens-footprint" data-lens="footprint">Weights (Disk / L=0)</button>
+            <button type="button" class="lens-btn" id="lens-compute" data-lens="compute">Compute (Active FLOPs)</button>
+          </div>
+        </div>
+      </div>
+      <p class="lens-note" id="lens-note"></p>
+      <div class="kpis" id="spotlight-kpis"></div>
+    </section>
+
+    <section class="pareto-card" id="pareto-section">
+      <div class="pareto-head">
+        <h2>📈 Pareto Efficiency Frontier <span class="pill featherweight" id="pareto-axis-pill">Score vs. Total VRAM @128K</span></h2>
+        <div class="pareto-actions">
+          <div class="lens-toggle" role="group" aria-label="Pareto chart X-axis">
+            <button type="button" class="lens-btn active" id="px-memory" data-px="memory">VRAM @128K (GiB)</button>
+            <button type="button" class="lens-btn" id="px-footprint" data-px="footprint">Weights (B)</button>
+            <button type="button" class="lens-btn" id="px-compute" data-px="compute">Active (B)</button>
+            <button type="button" class="lens-btn" id="px-tokens" data-px="tokens">Tok/Case</button>
+            <button type="button" class="lens-btn" id="px-total_compute" data-px="total_compute">Compute (T)</button>
+            <button type="button" class="lens-btn" id="px-kv_128k" data-px="kv_128k">KV @128K (GiB)</button>
+          </div>
+          <div class="pareto-zoom-controls" role="group" aria-label="Chart zoom">
+            <button type="button" id="pareto-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" id="pareto-zoom-reset" title="Reset zoom" aria-label="Reset zoom">100%</button>
+            <button type="button" id="pareto-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          </div>
+          <button type="button" class="pareto-icon-btn pareto-expand-btn" id="pareto-expand-btn" title="Expand chart fullscreen" aria-label="Expand chart fullscreen">⤢ Zoom</button>
+          <button type="button" class="pareto-close-btn" id="pareto-close-btn" title="Close fullscreen chart (Esc)" aria-label="Close fullscreen chart">✕</button>
+        </div>
+      </div>
+      <p class="pareto-sub" id="pareto-sub">Undominated models connected along the upper-left frontier — hover any point for full pillar &amp; efficiency details.</p>
+      <div class="pareto-wrap" id="pareto-wrap">
+        <svg id="pareto-svg" class="pareto-svg" viewBox="0 0 1120 400" role="img" aria-label="CognitiveBench Pareto Frontier Scatter Plot"></svg>
+        <div id="pareto-tooltip" class="pareto-tooltip"></div>
+        <button type="button" class="pareto-mobile-hint" id="pareto-mobile-hint" aria-label="Tap to zoom chart fullscreen">⤢ Tap to zoom</button>
+      </div>
+      <div class="pareto-detail-bar is-empty" id="pareto-detail-bar">Tap any model point to inspect its 6-pillar breakdown · Drag to pan · Use − / + to zoom</div>
+      <div class="pareto-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="leg-line"></span>Pareto frontier</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#38bdf8"></span>dense</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#2dd4bf"></span>hybrid</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#fbbf24"></span>moe</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#a78bfa"></span>looped</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#f472b6"></span>looped-hybrid</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#34d399"></span>moe-looped</span>
+          <span class="legend-item"><span class="leg-frontier"></span><span class="leg-dot" style="background:#fb7185"></span>frontier (closed)</span>
+        </div>
+        <div class="legend-items">
+          <span class="legend-item"><span class="leg-dot" style="background:#e6edf7"></span>filled = thinking</span>
+          <span class="legend-item"><span class="leg-dot hollow"></span>ring = direct</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <span>Weight-Class × Architecture Leaders</span>
+      <span style="font-size:0.8rem;color:var(--muted)">Stratified across dense, hybrid, MoE, looped, looped-hybrid, and moe-looped architectures</span>
+    </div>
+    <section class="leaders-grid" id="leaders-grid"></section>
+
+    <div class="section-title">
+      <span>Full Stratified Leaderboard</span>
+      <span style="font-size:0.8rem;color:var(--muted)">Median across seeds (mean for 2 runs) · Click any model for full run log · Click column headers to sort</span>
+    </div>
+
+    <div class="filters">
+      <div class="f-group">
+        <span>Class:</span>
+        <select id="f-class">
+          <option value="all">All Classes</option>
+          <option value="featherweight">Featherweight (≤4.5B)</option>
+          <option value="lightweight">Lightweight (4.5–15B)</option>
+          <option value="middleweight">Middleweight (15–40B)</option>
+          <option value="heavyweight">Heavyweight (&gt;40B / Closed)</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <span>Arch:</span>
+        <select id="f-arch">
+          <option value="all">All Architectures</option>
+          <option value="dense">dense</option>
+          <option value="hybrid">hybrid</option>
+          <option value="moe">moe</option>
+          <option value="looped">looped</option>
+          <option value="looped-hybrid">looped-hybrid</option>
+          <option value="moe-looped">moe-looped</option>
+          <option value="proprietary">proprietary</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <span>Mode:</span>
+        <select id="f-mode">
+          <option value="all">All Modes</option>
+          <option value="direct">direct</option>
+          <option value="thinking">thinking</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <span>Origin:</span>
+        <select id="f-origin">
+          <option value="all">All Origins</option>
+          <option value="US">🇺🇸 United States</option>
+          <option value="CN">🇨🇳 China</option>
+          <option value="CH">🇨🇭 Switzerland</option>
+          <option value="FR">🇫🇷 France</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <span>Status:</span>
+        <select id="f-status">
+          <option value="all">All Statuses</option>
+          <option value="verified">✓ Verified (2+ runs)</option>
+          <option value="baseline">Baseline</option>
+          <option value="self-reported">Self-Reported</option>
+        </select>
+      </div>
+      <label class="f-group" style="cursor:pointer;user-select:none" title="Optional: collapse elastic loop/effort variants to the top-scoring operating point per base model (all variants shown by default)">
+        <input id="f-compact" type="checkbox" style="width:auto;margin:0;accent-color:var(--accent)" />
+        <span>Best variant / model</span>
+      </label>
+      <div class="f-group" style="margin-left:auto">
+        <input id="f-search" type="search" placeholder="Filter model name..." />
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead id="board-head">
+          <tr>
+            <th data-sort="model">Model</th>
+            <th data-sort="weight_class">Class / Arch</th>
+            <th data-sort="params_primary" id="th-params">Params (Tot/Eff)</th>
+            <th data-sort="mode">Mode</th>
+            <th data-sort="overall_score">Overall ▼</th>
+            <th data-sort="non_loop_accuracy" title="Non-Loop Accuracy: mean score on cases without integrity/loop failures">NL%</th>
+            <th data-sort="integrity_failure_rate_pct" title="Integrity / Loop Failure Rate (lower is better)">IntF</th>
+            <th data-sort="p1_logic_math">P1</th>
+            <th data-sort="p2_tool_efficiency">P2</th>
+            <th data-sort="p3_planning">P3</th>
+            <th data-sort="p4_executive">P4</th>
+            <th data-sort="p5_working_memory">P5</th>
+            <th data-sort="p6_epistemic_safety">P6</th>
+            <th data-sort="tool_efficiency_pct">Tool Eff</th>
+            <th data-sort="tokens_per_case" title="Mean completion tokens per case (lower is better)">Tok/Case</th>
+            <th data-sort="compute_per_case_t" title="Total Compute / Case = Eff-B × Tok/Case in Trillions of param-tokens (lower is better)">Comp (T)</th>
+            <th data-sort="kv_gb_128k" title="Asymptotic BF16 KV-cache memory growth at 128K context, batch=1 (lower is better; red badge flags high-KV looped/MHA models)">KV @128K</th>
+            <th data-sort="score_per_b" id="th-spb">Score/TotB</th>
+            <th data-sort="verification">Status</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+
+    <div class="section-title"><span id="pillars-section-title">The Six Pillars</span></div>
+    <section class="pillars-info" id="pillars-info"></section>
+
+    <footer>
+      <div>CognitiveBench · Apache-2.0 · Canary: <code>COGBENCH-CANARY-7f4e9a2b-1c8d-4e5a-9b3f-8a1c6d2e4f09</code></div>
+      <div>
+        <a href="https://github.com/johnrobinsn/cognitive-bench">GitHub Repo</a> ·
+        <a href="https://github.com/johnrobinsn/cognitive-bench/blob/main/docs/TRACK_OMNI_SPEC.md">Omni Spec</a> ·
+        <a href="https://github.com/johnrobinsn/cognitive-bench/blob/main/docs/OMNI_BLOG_POST.md">Omni Release Post</a> ·
+        <a href="https://github.com/johnrobinsn/cognitive-bench/blob/main/docs/SPEC.md">Core Spec</a> ·
+        <a href="https://github.com/johnrobinsn/cognitive-bench/blob/main/docs/LIMITATIONS_AND_RFC.md">Limitations &amp; RFC</a> ·
+        <a href="https://github.com/johnrobinsn/cognitive-bench/blob/main/CONTRIBUTING.md">Submit a Result (PR)</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="sublog-overlay" id="sublog-overlay" role="dialog" aria-modal="true" aria-labelledby="sublog-title">
+    <div class="sublog-modal">
+      <div class="sublog-head">
+        <div>
+          <h3 class="sublog-title" id="sublog-title">Model Submissions</h3>
+          <div class="sublog-meta" id="sublog-meta"></div>
+        </div>
+        <button type="button" class="sublog-close" id="sublog-close-btn" aria-label="Close submission log">✕</button>
+      </div>
+      <div class="sublog-kpis" id="sublog-kpis"></div>
+      <div class="sublog-body">
+        <p class="sublog-note" id="sublog-note"></p>
+        <div class="sublog-table-wrap">
+          <table class="sublog-table">
+            <thead id="sublog-head">
+              <tr>
+                <th>Date / Time (UTC)</th>
+                <th>Seed</th>
+                <th>Overall</th>
+                <th>Pass</th>
+                <th>P1</th>
+                <th>P2</th>
+                <th>P3</th>
+                <th>P4</th>
+                <th>P5</th>
+                <th>P6</th>
+                <th>Tool Eff</th>
+                <th>Tok/Case</th>
+                <th>IntF</th>
+                <th>Submitter</th>
+                <th>JSON</th>
+              </tr>
+            </thead>
+            <tbody id="sublog-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/board.js"></script>
+</body>
+</html>

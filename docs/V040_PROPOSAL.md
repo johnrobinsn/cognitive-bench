@@ -2,6 +2,7 @@
 
 > **Status:** Working RFC draft (queued after `v0.3.1` non-breaking harness/UI patch).
 > **Core Principle:** Keep the 6-pillar Core `CognitiveBench` suite clean, trivia-free, and apples-to-apples across every model family, while introducing opt-in **Companion Tracks** for orthogonal production superpowers (`Reflex / Jev`, `Horizon`, `Omni`) that deserve their own specialized metrics.
+> **Detailed Track Specs:** [`TRACK_REFLEX_SPEC.md`](TRACK_REFLEX_SPEC.md) · [`TRACK_HORIZON_SPEC.md`](TRACK_HORIZON_SPEC.md) · [`TRACK_OMNI_SPEC.md`](TRACK_OMNI_SPEC.md)
 
 ---
 

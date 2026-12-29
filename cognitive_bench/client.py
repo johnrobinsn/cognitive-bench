@@ -197,7 +197,33 @@ class AnthropicClient(BaseClient):
                 i += 1
                 continue
             if role == "user":
-                out.append({"role": "user", "content": str(m.get("content") or "")})
+                raw_c = m.get("content")
+                if isinstance(raw_c, list):
+                    anth_blocks: list[dict[str, Any]] = []
+                    for part in raw_c:
+                        if not isinstance(part, dict):
+                            continue
+                        ptype = part.get("type")
+                        if ptype == "text":
+                            anth_blocks.append({"type": "text", "text": str(part.get("text") or "")})
+                        elif ptype == "image_url":
+                            url = str((part.get("image_url") or {}).get("url") or "")
+                            if url.startswith("data:") and ";base64," in url:
+                                head, b64data = url.split(";base64,", 1)
+                                media_type = head[5:] or "image/png"
+                                anth_blocks.append(
+                                    {
+                                        "type": "image",
+                                        "source": {
+                                            "type": "base64",
+                                            "media_type": media_type,
+                                            "data": b64data,
+                                        },
+                                    }
+                                )
+                    out.append({"role": "user", "content": anth_blocks or ""})
+                else:
+                    out.append({"role": "user", "content": str(raw_c or "")})
                 i += 1
                 continue
             if role == "assistant":

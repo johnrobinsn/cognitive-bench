@@ -21,6 +21,7 @@ from cognitive_bench.runner import (
     VALID_ARCHS,
     VALID_REASONING_MODES,
     VALID_SAMPLING_PROFILES,
+    VALID_TRACKS,
     build_benchmark_tasks,
     run_benchmark,
 )
@@ -28,8 +29,10 @@ from cognitive_bench.runner import (
 
 def _render_report(console: Console, report: dict[str, Any]) -> None:
     s = report["summary"]
+    tr = str(report.get("track") or "core")
+    track_tag = "" if tr == "core" else f"-{'-'.join(w.capitalize() for w in tr.split('-'))}"
     table = Table(
-        title=f"CognitiveBench v{report['version']} — {report['model']} (seed={report['seed']})",
+        title=f"CognitiveBench{track_tag} v{report['version']} — {report['model']} (seed={report['seed']})",
         show_lines=True,
     )
     table.add_column("Pillar", style="bold cyan")
@@ -72,10 +75,25 @@ def _render_report(console: Console, report: dict[str, Any]) -> None:
     if_str = f"{s['integrity_failures']} ({if_rate:.1f}%)" if if_rate is not None else str(s["integrity_failures"])
     rt_errs = int(s.get("runtime_errors", 0))
     rt_str = f" | [bold red]Runtime Errs: {rt_errs}[/bold red]" if rt_errs > 0 else ""
+    iou_str = (
+        f" | O2 BBox IoU: {s['o2_bbox_mean_iou']:.3f} (Click-Hit: {s.get('o2_click_hit_pct', 0.0):.1f}%)"
+        if s.get("o2_bbox_mean_iou") is not None
+        else ""
+    )
+    o5_str = (
+        f" | O5 Small IoU: {s['o5_small_mean_iou']:.3f} (MAE: {s.get('o5_edge_mae_px', 0.0):.1f}px, Micro-Hit: {s.get('o5_micro_click_hit_pct', 0.0):.1f}%, Halluc: {s.get('o5_hallucination_rate_pct', 0.0):.1f}%)"
+        if s.get("o5_small_mean_iou") is not None
+        else ""
+    )
+    split_str = (
+        f" | Core (70%): {s['core_score']:.2f} · Vision (30%): {s['vision_score']:.2f}"
+        if (s.get("core_score") is not None and s.get("vision_score") is not None)
+        else ""
+    )
     console.print(
         f"[bold green]OVERALL: {s['overall_score']:.2f} / 100[/bold green] "
         f"({s['passed']}/{s['total']} passed, {s['pass_rate_pct']:.1f}%)"
-        f"{cls_head}{eff_head}{spb_head}{cpc_head}{nl_head} | Integrity Fails: {if_str}{rt_str} | "
+        f"{split_str}{cls_head}{eff_head}{iou_str}{o5_str}{spb_head}{cpc_head}{nl_head} | Integrity Fails: {if_str}{rt_str} | "
         f"Tokens: {s['total_completion_tokens']:,} | Wall: {s['wall_seconds']:.1f}s"
     )
 
@@ -96,7 +114,13 @@ def main(argv: list[str] | None = None) -> int:
         default=str(DEFAULT_PUBLIC_SEED),
         help=f"Procedural seed: positive integer or 'random' for a fresh logged seed (default: {DEFAULT_PUBLIC_SEED})",
     )
-    parser.add_argument("--pillars", nargs="+", default=None, help="Subset of pillars to run (e.g. p1 p2 p4)")
+    parser.add_argument(
+        "--track",
+        choices=VALID_TRACKS,
+        default="core",
+        help="Evaluation track: core (168 text/tool cases), omni (228 superset: 70%% Core P1-P6 + 30%% Vision O1-O6), or omni-vision (60 vision add-on cases: O1-O6)",
+    )
+    parser.add_argument("--pillars", nargs="+", default=None, help="Subset of pillars to run (e.g. p1 p2 p4 or o1 o2)")
     parser.add_argument("--concurrency", type=int, default=8, help="Max concurrent requests (default: 8)")
     parser.add_argument(
         "--max-tokens",
@@ -168,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     console = Console()
-    _, tasks = build_benchmark_tasks(seed=resolved_seed, pillars=args.pillars)
+    _, tasks = build_benchmark_tasks(seed=resolved_seed, pillars=args.pillars, track=args.track)
 
     async def _go() -> dict[str, Any]:
         try:
@@ -180,14 +204,20 @@ def main(argv: list[str] | None = None) -> int:
                 TimeElapsedColumn(),
                 console=console,
             ) as progress:
+                track_label = (
+                    "CognitiveBench"
+                    if args.track == "core"
+                    else f"CognitiveBench-{'-'.join(w.capitalize() for w in args.track.split('-'))}"
+                )
                 tid = progress.add_task(
-                    f"Running CognitiveBench ({args.model_label or ('oracle' if args.oracle else client.model)})",
+                    f"Running {track_label} ({args.model_label or ('oracle' if args.oracle else client.model)})",
                     total=len(tasks),
                 )
                 return await run_benchmark(
                     client,
                     seed=resolved_seed,
                     pillars=args.pillars,
+                    track=args.track,
                     concurrency=args.concurrency,
                     oracle=args.oracle,
                     model_label=args.model_label,
